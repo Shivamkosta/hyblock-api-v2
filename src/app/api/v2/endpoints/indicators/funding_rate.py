@@ -1,0 +1,22 @@
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+import traceback
+from typing import List
+from src.app.controllers.global_cvd import get_data
+from src.app.core.logger import log_error
+from src.app.schemas.funding_rate import FundingRateRequest, FundingRateResponse
+
+router = APIRouter()
+
+@router.get(
+    "/",
+    status_code=status.HTTP_200_OK,
+    response_model=List[FundingRateResponse],
+    summary="Get Funding Rate data",
+    description="Periodic payments between long and short traders to make perpetual futures price stay in sync with index (spot) price.",
+    response_description="Request was successful"
+)
+async def handler(background_tasks: BackgroundTasks, params: FundingRateRequest = Depends()):
+    try:
+       return await get_data(params, background_tasks, aggregation_fields = ['buyVolume'])
+    except HTTPException as e:
+        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")

@@ -1,0 +1,22 @@
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+import traceback
+from typing import List
+from src.app.controllers.global_cvd import get_data
+from src.app.core.logger import log_error
+from src.app.schemas.cvd import VolumeRequest, BuyVolumeResponse
+
+router = APIRouter()
+
+@router.get(
+    "/",
+    status_code=status.HTTP_200_OK,
+    response_model=List[BuyVolumeResponse],
+    summary="Get Buy volume data",
+    description="Aggregates the volume from market buy orders, summing the size of every market order on the buy side to reflect buying pressure.",
+    response_description="Request was successful"
+)
+async def handler(background_tasks: BackgroundTasks, params: VolumeRequest = Depends()):
+    try:
+       return await get_data(params, background_tasks, aggregation_fields = ['buyVolume'])
+    except HTTPException as e:
+        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
