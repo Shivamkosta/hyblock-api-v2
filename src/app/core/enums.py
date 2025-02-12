@@ -47,6 +47,7 @@ class IntervalEnum(str, Enum):
 
 class Dbs(str, Enum):
     ANALYTICS_DATA = 'ANALYTICS_DATA'
+    USERDB = 'USERDB'
 
 class Exchange(str, Enum):
     BITMEX = 'bitmex'

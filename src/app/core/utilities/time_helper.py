@@ -18,7 +18,8 @@ def get_utc_date(date_in_second=None) -> datetime:
 
 def str_to_datetime(str_date: str) -> datetime:
     try:
-        return isoparse(str_date)
+        dt = isoparse(str_date)
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
     except Exception as e:
         log_error(f'Error in string to datetime parsing: {e}')
 

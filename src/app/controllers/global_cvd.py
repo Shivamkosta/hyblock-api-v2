@@ -1,6 +1,6 @@
 import asyncio
 import copy
-from fastapi import BackgroundTasks
+from fastapi import BackgroundTasks, Request
 import traceback
 from src.app.core.enums import Indicators
 from src.app.core.logger import log_error

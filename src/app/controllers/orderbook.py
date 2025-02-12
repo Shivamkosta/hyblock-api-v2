@@ -1,4 +1,4 @@
-from fastapi import BackgroundTasks
+from fastapi import BackgroundTasks, Request
 import asyncio
 import copy
 import traceback
@@ -11,8 +11,9 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(params, background_tasks: BackgroundTasks, aggregation_fields):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
     try:
+        print(request.scope['path'])
         quote_field_mapper = {
             "bid": ("$last", 0), "ask": ("$last", 1), "bestBidPrice": ("$last", 2),
             'bestAskPrice': ("$last", 3), 'max': ("$max", 4), 'count': ("$sum", 5),
@@ -55,7 +56,6 @@ async def get_data(params, background_tasks: BackgroundTasks, aggregation_fields
 
 def rectify_response(exchanges_data, outer_keys, args):
     start_time, end_time, interval = args['startTime'], args['endTime'], args['interval']
-    inner_fields = args.get('aggregation_fields', [])
     result = []
     pointers = [0] * len(exchanges_data)  # Track current position for each exchange
 
@@ -76,8 +76,8 @@ def rectify_response(exchanges_data, outer_keys, args):
             if entry['openDate'] == start_time:
                 first_depth_outer_data = entry.get(outer_keys[0], {'ask': 0, 'bid': 0})
                 second_depth_outer_data = entry.get(outer_keys[1], {'ask': 0, 'bid': 0})
-                result_data['bid'] += abs(first_depth_outer_data.get('bid') - second_depth_outer_data.get('bid'))
-                result_data['ask'] += abs(first_depth_outer_data.get('ask') - second_depth_outer_data.get('ask'))
+                result_data['bid'] += abs((first_depth_outer_data.get('bid') - second_depth_outer_data.get('bid')))
+                result_data['ask'] += abs((first_depth_outer_data.get('ask') - second_depth_outer_data.get('ask')))
 
                 # Move pointer forward
                 pointers[exchange_idx] += 1

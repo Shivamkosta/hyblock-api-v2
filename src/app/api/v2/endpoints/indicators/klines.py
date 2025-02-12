@@ -1,6 +1,6 @@
 import traceback
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, Request
 from typing import List
 from src.app.controllers.klines import get_data
 from src.app.core.logger import log_error

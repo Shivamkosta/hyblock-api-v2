@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, Request
 import traceback
 from typing import List
 from src.app.controllers.orderbook import get_data
@@ -15,8 +15,8 @@ router = APIRouter()
     description="A bid (or limit buy) is a “passive” buyer who advertises the price and size they would like to buy at. An asks (or limit sell) is a “passive” seller who advertises the price and size they would like to sell at.",
     response_description="Request was successful"
 )
-async def handler(background_tasks: BackgroundTasks, params: OBRequest = Depends()):
+async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends()):
     try:
-       return await get_data(params, background_tasks, aggregation_fields = ['bid', 'ask'])
+        return await get_data(request, params, background_tasks, aggregation_fields = ['bid', 'ask'])
     except HTTPException as e:
         log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")

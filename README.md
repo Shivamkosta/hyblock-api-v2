@@ -1,35 +1,47 @@
 ```js
-your_project/
+src/
 ├── app/
-│   ├── api/
-│   │   ├── v1/
-│   │   │   ├── endpoints/
-│   │   │   │   └── klines.py
-│   │   │   └── routers.py
-│   ├── core/
-│   │   ├── controller
-            ├── klines.py      # It will have fetching redis and db data and merging them
-│   │   ├── config.py          # Environment variables and configuration
-│   │   ├── connections.py     # Redis and MongoDB connections
-│   │   └── exceptions.py      # Custom exceptions (optional)
-│   ├── crud/
-│   │   ├── klines.py          # CRUD operations for klines data
-│   │   └── orderbook.py       # CRUD operations for orderbook data
-│   ├── models/
-│   │   ├── klines.py          # Pydantic models for klines data
-│   │   └── orderbook.py       # Pydantic models for orderbook data
-│   ├── schemas/
-│   │   ├── klines.py          # Request/response schemas for klines
-│   │   └── orderbook.py       # Request/response schemas for orderbook
-│   ├── utils/
-│   │   ├── cache.py           # Redis caching utilities
-│   │   └── db_utils.py        # Database utilities (optional)
-│   └── server.py              # FastAPI app initialization
-├── tests/                     # Unit and integration tests
-│   ├── api/
-│   │   └── v1/
-│   │       └── test_klines.py
-├── Dockerfile                 # Docker configuration
-├── requirements.txt           # Dependencies
-└── .env                       # Environment variables
+│   ├── api/
+│   │   └── v2/
+│   │       ├── endpoints/
+│   │       │   └── indicators/
+│   │       │       ├── funding_rate.py
+│   │       │       ├── global_cvd.py
+│   │       │       ├── klines.py
+│   │       │       └── orderbook.py
+│   │       └── routers.py
+│   ├── controllers/
+│   │   ├── funding_rate.py
+│   │   ├── global_cvd.py
+│   │   ├── klines.py
+│   │   └── orderbook.py
+│   ├── core/
+│   │   ├── utilities/
+│   │   │   ├── data_helper.py
+│   │   │   ├── db_helper.py
+│   │   │   ├── __init__.py
+│   │   │   ├── redis_helper.py
+│   │   │   └── time_helper.py
+│   │   ├── config.py
+│   │   ├── constants.py
+│   │   ├── database.py
+│   │   ├── enums.py
+│   │   ├── __init__.py
+│   │   ├── logger.py
+│   │   ├── redis.py
+│   │   └── security.py
+│   ├── schemas/
+│   │   ├── common/
+│   │   │   ├── base_request.py
+│   │   │   ├── __init__.py
+│   │   │   └── time_range.py
+│   │   ├── cvd.py
+│   │   ├── funding_rate.py
+│   │   ├── __init__.py
+│   │   ├── klines.py
+│   │   └── orderbook.py
+│   ├── __init__.py
+│   └── main.py
+├── tests/
+└── __init__.py
 ```

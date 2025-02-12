@@ -1,8 +1,11 @@
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from jwt import InvalidTokenError
+from starlette.responses import JSONResponse
 
 from src.app.api.v2.routers import router as v2_router
+from src.app.core.middleware.auth import AuthMiddleware
 
 # Initialize the FastAPI app
 app = FastAPI(
@@ -15,6 +18,9 @@ app = FastAPI(
     openapi_url="/openapi.json",
     swagger_favicon_url="https://hyblockcapital.com/favicon.ico"
 )
+
+# Add authentication middleware
+app.add_middleware(AuthMiddleware)
 
 # Enable CORS
 app.add_middleware(

@@ -5,7 +5,6 @@ from pydantic import field_validator, Field
 from pydantic import BaseModel
 from src.app.core.enums import Bucket, Exchange
 from src.app.schemas.common.base_request import BaseRequestModel
-from src.app.schemas.common.time_range import TimeRangeModel
 
 
 class VolumeRequest(BaseRequestModel):
@@ -49,5 +48,17 @@ class BuyVolumeResponse(BaseModel):
             "example": {
                 "openDate": 1665047820,
                 "buyVolume": 39101.67570000001
+            }
+        }
+
+class SellVolumeResponse(BaseModel):
+    openDate: int
+    sellVolume: float
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+              "openDate": 1665047820,
+              "sellVolume": 1798220.5481000019
             }
         }

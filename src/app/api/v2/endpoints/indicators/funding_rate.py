@@ -1,7 +1,7 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 import traceback
 from typing import List
-from src.app.controllers.global_cvd import get_data
+from src.app.controllers.funding_rate import get_data
 from src.app.core.logger import log_error
 from src.app.schemas.funding_rate import FundingRateRequest, FundingRateResponse
 

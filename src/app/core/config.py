@@ -16,6 +16,13 @@ class Settings(BaseSettings):
     user_pool_id: str
     app_client_id: str
     coin_list_url: str
+    jwks_url: str = ""
+
     model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', case_sensitive=False)
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.jwks_url = f"https://cognito-idp.{self.region}.amazonaws.com/{self.user_pool_id}/.well-known/jwks.json"
+
 
 settings = Settings()
