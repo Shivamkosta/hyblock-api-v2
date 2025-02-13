@@ -2,7 +2,6 @@ import asyncio
 import traceback
 import orjson
 import jwt
-from datetime import timezone
 from aiohttp import ClientSession
 from fastapi import HTTPException, Request
 from jwt.algorithms import RSAAlgorithm
@@ -14,7 +13,7 @@ from src.app.core.config import settings
 from src.app.core.logger import log_error
 from src.app.core.redis import auth_redis
 from src.app.core.utilities.auth_helper import get_api_key_info
-from src.app.core.utilities.time_helper import str_to_datetime, get_utc_date
+from src.app.core.utilities.time_helper import str_to_datetime, get_utc_timestamp
 
 # Caching JWKS keys for performance
 jwks_cache = None
@@ -47,24 +46,23 @@ async def validate_api_key(api_key: str):
         # Try getting user info from Redis cache
         cached_data = await redis_conn.get(cache_key)
         if cached_data:
-            print("Fetching user info from cache")
             user_info = orjson.loads(cached_data)
-            # user_info['valid_till'] = str_to_datetime(user_info['valid_till']).replace(tzinfo=timezone.utc)
         else:
             # Fetch fresh data if not found in cache
             user_info = await get_api_key_info(api_key)
             if user_info["apikey_is_valid"]:
-                print("Updating Redis with latest user info")
                 await redis_conn.setex(cache_key, 60, orjson.dumps(user_info))
 
         # Validate API key
         if not user_info["apikey_is_valid"]:
-            print("Invalid API key")
             raise HTTPException(status_code=403, detail="Invalid API key")
 
         # Check subscription expiration
-        if str_to_datetime(user_info['valid_till']) <= get_utc_date():
+        if str_to_datetime(user_info['valid_till']).timestamp() <= get_utc_timestamp():
             raise HTTPException(status_code=403, detail="Unauthorized: Your subscription has expired. Please upgrade or renew.")
+
+        return user_info
+
     except Exception as e:
         log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
 
@@ -100,7 +98,16 @@ async def validate_token(token: str):
 class AuthMiddleware(BaseHTTPMiddleware):
     """Middleware to verify OAuth 2.0 JWT Access Token."""
 
+    def __init__(self, app, excluded_paths: set = None):
+        super().__init__(app)
+        self.excluded_paths = excluded_paths or set()
+
     async def dispatch(self, request: Request, call_next):
+
+        # exclude paths
+        if request.url.path in self.excluded_paths:
+            return await call_next(request)
+
         token = request.headers.get("Authorization") or request.headers.get("authorization")
         api_key: str = request.headers.get("x-api-key") or request.headers.get("X-API-KEY")
 
@@ -113,10 +120,11 @@ class AuthMiddleware(BaseHTTPMiddleware):
         token = token.replace("Bearer ", "").strip()
 
         try:
-            await validate_api_key(api_key)
-
             # Store user info in request state for route access
-            request.state.user = await validate_token(token)
+            request.state.user = await validate_api_key(api_key)
+
+            # validate OAuth token
+            await validate_token(token)
 
         except ExpiredSignatureError:
             return JSONResponse(status_code=401, content={"detail": "Unauthorized: Token expired"})

@@ -8,7 +8,7 @@ from src.app.schemas.funding_rate import FundingRateRequest, FundingRateResponse
 router = APIRouter()
 
 @router.get(
-    "/",
+    "",
     status_code=status.HTTP_200_OK,
     response_model=List[FundingRateResponse],
     summary="Get Funding Rate data",

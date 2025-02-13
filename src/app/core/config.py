@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     app_client_id: str
     coin_list_url: str
     jwks_url: str = ""
+    auth_token_url: str
 
     model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', case_sensitive=False)
 

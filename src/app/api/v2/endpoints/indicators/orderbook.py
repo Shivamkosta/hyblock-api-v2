@@ -8,7 +8,7 @@ from src.app.schemas.orderbook import OBRequest, OBResponse
 router = APIRouter()
 
 @router.get(
-    "/",
+    "",
     status_code=status.HTTP_200_OK,
     response_model=List[OBResponse],
     summary="Get Bid Ask data",

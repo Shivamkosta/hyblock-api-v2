@@ -33,7 +33,7 @@ async def get_api_key_info(api_key: str):
             }}
         ]
 
-        user_data = await db_collection.aggregate(pipeline).to_list(length=1)  # Fetch only 1 result
+        user_data = await db_collection.aggregate(pipeline).to_list(length=1)
         if not user_data:
             return {'apikey_is_valid': False}
 
@@ -56,7 +56,8 @@ async def get_api_key_info(api_key: str):
             'valid_till': free_prof_expiry if is_free_professional else plan['validTill'],
             'last_sync_with_db': current_date,
             'plan_details': {'interval': plan.get('interval')},
-            'is_token_valid': False
+            'is_token_valid': False,
+            "api_key": user.get('apiKeyInfo').get('api_key')
         }
     except Exception as e:
         log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")

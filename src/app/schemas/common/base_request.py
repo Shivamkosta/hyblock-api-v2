@@ -44,15 +44,12 @@ class BaseRequestModel(BaseModel):
 
     @model_validator(mode='before')
     def validate_and_calculate_times(cls, values):
-        print(values)
         timeframe = values.get("timeframe", IntervalEnum.ONE_MINUTE)
         limit = values.get("limit", Limit.FIFTY.value)
         offset = INTERVALS.get(timeframe.value, 60)
         start_time = values.get("startTime")
         end_time = values.get("endTime")
         current_timestamp = round_down_timestamp(timeframe=timeframe.value) - INTERVALS[timeframe.value]
-
-        print(limit, offset, timeframe)
 
         # 1. If both startTime and endTime are missing → Calculate both
         if not start_time and not end_time:

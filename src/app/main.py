@@ -1,26 +1,26 @@
 import uvicorn
-from fastapi import FastAPI, Request, HTTPException
+
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from jwt import InvalidTokenError
-from starlette.responses import JSONResponse
 
 from src.app.api.v2.routers import router as v2_router
 from src.app.core.middleware.auth import AuthMiddleware
+from src.app.core.middleware.rate_limiter import RateLimitMiddleware
+from src.app.core.security import custom_openapi
 
-# Initialize the FastAPI app
 app = FastAPI(
     title="Professional API",
-    description="A professional FastAPI application with versioning.",
+    description="A professional FastAPI application with OAuth2 and API Key authentication.",
     version="2.0.0",
     docs_url="/doc",
     redoc_url="/api-explorer",
-    swagger_ui_parameters={"swagger_ui_init_oauth": {"clientId": "my-client-id"}},
     openapi_url="/openapi.json",
-    swagger_favicon_url="https://hyblockcapital.com/favicon.ico"
 )
 
-# Add authentication middleware
-app.add_middleware(AuthMiddleware)
+# Apply Authentication & Rate Limiter Middleware (excluding docs)
+EXCLUDED_PATHS = {"/doc", "/api-explorer", "/openapi.json"}
+app.add_middleware(RateLimitMiddleware, limit=600, window=60, excluded_paths = EXCLUDED_PATHS)
+app.add_middleware(AuthMiddleware, excluded_paths=EXCLUDED_PATHS)
 
 # Enable CORS
 app.add_middleware(
@@ -31,13 +31,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include versioned routers
-app.include_router(v2_router, prefix="/v2")
+# Attach OpenAPI Schema
+app.openapi = lambda: custom_openapi(app)
 
-# Root endpoint
-@app.get("/")
-def read_root():
-    return {"message": "Welcome to the Professional API!"}
+# Register API Routes
+app.include_router(v2_router, prefix="/v2")
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)

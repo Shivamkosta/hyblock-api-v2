@@ -1,0 +1,70 @@
+import time
+import traceback
+
+from fastapi import Request
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
+
+from src.app.core.logger import log_error
+from src.app.core.redis import auth_redis
+
+class RateLimitMiddleware(BaseHTTPMiddleware):
+    """Middleware to enforce rate limits using Redis."""
+
+    def __init__(self, app, limit: int = 100, window: int = 60, excluded_paths: set = None):
+        """
+        :param app: FastAPI instance
+        :param limit: Max requests per time window
+        :param window: Time window in seconds
+        :param excluded_paths: set Paths to be excluded
+        """
+        super().__init__(app)
+        self.limit = limit
+        self.window = window
+        self.excluded_paths = excluded_paths or set()
+
+    async def dispatch(self, request: Request, call_next):
+        try:
+            # exclude paths
+            if request.url.path in self.excluded_paths:
+                return await call_next(request)
+
+            redis = await auth_redis()
+            key = f"rate_limit:{request.state.user['api_key']}"
+
+            # **Use Redis Pipeline to execute TTL & GET together**
+            pipeline = redis.pipeline()
+            pipeline.ttl(key)
+            pipeline.get(key)
+            ttl, count = await pipeline.execute()
+
+            reset_time = int(time.time()) + (ttl if ttl > 0 else self.window)
+            remaining = self.limit - int(count) if count else self.limit
+            if count is None:
+                await redis.setex(key, self.window, 1)
+            else:
+                count = int(count)
+                if count >= self.limit:
+                    return JSONResponse(
+                        status_code=429,
+                        content={"detail": "Too many requests"},
+                        headers={"X-RateLimit-Limit": str(self.limit),
+                                 "X-RateLimit-Remaining": "0",
+                                 "X-RateLimit-Reset": str(reset_time)}
+                    )
+                await redis.incr(key)
+
+            response = await call_next(request)
+
+            # Add rate limit headers
+            response.headers["X-RateLimit-Limit"] = str(self.limit)
+            response.headers["X-RateLimit-Remaining"] = str(remaining - 1)
+            response.headers["X-RateLimit-Reset"] = str(reset_time)
+
+            return response
+        except Exception as e:
+            log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+            return JSONResponse(
+                status_code=500,
+                content={"detail": "Internal Server Error"},
+            )

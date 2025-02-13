@@ -9,7 +9,7 @@ from src.app.schemas.klines import KlinesRequest, KlineResponseModel
 router = APIRouter()
 
 @router.get(
-    "/",
+    "",
     status_code=status.HTTP_200_OK,
     response_model=List[KlineResponseModel],
     summary="Get Kline data",
@@ -18,7 +18,6 @@ router = APIRouter()
 )
 async def handler(background_tasks: BackgroundTasks, params: KlinesRequest = Depends()):
     try:
-        response = await get_data(params, background_tasks)
-        return response
+        return await get_data(params, background_tasks)
     except HTTPException as e:
         log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")

@@ -18,6 +18,8 @@ def get_utc_date(date_in_second=None) -> datetime:
 
 def str_to_datetime(str_date: str) -> datetime:
     try:
+        if isinstance(str_date, datetime):
+            return str_date
         dt = isoparse(str_date)
         return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
     except Exception as e:
