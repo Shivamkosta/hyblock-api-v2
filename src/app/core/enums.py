@@ -35,7 +35,7 @@ class Indicators(str, Enum):
     GLB_ACLCD = "GLB_ACLCD"
 
 
-class IntervalEnum(str, Enum):
+class Interval(str, Enum):
     ONE_MINUTE = '1m'
     FIVE_MINUTES = '5m'
     FIFTEEN_MINUTES = '15m'
@@ -48,6 +48,7 @@ class IntervalEnum(str, Enum):
 class Dbs(str, Enum):
     ANALYTICS_DATA = 'ANALYTICS_DATA'
     USERDB = 'USERDB'
+    SETTINGS = 'SETTINGS'
 
 class Exchange(str, Enum):
     BITMEX = 'bitmex'

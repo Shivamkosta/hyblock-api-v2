@@ -8,13 +8,13 @@ from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class VolumeRequest(BaseRequestModel):
-    exchange: Exchange = Query(..., description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>")
+    exchange: List[str] = Query(..., description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>")
     bucket: Union[str, List[int]] = Query("0", description="You can enter one or multiple buckets with comma separated, you can add the buckets. so if user types in 1,2,3 it will do 1+2+3 as a sum.")
 
     # Override this validator from BaseRequestModel
     @field_validator('exchange')
     def check_exchange(cls, value):
-        exchange_list = value.split(',')
+        exchange_list = value
         for exchange in exchange_list:
             if exchange not in Exchange:
                 raise ValueError(f"{value} is not a valid exchange.")

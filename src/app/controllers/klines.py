@@ -12,7 +12,6 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
-from src.app.core.utilities.time_helper import get_time_list, get_utc_timestamp
 
 
 async def get_data(params, background_tasks: BackgroundTasks):

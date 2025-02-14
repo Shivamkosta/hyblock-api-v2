@@ -1,7 +1,12 @@
 from typing import List, Optional, Tuple
 
+from fastapi import Request, HTTPException
+from pydantic import ValidationError
+
 from src.app.core.constants import COLLECTION, INTERVALS
+from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.time_helper import get_time_list
+from src.app.schemas.common.base_request import BaseRequestModel
 
 
 def find_first_missing_date(redisdata, timelist: List[int]) -> Tuple[Optional[int], int]:
@@ -115,3 +120,53 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
         result.append(result_data)
         start_time += interval
     return result
+
+
+def validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange=True):
+    exchange_list = params.exchange.split(',')
+    if not is_multi_exchange and len(exchange_list) > 1:
+        raise HTTPException(
+            status_code=422,
+            detail="Multiple exchanges are not allowed. Please provide only one exchange"
+        )
+    for exchange in exchange_list:
+        if exchange not in exchange_coin_info:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Invalid exchange: {exchange}"
+            )
+        if params.coin not in exchange_coin_info[exchange]:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Invalid coin: {params.coin} for exchange {exchange}"
+            )
+    return {"exchange": exchange_list, "coin": params.coin}
+
+from fastapi import Depends, HTTPException, Request
+from typing import Type, TypeVar
+
+T = TypeVar("T", bound=BaseRequestModel)  # Generic Type for Request Model
+
+async def validate_request(
+    request: Request,
+    model: Type[T],  # Accepts any Pydantic model that extends BaseRequestModel
+    params: T = Depends()
+) -> T:
+    """Extract exchange info, validate exchange & coin, and return enriched request model."""
+    try:
+        # Extract API name dynamically from path
+        api_name = request.url.path.strip("/").split("/")[1]
+        exchange_coin_info = CatalogLoader.get_catalog(api_name)
+
+        # Validate exchange and coin
+        validate_res = validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange=False)
+
+        # Return updated params
+        params.exchange = validate_res['exchange']
+        params.coin = validate_res['coin']
+        return params
+
+    except ValidationError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
