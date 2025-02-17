@@ -35,3 +35,8 @@ COLLECTION = {
     "OKX_MLR": "margin_lending_ratio",
     "GLB_OI": "binance_oi",
 }
+
+DATA_LIMIT_DAYS = {
+    "yearly": {"1m": 1095, "5m": 1095, "15m": 1095, "1h": 1095, "4h": 1095, "1d": 1095},
+    "monthly": {"1m": 90, "5m": 90, "15m": 90, "1h": 90, "4h": 90, "1d": 90}
+}

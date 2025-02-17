@@ -58,7 +58,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
     return {
         "exchanges": params.exchange,
         "exchange": params.exchange[0],
-        "symbol": "btcusdt",
+        "symbol": params.coin,
         "timeframe": params.timeframe,
         "limit": params.limit,
         "startTime": params.startTime,
@@ -173,3 +173,13 @@ def get_validator(model: Type[T], is_multi_exchange=True):
     def validator(request: Request, params: model = Depends()) -> model:
         return  validate_request(request, params, is_multi_exchange)
     return validator
+
+def get_symbol(exchange, coin):
+    if exchange in ["binance", "phemex", "binancespot"]:
+        return f"{coin}usdt"
+    elif exchange in ["bitfinex"]:
+        return f"t{coin}usd"
+    elif exchange in ["bitmex"] and coin == "btc":
+        return f"xbtusd"
+    else:
+        return f"{coin}usd"

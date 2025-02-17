@@ -42,17 +42,19 @@ app = FastAPI(
 )
 
 @app.exception_handler(RequestValidationError)
-async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
     """Override FastAPI's default validation response."""
     detail = ""
     for err in exc.errors():
         if err['type'] == 'missing':
             detail += f"{err['loc'][1]} is missing, "
-        if err['type'] == 'enum':
+        elif err['type'] == 'enum':
             detail += f"{err['loc'][1]} must be in {err['ctx']['expected']}"
-    return JSONResponse(
+        else:
+            detail += f"Invalid {err['loc'][1]}, "
+    raise HTTPException(
         status_code=422,
-        content=detail.strip(", ")
+        detail=detail.strip(", ")
     )
 
 # Apply Authentication & Rate Limiter Middleware (excluding docs)

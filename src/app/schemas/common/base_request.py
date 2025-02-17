@@ -3,7 +3,7 @@ from typing import Optional, List
 from fastapi import Query, HTTPException
 from pydantic import BaseModel, field_validator, model_validator, Field
 
-from src.app.core.constants import INTERVALS
+from src.app.core.constants import INTERVALS, DATA_LIMIT_DAYS
 from src.app.core.enums import Interval, Limit
 from src.app.core.utilities.time_helper import  round_down_timestamp
 
@@ -42,6 +42,12 @@ class BaseRequestModel(BaseModel):
         end_time = values.get("endTime")
         current_timestamp = round_down_timestamp(timeframe=timeframe.value) - INTERVALS[timeframe.value]
 
+        if start_time and start_time > current_timestamp:
+            raise HTTPException(status_code=422, detail='startTime should not be a future date.')
+
+        if start_time and end_time and end_time < start_time:
+            raise HTTPException(status_code=422, detail='startTime should not be a greater than endTime.')
+
         # 1. If both startTime and endTime are missing → Calculate both
         if not start_time and not end_time:
             end_time = current_timestamp
@@ -63,6 +69,8 @@ class BaseRequestModel(BaseModel):
             max_end_time = start_time + ((limit - 1) * offset)
             if end_time > max_end_time:
                 end_time = max_end_time
+            else:
+                end_time = round_down_timestamp(timestamp_in_second=end_time, timeframe=timeframe.value)
         return {**values, "startTime": start_time, "endTime": end_time}
 
     class Config:
