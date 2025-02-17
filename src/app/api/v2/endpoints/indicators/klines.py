@@ -8,7 +8,7 @@ from starlette.responses import JSONResponse
 
 from src.app.controllers.klines import get_data
 from src.app.core.logger import log_error
-from src.app.core.utilities.data_helper import get_validator
+from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.klines import KlinesRequest, KlineResponseModel
 
 router = APIRouter()

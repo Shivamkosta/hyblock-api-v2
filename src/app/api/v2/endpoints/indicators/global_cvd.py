@@ -3,7 +3,7 @@ import traceback
 from typing import List
 from src.app.controllers.global_cvd import get_data
 from src.app.core.logger import log_error
-from src.app.core.utilities.data_helper import get_validator
+from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.cvd import VolumeRequest, BuyVolumeResponse, SellVolumeResponse
 
 buy_volume_router = APIRouter()
