@@ -1,6 +1,6 @@
 from typing import List, Optional, Union
 
-from fastapi import Query
+from fastapi import Query, HTTPException
 from pydantic import field_validator, Field
 from pydantic import BaseModel
 from src.app.core.enums import Bucket, Exchange
@@ -8,24 +8,14 @@ from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class VolumeRequest(BaseRequestModel):
-    exchange: List[str] = Query(..., description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>")
-    bucket: Union[str, List[int]] = Query("0", description="You can enter one or multiple buckets with comma separated, you can add the buckets. so if user types in 1,2,3 it will do 1+2+3 as a sum.")
-
-    # Override this validator from BaseRequestModel
-    @field_validator('exchange')
-    def check_exchange(cls, value):
-        exchange_list = value
-        for exchange in exchange_list:
-            if exchange not in Exchange:
-                raise ValueError(f"{value} is not a valid exchange.")
-        return exchange_list
+    bucket: str = Query("0", description="You can enter one or multiple buckets with comma separated, you can add the buckets. so if user types in 1,2,3 it will do 1+2+3 as a sum.")
 
     @field_validator('bucket')
     def check_bucket(cls, value):
         bucket_list = [int(b.strip()) for b in value.split(',')]
         for bucket in bucket_list:
             if bucket not in [b.value for b in Bucket]:
-                raise ValueError(f"{value} is not a valid bucket.")
+                raise HTTPException(status_code=422, detail=f"{value} is not a valid bucket.")
         return bucket_list
 
     class Config:

@@ -2,9 +2,12 @@ import asyncio
 
 import uvicorn
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+
+from starlette.responses import JSONResponse
 
 from src.app.api.v2.routers import router as v2_router
 from src.app.core.database import get_collection_instance
@@ -13,6 +16,7 @@ from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.security import custom_openapi
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.enums import Dbs
+
 
 
 @asynccontextmanager
@@ -36,6 +40,20 @@ app = FastAPI(
     redoc_url="/api-explorer",
     openapi_url="/openapi.json",
 )
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Override FastAPI's default validation response."""
+    detail = ""
+    for err in exc.errors():
+        if err['type'] == 'missing':
+            detail += f"{err['loc'][1]} is missing, "
+        if err['type'] == 'enum':
+            detail += f"{err['loc'][1]} must be in {err['ctx']['expected']}"
+    return JSONResponse(
+        status_code=422,
+        content=detail.strip(", ")
+    )
 
 # Apply Authentication & Rate Limiter Middleware (excluding docs)
 EXCLUDED_PATHS = {"/doc", "/api-explorer", "/openapi.json"}

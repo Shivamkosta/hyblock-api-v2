@@ -2,7 +2,7 @@ import copy
 import traceback
 from datetime import datetime
 
-from fastapi import BackgroundTasks
+from fastapi import BackgroundTasks, HTTPException
 
 from src.app.core.constants import COLLECTION, INTERVALS
 from src.app.core.enums import Indicators
@@ -61,3 +61,4 @@ async def get_data(params, background_tasks: BackgroundTasks):
     except Exception as e:
         # Log error details
         log_error(f'Error occurred: {e}\n{traceback.format_exc()}')
+        raise HTTPException(status_code=500, detail='Internal Server Error')

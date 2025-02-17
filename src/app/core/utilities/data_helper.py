@@ -1,7 +1,8 @@
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Type, TypeVar
 
 from fastapi import Request, HTTPException
-from pydantic import ValidationError
+from fastapi.params import Depends
+from pydantic import ValidationError, BaseModel
 
 from src.app.core.constants import COLLECTION, INTERVALS
 from src.app.core.utilities.catalog_loader import CatalogLoader
@@ -56,7 +57,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
     outer_keys = outer_keys or ['d']
     return {
         "exchanges": params.exchange,
-        "exchange": params.exchange,
+        "exchange": params.exchange[0],
         "symbol": "btcusdt",
         "timeframe": params.timeframe,
         "limit": params.limit,
@@ -124,10 +125,15 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
 
 def validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange=True):
     exchange_list = params.exchange.split(',')
-    if not is_multi_exchange and len(exchange_list) > 1:
+    if not is_multi_exchange and (len(exchange_list) > 1 or len(params.coin.split(','))>1):
         raise HTTPException(
             status_code=422,
             detail="Multiple exchanges are not allowed. Please provide only one exchange"
+        )
+    if len(params.coin.split(','))>1:
+        raise HTTPException(
+            status_code=422,
+            detail="Multiple coins are not allowed. Please provide only one coin"
         )
     for exchange in exchange_list:
         if exchange not in exchange_coin_info:
@@ -142,24 +148,17 @@ def validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange=Tru
             )
     return {"exchange": exchange_list, "coin": params.coin}
 
-from fastapi import Depends, HTTPException, Request
-from typing import Type, TypeVar
+T = TypeVar("T", bound=BaseModel)
 
-T = TypeVar("T", bound=BaseRequestModel)  # Generic Type for Request Model
-
-async def validate_request(
-    request: Request,
-    model: Type[T],  # Accepts any Pydantic model that extends BaseRequestModel
-    params: T = Depends()
-) -> T:
+def validate_request(request: Request, params: T, is_multi_exchange) -> T:
     """Extract exchange info, validate exchange & coin, and return enriched request model."""
     try:
-        # Extract API name dynamically from path
+        # Extract exchange-specific data
         api_name = request.url.path.strip("/").split("/")[1]
         exchange_coin_info = CatalogLoader.get_catalog(api_name)
 
         # Validate exchange and coin
-        validate_res = validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange=False)
+        validate_res = validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange)
 
         # Return updated params
         params.exchange = validate_res['exchange']
@@ -169,4 +168,8 @@ async def validate_request(
     except ValidationError as e:
         raise HTTPException(status_code=422, detail=str(e))
 
-
+# Wrapper to enforce type for FastAPI's Depends
+def get_validator(model: Type[T], is_multi_exchange=True):
+    def validator(request: Request, params: model = Depends()) -> model:
+        return  validate_request(request, params, is_multi_exchange)
+    return validator

@@ -6,6 +6,7 @@ from typing import Any
 from dateutil.parser import isoparse
 from orjson import orjson
 
+from src.app.core.logger import log_error
 from src.app.core.redis import connect_redis
 
 
@@ -28,7 +29,7 @@ async def populate_redis(args, data) -> None:
         if cache_data:
             await redis.zadd(key, *cache_data)
     except Exception as e:
-        logging.error('Error in populating the redis', e, data)
+        log_error(f'Error occurred: {e}\n{traceback.format_exc()}')
 
 def format_redis_data(data):
     for ind, value in enumerate(data):
@@ -42,6 +43,6 @@ async def get_redis_data(args) -> Any | None:
         key = get_redis_key(args)
         redisdata = await redis.zrangebyscore(key, int(args['timelist'][0]*1000), int(args['timelist'][-1]*1000))
         return format_redis_data(redisdata)
-    except Exception:
-        logging.error(traceback.format_exc())
+    except Exception as e:
+        log_error(f'Error occurred: {e}\n{traceback.format_exc()}')
         return []

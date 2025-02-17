@@ -1,6 +1,6 @@
 from typing import Optional, List
 
-from fastapi import Query
+from fastapi import Query, HTTPException
 from pydantic import BaseModel, field_validator, model_validator, Field
 
 from src.app.core.constants import INTERVALS
@@ -23,14 +23,14 @@ class BaseRequestModel(BaseModel):
     @field_validator('limit')
     def check_limit(cls, value):
         if value not in Limit:
-            raise ValueError(f"Limit must be one of {list(Limit)}.")
+            raise HTTPException(status_code=422, detail=f"Limit must be one of {list(Limit)}.")
         return value.value
 
     @classmethod
     @field_validator('timeframe')
     def check_timeframe(cls, value):
         if value not in Interval:
-            raise ValueError(f"Timeframe must be one of {list(Interval)}.")
+            raise HTTPException(status_code=422, detail=f"Timeframe must be one of {list(Interval)}.")
         return value.value
 
     @model_validator(mode='before')
