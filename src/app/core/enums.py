@@ -79,3 +79,17 @@ class Bucket(int, Enum):
     SIX = 6
     SEVEN = 7
     # Add more if necessary
+
+class Anchor(str, Enum):
+    ONE_DAY = "1d"
+    ONE_HOUR = "1h"
+    FOUR_HOUR = "4h"
+
+class MarketType(str, Enum):
+    ALL = "all"
+    SPOT = "spot"
+    PERPETUALS = "perpetuals"
+
+class AggregationType(str, Enum):
+    SUM = "sum"
+    AVERAGE = "average"

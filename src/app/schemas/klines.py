@@ -1,8 +1,11 @@
+from fastapi import Query
+
 from src.app.schemas.common.base_request import BaseRequestModel
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 
 class KlinesRequest(BaseRequestModel):
+
     class Config:
         json_schema_extra = {
             "example": {

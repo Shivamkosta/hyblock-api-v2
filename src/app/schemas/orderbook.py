@@ -1,27 +1,31 @@
 from typing import List, Optional, Union
 
-from fastapi import Query
+from fastapi import Query, HTTPException
 from pydantic import field_validator, Field
 from pydantic import BaseModel
-from src.app.core.enums import Bucket, Exchange
+
+from src.app.core.constants import DEPTH
+from src.app.core.enums import Exchange, MarketType
 from src.app.schemas.common.base_request import BaseRequestModel
 
 class OBRequest(BaseRequestModel):
-    exchange: Exchange = Query(..., description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>")
-    depth: str = Query("0,5", description="You can enter one or multiple buckets with comma separated, you can add the buckets. so if user types in 1,2,3 it will do 1+2+3 as a sum.")
-
-    # Override this validator from BaseRequestModel
-    @field_validator('exchange')
-    def check_exchange(cls, value):
-        exchange_list = value.split(',')
-        for exchange in exchange_list:
-            if exchange not in Exchange:
-                raise ValueError(f"{value} is not a valid exchange.")
-        return exchange_list
+    depth: str = Query("0,5", description="You can enter one or more than two depth with comma separated, you can add the depth. so if user types in 1,2 it will do 1+2 as a sum.")
+    marketTypes: MarketType = Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals).")
 
     @field_validator('depth')
-    def check_bucket(cls, value):
-        return value
+    def check_depth(cls, value: str):
+        depth_list = [d.strip() for d in value.split(',')]
+        if len(depth_list) > 2:
+            raise HTTPException(status_code=422,
+                                detail=f"The depth field cannot have more than two values.")
+        depth_list = [d for d in depth_list if d != "0"]
+        for idx, dep in enumerate(depth_list):
+            if dep not in DEPTH:
+                raise HTTPException(status_code=422,
+                                    detail=f"{dep} is not a valid depth. It should be one of {list(DEPTH.keys())}.")
+            else:
+                depth_list[idx] = DEPTH[dep]
+        return depth_list
 
     class Config:
         json_schema_extra = {
@@ -34,7 +38,7 @@ class OBRequest(BaseRequestModel):
         }
 
 
-class OBResponse(BaseModel):
+class OBBidAskResponse(BaseModel):
     openDate: int
     bid: float
     ask: float
@@ -45,5 +49,53 @@ class OBResponse(BaseModel):
               "openDate": 1724223600,
               "ask": 347768395.98476046,
               "bid": 481190189.74814093
+            }
+        }
+
+class OBBidAskRatioResponse(BaseModel):
+    openDate: int
+    bidAskRatio: float
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+              "openDate": 1665047820,
+              "bidAskRatio": 0.14752672038637354
+            }
+        }
+
+class OBBidAskDeltaResponse(BaseModel):
+    openDate: int
+    bidAskDelta: float
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+              "openDate": 1695711720,
+              "bidAskDelta": -35945460.68240702
+            }
+        }
+
+class OBBidAskRatioDiffResponse(BaseModel):
+    openDate: int
+    bidAskRatioDiff: float
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+              "openDate": 1665047820,
+              "bidAskRatioDiff": -163215377.8376366
+            }
+        }
+
+class OBCombinedBookResponse(BaseModel):
+    openDate: int
+    combinedBook: float
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+              "openDate": 1695717720,
+              "combinedBook": 589398610.0514098
             }
         }

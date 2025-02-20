@@ -1,7 +1,19 @@
 from fastapi import APIRouter
 
-from src.app.api.v2.endpoints.indicators import (klines, funding_rate, orderbook)
-from src.app.api.v2.endpoints.indicators.global_cvd import buy_volume_router, sell_volume_router
+from src.app.api.v2.endpoints.indicators import (klines, funding_rate)
+from src.app.api.v2.endpoints.indicators.orderbook import (
+bid_ask_ob_router,
+bid_ask_ratio_ob_router,
+bid_ask_delta_ob_router,
+bid_ask_ratio_diff_ob_router,
+combined_book_ob_router
+)
+from src.app.api.v2.endpoints.indicators.global_cvd import (
+    buy_volume_router,
+    sell_volume_router,
+    volume_delta_router,
+    anchored_cvd_router
+)
 
 router = APIRouter()
 
@@ -9,6 +21,13 @@ router = APIRouter()
 router.include_router(klines.router, prefix="/klines", tags=["Orderflow"])
 router.include_router(buy_volume_router, prefix="/buyVolume", tags=["Orderflow"])
 router.include_router(sell_volume_router, prefix="/sellVolume", tags=["Orderflow"])
+router.include_router(volume_delta_router, prefix="/volumeDelta", tags=["Orderflow"])
+router.include_router(anchored_cvd_router, prefix="/anchoredCVD", tags=["Orderflow"])
 
 router.include_router(funding_rate.router, prefix="/fundingRate", tags=["Funding Rate"])
-router.include_router(orderbook.router, prefix="/bidAsk", tags=["Orderbook"])
+router.include_router(bid_ask_ob_router, prefix="/bidAsk", tags=["Orderbook"])
+router.include_router(bid_ask_ratio_ob_router, prefix="/bidAskRatio", tags=["Orderbook"])
+router.include_router(bid_ask_delta_ob_router, prefix="/bidAskDelta", tags=["Orderbook"])
+router.include_router(bid_ask_ratio_diff_ob_router, prefix="/bidAskRatioDiff", tags=["Orderbook"])
+router.include_router(combined_book_ob_router, prefix="/combinedBook", tags=["Orderbook"])
+

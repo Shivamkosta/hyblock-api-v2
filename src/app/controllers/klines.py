@@ -8,7 +8,7 @@ from src.app.core.constants import COLLECTION, INTERVALS
 from src.app.core.enums import Indicators
 from src.app.core.logger import log_error
 from src.app.core.utilities.data_helper import (
-    find_first_missing_date, merge_db_redis_data, normalize_response, construct_args,
+    find_first_missing_date, merge_db_redis_data, normalize_response, construct_args, get_symbol,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
@@ -33,6 +33,7 @@ async def get_data(params, background_tasks: BackgroundTasks):
             'close': ('$last', 3),
         }
         args = construct_args(params, field_mapper, Indicators.TRADE.value)
+        args['symbol'] = get_symbol(args['exchange'], params.coin)
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)
 

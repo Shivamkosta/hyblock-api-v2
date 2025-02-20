@@ -3,6 +3,7 @@ import traceback
 from typing import List
 from src.app.controllers.funding_rate import get_data
 from src.app.core.logger import log_error
+from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.funding_rate import FundingRateRequest, FundingRateResponse
 
 router = APIRouter()
@@ -15,8 +16,9 @@ router = APIRouter()
     description="Periodic payments between long and short traders to make perpetual futures price stay in sync with index (spot) price.",
     response_description="Request was successful"
 )
-async def handler(background_tasks: BackgroundTasks, params: FundingRateRequest = Depends()):
+async def handler(background_tasks: BackgroundTasks, params: FundingRateRequest = Depends(get_validator(FundingRateRequest, is_multi_exchange=True))):
     try:
-       return await get_data(params, background_tasks, aggregation_fields = ['buyVolume'])
+        print("helloooooooooooo")
+        return await get_data(params, background_tasks)
     except HTTPException as e:
         log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")

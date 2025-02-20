@@ -2,7 +2,26 @@ ALLOWED_EXCHANGES = ["binance", "coinbase", "kraken"]
 ALLOWED_COINS = ["BTC", "ETH", "XRP", "LTC"]
 ALLOWED_TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "1d", "1w", '1mt']
 ALLOWED_LIMITS = [5, 10, 20, 50, 100, 200, 500, 1000]
-
+ANCHORED_SECONDS = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
+BUCKET = {
+    "all": "all",
+    "1": "0To100",
+    "2": "100To1k",
+    "3": "1kTo10k",
+    "4": "10kTo100k",
+    "5": "100kTo1M",
+    "6": "1MTo10M",
+    "7": "10MPlus",
+}
+DEPTH = {
+    "quote": "quoteLevel",
+    "1": "depth1",
+    "2": "depth2",
+    "5": "depth5",
+    "10": "depth10",
+    "20": "depth20",
+    "full": "fullbook",
+}
 INTERVALS = {
     "1m": 1 * 60,
     "5m": 5 * 60,
@@ -26,6 +45,7 @@ BINSIZE = {
 COLLECTION = {
     "TRADE": "trade",
     "GLB_CVD": "global_cvd",
+    "GLB_FR": "global_funding_rate",
     "BID_ASK": "orderbook",
     "SLIPPAGE": "global_slippage",
     "GLB_BIDASK": "global_orderbook",
@@ -44,4 +64,10 @@ DATA_LIMIT_DAYS = {
 DATA_LIMIT = {
     "yearly": "3 years",
     "monthly": "3 months"
+}
+
+MARKET_TYPE = {
+    "spot": {"binancespot", "coinbase", "gemini"},
+    "perpetuals": {"binance", "binancecoinmargin", "bitmex", "bybit", "deribit", "huobi", "okx", "bitfinex"},
+    "all": {"binance", "binancespot", "binancecoinmargin", "bitmex", "bitfinex", "bybit", "coinbase", "deribit", "huobi", "okx", "okx_qtrly", "gemini"}
 }

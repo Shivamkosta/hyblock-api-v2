@@ -5,13 +5,29 @@ from fastapi import Request, HTTPException
 from fastapi.params import Depends
 from pydantic import ValidationError, BaseModel
 
-from src.app.core.constants import DATA_LIMIT_DAYS, DATA_LIMIT
+from src.app.core.constants import DATA_LIMIT_DAYS, DATA_LIMIT, MARKET_TYPE
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.time_helper import get_utc_date, round_down_timestamp
 
 
 def validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange=True):
     exchange_list = params.exchange.split(',')
+    if params.exchange == "":
+        if hasattr(params, 'marketTypes'):
+            print("markettype exchange:", MARKET_TYPE.get(params.marketTypes.value, {}))
+            print('supported exchange_list', [exchange_ for exchange_ in exchange_coin_info.keys()])
+            exchange_list = [
+                exchange_ for exchange_ in exchange_coin_info.keys()
+                if exchange_ in MARKET_TYPE.get(params.marketTypes.value, {})
+            ]
+            if not exchange_list:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"No exchanges are available in the '{params.marketTypes.value}' market for this indicator."
+                )
+            print("exchange list===========>>", exchange_list)
+        else:
+            exchange_list = list(exchange_coin_info.keys())
     if not is_multi_exchange and (len(exchange_list) > 1 or len(params.coin.split(','))>1):
         raise HTTPException(
             status_code=422,
@@ -23,15 +39,17 @@ def validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange=Tru
             detail="Multiple coins are not allowed. Please provide only one coin"
         )
     for exchange in exchange_list:
+        if exchange == "okx_qtrly":
+            exchange = exchange.replace("_", "")
         if exchange not in exchange_coin_info:
             raise HTTPException(
                 status_code=422,
-                detail=f"Invalid exchange: {exchange}"
+                detail=f"Invalid exchange: '{exchange}' for this API"
             )
         if params.coin not in exchange_coin_info[exchange]:
             raise HTTPException(
                 status_code=422,
-                detail=f"Invalid coin: {params.coin} for exchange {exchange}"
+                detail=f"Invalid coin: '{params.coin}' for exchange '{exchange}'"
             )
     return {"exchange": exchange_list, "coin": params.coin}
 
@@ -58,6 +76,12 @@ def validate_request(request: Request, params: T, is_multi_exchange) -> T:
         # Return updated params
         params.exchange = validate_res['exchange']
         params.coin = validate_res['coin']
+        if hasattr(params, 'marketTypes'):
+            for exchange in validate_res['exchange']:
+                if exchange not in MARKET_TYPE[params.marketTypes.value]:
+                    raise HTTPException(status_code=422,
+                                        detail=f"{exchange} is not valid exchange in {params.marketTypes.value} market")
+            params.marketTypes = params.marketTypes.value
         return params
 
     except ValidationError as e:

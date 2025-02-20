@@ -1,10 +1,10 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, Request
 import traceback
 from typing import List
 from src.app.controllers.global_cvd import get_data
 from src.app.core.logger import log_error
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.cvd import VolumeRequest, BuyVolumeResponse, SellVolumeResponse
+from src.app.schemas.cvd import VolumeRequest, BuyVolumeResponse, SellVolumeResponse, AnchoredCvdRequest, VolumeDeltaResponse, AnchoredCVDResponse
 
 buy_volume_router = APIRouter()
 @buy_volume_router.get(
@@ -15,9 +15,9 @@ buy_volume_router = APIRouter()
     description="Aggregates the volume from market buy orders, summing the size of every market order on the buy side to reflect buying pressure.",
     response_description="Request was successful"
 )
-async def handler(background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
+async def handler(request: Request, background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
     try:
-       return await get_data(params, background_tasks, aggregation_fields = ['buyVolume'])
+       return await get_data(request, params, background_tasks, aggregation_fields = ['buyVolume'])
     except HTTPException as e:
         log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
 
@@ -31,8 +31,39 @@ sell_volume_router = APIRouter()
     description="Aggregates the volume from market sell orders, summing the size of every market order on the sell side to reflect sell ing pressure.",
     response_description="Request was successful"
 )
-async def handler(background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
+async def handler(request:Request, background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
     try:
-       return await get_data(params, background_tasks, aggregation_fields = ['sellVolume'])
+       return await get_data(request, params, background_tasks, aggregation_fields = ['sellVolume'])
+    except HTTPException as e:
+        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+
+volume_delta_router = APIRouter()
+@volume_delta_router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=List[VolumeDeltaResponse],
+    summary="Get volume delta data",
+    description="Calculates the difference between buy and sell volume, revealing which side (buy or sell) holds dominance in the market.",
+    response_description="Request was successful"
+)
+async def handler(request:Request, background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
+    try:
+       return await get_data(request, params, background_tasks, aggregation_fields = ['buyVolume', 'sellVolume'])
+    except HTTPException as e:
+        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+
+
+anchored_cvd_router = APIRouter()
+@anchored_cvd_router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=List[AnchoredCVDResponse],
+    summary="Get anchored cvd data",
+    description="Calculates the Cumulative Volume Delta (CVD), anchored daily, 4-hourly, or hourly (UTC timezone), enabling users to easily track volume shifts relative to previous periods for trend analysis.",
+    response_description="Request was successful"
+)
+async def handler(request:Request, background_tasks: BackgroundTasks, params: AnchoredCvdRequest = Depends(get_validator(AnchoredCvdRequest, is_multi_exchange=True))):
+    try:
+       return await get_data(request, params, background_tasks, aggregation_fields = ['buyVolume', 'sellVolume'])
     except HTTPException as e:
         log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")

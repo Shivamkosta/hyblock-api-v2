@@ -38,7 +38,7 @@ def get_pipeline(args, db_start_date: int, limit: int):
     pipeline = [
         condition,
         {'$sort': {'ts': 1}},
-        {'$limit': limit},
+        # {'$limit': limit},
         {'$group': group_stage}
     ]
 

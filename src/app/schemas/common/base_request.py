@@ -12,9 +12,10 @@ MAX_SECONDS = MAX_YEARS * 365 * 24 * 60 * 60  # 3 years in seconds
 
 
 class BaseRequestModel(BaseModel):
-    exchange: str = Query(..., description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>")
     coin: str = Query(..., description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.")
     timeframe: Interval = Query(..., description="Please select the timeframe (e.g. 1m, 5m, 15m, 1h, 4h, 1d).")
+    exchange: str = Query("",
+                          description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>")
     limit: Optional[Limit] = Query(Limit.FIFTY.value, description="Please select the limit size.")
     startTime: Optional[int] = Query(None, description="Please enter the valid startTime.If you do not enter any startTime the default will be the current time (e.g. 1661236020).")
     endTime: Optional[int] = Query(None, description="Please enter the valid startTime.If you do not enter any startTime the default will be the current time (e.g. 1661236035).")

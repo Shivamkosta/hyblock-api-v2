@@ -40,13 +40,13 @@ class CatalogLoader:
         # Populate catalog with supported exchanges
         if coin_map_key == 'coin_details':
             catalog = {
-                exchange.lower(): {entry['baseasset'].lower() for entry in db_client_coin_config.get(exchange.lower(), [])}
+                exchange.lower().replace("_", ""): {entry['baseasset'].lower() for entry in db_client_coin_config.get(exchange.lower().replace("_", ""), [])}
                 for exchange in supported_exchanges
             }
-
         # Add limited coins data if available
         for key, value in exchange_info.get('limited_coins', {}).items():
-            key_lower = key.lower()
+            key_lower = key.lower().replace("_", "")
+
             catalog.setdefault(key_lower, set()).update(entry['baseasset'].lower() for entry in value)
 
         self.cache[request_type] = catalog

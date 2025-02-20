@@ -11,7 +11,7 @@ from src.app.core.redis import connect_redis
 
 
 def get_redis_key(args):
-    return f"{args.get('indicator')}:{args.get('exchange')}:{args.get('symbol')}:{args.get('timeframe')}"
+    return f"{args.get('indicator')}:{args.get('exchange')}:{args.get('symbol')}:{args.get('timeframe')}".upper()
 
 def cls_default(obj):
     if isinstance(obj, datetime):
