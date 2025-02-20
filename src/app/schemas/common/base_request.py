@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import Optional, List, Annotated
 
 from fastapi import Query, HTTPException
 from pydantic import BaseModel, field_validator, model_validator, Field
@@ -25,13 +25,6 @@ class BaseRequestModel(BaseModel):
     def check_limit(cls, value):
         if value not in Limit:
             raise HTTPException(status_code=422, detail=f"Limit must be one of {list(Limit)}.")
-        return value.value
-
-    @classmethod
-    @field_validator('timeframe')
-    def check_timeframe(cls, value):
-        if value not in Interval:
-            raise HTTPException(status_code=422, detail=f"Timeframe must be one of {list(Interval)}.")
         return value.value
 
     @model_validator(mode='before')
@@ -72,7 +65,8 @@ class BaseRequestModel(BaseModel):
                 end_time = max_end_time
             else:
                 end_time = round_down_timestamp(timestamp_in_second=end_time, timeframe=timeframe.value)
-        return {**values, "startTime": start_time, "endTime": end_time}
+        return {**values, "startTime": start_time, "endTime": end_time, "exchange": values['exchange'].lower(),
+                "timeframe": values['timeframe'].lower(), "coin": values['coin'].lower()}
 
     class Config:
         min_ancestry_length = 1

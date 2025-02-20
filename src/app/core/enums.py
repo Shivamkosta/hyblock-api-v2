@@ -45,6 +45,16 @@ class Interval(str, Enum):
     ONE_WEEK = '1w'
     ONE_MONTH = '1mt'
 
+    # ✅ Override `__new__` to make it case-insensitive
+    @classmethod
+    def _missing_(cls, value: str):
+        """Called when an invalid Enum value is provided."""
+        value = value.lower()  # Convert input to lowercase
+        for item in cls:
+            if item.value == value:
+                return item
+        return None
+
 class Dbs(str, Enum):
     ANALYTICS_DATA = 'ANALYTICS_DATA'
     USERDB = 'USERDB'
@@ -85,11 +95,42 @@ class Anchor(str, Enum):
     ONE_HOUR = "1h"
     FOUR_HOUR = "4h"
 
+    # ✅ Override `__new__` to make it case-insensitive
+    @classmethod
+    def _missing_(cls, value: str):
+        """Called when an invalid Enum value is provided."""
+        value = value.lower()  # Convert input to lowercase
+        for item in cls:
+            if item.value == value:
+                return item
+        return None
+
+
 class MarketType(str, Enum):
     ALL = "all"
     SPOT = "spot"
     PERPETUALS = "perpetuals"
 
+    # ✅ Override `__new__` to make it case-insensitive
+    @classmethod
+    def _missing_(cls, value: str):
+        """Called when an invalid Enum value is provided."""
+        value = value.lower()  # Convert input to lowercase
+        for item in cls:
+            if item.value == value:
+                return item
+        return None
+
 class AggregationType(str, Enum):
     SUM = "sum"
     AVERAGE = "average"
+
+    # ✅ Override `__new__` to make it case-insensitive
+    @classmethod
+    def _missing_(cls, value: str):
+        """Called when an invalid Enum value is provided."""
+        value = value.lower()  # Convert input to lowercase
+        for item in cls:
+            if item.value == value:
+                return item
+        return None
