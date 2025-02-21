@@ -128,10 +128,10 @@ class AuthMiddleware(BaseHTTPMiddleware):
             await validate_token(token)
 
         except ExpiredSignatureError:
-            return JSONResponse(status_code=401, content={"detail": "Unauthorized: Token expired"})
+            return JSONResponse(status_code=401, content={"detail": "Unauthorized: Token expired", "code": "TOKEN_EXPIRED"})
         except InvalidTokenError:
-            return JSONResponse(status_code=401, content={"detail": "Unauthorized: Invalid token"})
-        except Exception as e:
+            return JSONResponse(status_code=401, content={"detail": "Unauthorized: Invalid token", "code": "INVALID_TOKEN"})
+        except Exception:
             return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
 
         return await call_next(request)

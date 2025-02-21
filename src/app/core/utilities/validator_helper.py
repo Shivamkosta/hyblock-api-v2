@@ -14,8 +14,6 @@ def validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange=Tru
     exchange_list = params.exchange.split(',')
     if params.exchange == "":
         if hasattr(params, 'marketTypes'):
-            print("markettype exchange:", MARKET_TYPE.get(params.marketTypes.value, {}))
-            print('supported exchange_list', [exchange_ for exchange_ in exchange_coin_info.keys()])
             exchange_list = [
                 exchange_ for exchange_ in exchange_coin_info.keys()
                 if exchange_ in MARKET_TYPE.get(params.marketTypes.value, {})
@@ -25,7 +23,6 @@ def validate_exchange_and_coin(params, exchange_coin_info, is_multi_exchange=Tru
                     status_code=422,
                     detail=f"No exchanges are available in the '{params.marketTypes.value}' market for this indicator."
                 )
-            print("exchange list===========>>", exchange_list)
         else:
             exchange_list = list(exchange_coin_info.keys())
     if not is_multi_exchange and (len(exchange_list) > 1 or len(params.coin.split(','))>1):

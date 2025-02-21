@@ -155,7 +155,10 @@ def rectify_response(request, exchanges_data, outer_keys, args):
                     result_data['total'] += entry['quoteLevel']['totalSpread']
                 else:
                     first_depth_outer_data = entry.get(outer_keys[0], {"ask": 0, "bid": 0})
-                    second_depth_outer_data = entry.get(outer_keys[1], {"ask": 0, "bid": 0})
+                    if len(outer_keys) > 1:
+                        second_depth_outer_data = entry.get(outer_keys[1], {"ask": 0, "bid": 0})
+                    else:
+                        second_depth_outer_data = {"ask": 0, "bid": 0}
                     result_data['bid'] += abs((first_depth_outer_data.get('bid') - second_depth_outer_data.get('bid')))
                     result_data['ask'] += abs((first_depth_outer_data.get('ask') - second_depth_outer_data.get('ask')))
 
