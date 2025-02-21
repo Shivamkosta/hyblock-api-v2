@@ -1,8 +1,8 @@
 from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel
-from typing import Any, Dict
 
 from src.app.core.config import settings
+
 
 # Define schemas for different error responses
 class ErrorResponse(BaseModel):

@@ -1,6 +1,8 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 import traceback
 from typing import List
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+
 from src.app.controllers.funding_rate import get_data
 from src.app.core.logger import log_error
 from src.app.core.utilities.validator_helper import get_validator

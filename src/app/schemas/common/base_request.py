@@ -1,11 +1,11 @@
-from typing import Optional, List, Annotated
+from typing import Optional
 
-from fastapi import Query, HTTPException
-from pydantic import BaseModel, field_validator, model_validator, Field
+from fastapi import HTTPException, Query
+from pydantic import BaseModel, field_validator, model_validator
 
-from src.app.core.constants import INTERVALS, DATA_LIMIT_DAYS
+from src.app.core.constants import INTERVALS
 from src.app.core.enums import Interval, Limit
-from src.app.core.utilities.time_helper import  round_down_timestamp
+from src.app.core.utilities.time_helper import round_down_timestamp
 
 MAX_YEARS = 3
 MAX_SECONDS = MAX_YEARS * 365 * 24 * 60 * 60  # 3 years in seconds

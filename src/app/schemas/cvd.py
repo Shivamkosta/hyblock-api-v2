@@ -1,11 +1,7 @@
-from typing import Optional
-
-from fastapi import Query, HTTPException
-from pydantic import field_validator
-from pydantic import BaseModel
+from fastapi import HTTPException, Query
+from pydantic import BaseModel, field_validator
 
 from src.app.core.constants import BUCKET
-from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
 
 

@@ -1,8 +1,8 @@
 from fastapi import Query
-
-from src.app.core.enums import AggregationType, MarketType
-from src.app.schemas.common.base_request import BaseRequestModel
 from pydantic import BaseModel
+
+from src.app.core.enums import AggregationType
+from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class FundingRateRequest(BaseRequestModel):

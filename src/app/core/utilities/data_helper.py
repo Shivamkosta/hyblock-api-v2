@@ -1,6 +1,8 @@
 from typing import List, Optional, Tuple
+
 from src.app.core.constants import COLLECTION, INTERVALS
 from src.app.core.utilities.time_helper import get_time_list
+
 
 def find_first_missing_date(redisdata, timelist: List[int]) -> Tuple[Optional[int], int]:
     redis_index = 0

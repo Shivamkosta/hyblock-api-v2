@@ -1,7 +1,7 @@
 import traceback
-
 from datetime import datetime, timezone
-from dateutil.parser import isoparse
+
+
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Dbs
 from src.app.core.logger import log_error

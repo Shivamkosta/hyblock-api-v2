@@ -1,22 +1,23 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, Request
 import traceback
 from typing import List
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+
 from src.app.controllers.orderbook import get_data
 from src.app.core.logger import log_error
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.orderbook import (
-    OBRequest,
     BidAskSpreadRequest,
-    OBBidAskResponse,
-    OBBidAskRatioResponse,
+    OBAsksIncreaseDecreaseResponse,
     OBBidAskDeltaResponse,
     OBBidAskRatioDiffResponse,
-    OBCombinedBookResponse,
-    OBAsksIncreaseDecreaseResponse,
+    OBBidAskRatioResponse,
+    OBBidAskResponse,
+    OBBidAskSpreadResponse,
     OBBidsIncreaseDecreaseResponse,
-    OBBidAskSpreadResponse
+    OBCombinedBookResponse,
+    OBRequest,
 )
-
 
 bid_ask_ob_router = APIRouter()
 @bid_ask_ob_router.get(

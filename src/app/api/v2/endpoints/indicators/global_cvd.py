@@ -1,10 +1,19 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, Request
 import traceback
 from typing import List
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+
 from src.app.controllers.global_cvd import get_data
 from src.app.core.logger import log_error
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.cvd import VolumeRequest, BuyVolumeResponse, SellVolumeResponse, AnchoredCvdRequest, VolumeDeltaResponse, AnchoredCVDResponse
+from src.app.schemas.cvd import (
+    AnchoredCvdRequest,
+    AnchoredCVDResponse,
+    BuyVolumeResponse,
+    SellVolumeResponse,
+    VolumeDeltaResponse,
+    VolumeRequest,
+)
 
 buy_volume_router = APIRouter()
 @buy_volume_router.get(

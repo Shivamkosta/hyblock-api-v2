@@ -1,14 +1,16 @@
 import copy
 import traceback
-from datetime import datetime
 
 from fastapi import BackgroundTasks, HTTPException
 
-from src.app.core.constants import COLLECTION, INTERVALS
 from src.app.core.enums import Indicators
 from src.app.core.logger import log_error
 from src.app.core.utilities.data_helper import (
-    find_first_missing_date, merge_db_redis_data, normalize_response, construct_args, get_symbol,
+    construct_args,
+    find_first_missing_date,
+    get_symbol,
+    merge_db_redis_data,
+    normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis

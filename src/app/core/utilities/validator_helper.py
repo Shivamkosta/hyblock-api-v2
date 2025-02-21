@@ -1,11 +1,11 @@
 from datetime import timedelta
 from typing import Type, TypeVar
 
-from fastapi import Request, HTTPException
+from fastapi import HTTPException, Request
 from fastapi.params import Depends
-from pydantic import ValidationError, BaseModel
+from pydantic import BaseModel, ValidationError
 
-from src.app.core.constants import DATA_LIMIT_DAYS, DATA_LIMIT, MARKET_TYPE
+from src.app.core.constants import DATA_LIMIT, DATA_LIMIT_DAYS, MARKET_TYPE
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.time_helper import get_utc_date, round_down_timestamp
 

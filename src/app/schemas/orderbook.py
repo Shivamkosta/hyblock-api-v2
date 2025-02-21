@@ -1,12 +1,10 @@
-from typing import List, Optional, Union
-
-from fastapi import Query, HTTPException
-from pydantic import field_validator, Field
-from pydantic import BaseModel
+from fastapi import HTTPException, Query
+from pydantic import BaseModel, field_validator
 
 from src.app.core.constants import DEPTH
-from src.app.core.enums import Exchange, MarketType
+from src.app.core.enums import MarketType
 from src.app.schemas.common.base_request import BaseRequestModel
+
 
 class OBRequest(BaseRequestModel):
     depth: str = Query("0,5", description="You can enter one or more than two depth with comma separated, you can add the depth. so if user types in 1,2 it will do 1+2 as a sum.")
@@ -17,7 +15,7 @@ class OBRequest(BaseRequestModel):
         depth_list = [d.strip() for d in value.split(',')]
         if len(depth_list) > 2:
             raise HTTPException(status_code=422,
-                                detail=f"The depth field cannot have more than two values.")
+                                detail="The depth field cannot have more than two values.")
         depth_list = [d for d in depth_list if d != "0"]
         for idx, dep in enumerate(depth_list):
             if dep not in DEPTH:

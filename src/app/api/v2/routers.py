@@ -1,21 +1,21 @@
 from fastapi import APIRouter
 
-from src.app.api.v2.endpoints.indicators import (klines, funding_rate)
-from src.app.api.v2.endpoints.indicators.orderbook import (
-bid_ask_ob_router,
-bid_ask_ratio_ob_router,
-bid_ask_delta_ob_router,
-bid_ask_ratio_diff_ob_router,
-combined_book_ob_router,
-asks_increase_decrease_ob_router,
-bids_increase_decrease_ob_router,
-bid_ask_spread_ob_router
-)
+from src.app.api.v2.endpoints.indicators import funding_rate, klines
 from src.app.api.v2.endpoints.indicators.global_cvd import (
+    anchored_cvd_router,
     buy_volume_router,
     sell_volume_router,
     volume_delta_router,
-    anchored_cvd_router
+)
+from src.app.api.v2.endpoints.indicators.orderbook import (
+    asks_increase_decrease_ob_router,
+    bid_ask_delta_ob_router,
+    bid_ask_ob_router,
+    bid_ask_ratio_diff_ob_router,
+    bid_ask_ratio_ob_router,
+    bid_ask_spread_ob_router,
+    bids_increase_decrease_ob_router,
+    combined_book_ob_router,
 )
 
 router = APIRouter()

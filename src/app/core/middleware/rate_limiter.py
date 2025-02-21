@@ -8,6 +8,7 @@ from starlette.responses import JSONResponse
 from src.app.core.logger import log_error
 from src.app.core.redis import auth_redis
 
+
 class RateLimitMiddleware(BaseHTTPMiddleware):
     """Middleware to enforce rate limits using Redis."""
 

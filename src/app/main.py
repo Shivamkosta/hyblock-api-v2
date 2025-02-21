@@ -1,22 +1,18 @@
 import asyncio
-
-import uvicorn
-
-from fastapi import FastAPI, Request, HTTPException
-from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-from starlette.responses import JSONResponse
+import uvicorn
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 
 from src.app.api.v2.routers import router as v2_router
 from src.app.core.database import get_collection_instance
+from src.app.core.enums import Dbs
 from src.app.core.middleware.auth import AuthMiddleware
 from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.security import custom_openapi
 from src.app.core.utilities.catalog_loader import CatalogLoader
-from src.app.core.enums import Dbs
-
 
 
 @asynccontextmanager

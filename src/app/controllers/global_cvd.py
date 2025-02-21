@@ -1,13 +1,20 @@
 import asyncio
 import copy
-from fastapi import BackgroundTasks, Request
 import traceback
+
+from fastapi import BackgroundTasks, Request
 
 from src.app.core.constants import ANCHORED_SECONDS
 from src.app.core.enums import Indicators
 from src.app.core.logger import log_error
-from src.app.core.utilities.data_helper import find_first_missing_date, construct_args, merge_db_redis_data, \
-    normalize_response, aggregate_exchange_nested_data, get_symbol
+from src.app.core.utilities.data_helper import (
+    aggregate_exchange_nested_data,
+    construct_args,
+    find_first_missing_date,
+    get_symbol,
+    merge_db_redis_data,
+    normalize_response,
+)
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
