@@ -6,7 +6,10 @@ bid_ask_ob_router,
 bid_ask_ratio_ob_router,
 bid_ask_delta_ob_router,
 bid_ask_ratio_diff_ob_router,
-combined_book_ob_router
+combined_book_ob_router,
+asks_increase_decrease_ob_router,
+bids_increase_decrease_ob_router,
+bid_ask_spread_ob_router
 )
 from src.app.api.v2.endpoints.indicators.global_cvd import (
     buy_volume_router,
@@ -30,4 +33,10 @@ router.include_router(bid_ask_ratio_ob_router, prefix="/bidAskRatio", tags=["Ord
 router.include_router(bid_ask_delta_ob_router, prefix="/bidAskDelta", tags=["Orderbook"])
 router.include_router(bid_ask_ratio_diff_ob_router, prefix="/bidAskRatioDiff", tags=["Orderbook"])
 router.include_router(combined_book_ob_router, prefix="/combinedBook", tags=["Orderbook"])
+router.include_router(asks_increase_decrease_ob_router, prefix="/asksIncreaseDecrease", tags=["Orderbook"])
+router.include_router(bids_increase_decrease_ob_router, prefix="/bidsIncreaseDecrease", tags=["Orderbook"])
+router.include_router(bid_ask_spread_ob_router, prefix="/bidsAskSpread", tags=["Orderbook"])
+
+
+
 

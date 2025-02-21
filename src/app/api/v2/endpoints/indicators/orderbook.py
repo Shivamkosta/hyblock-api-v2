@@ -4,7 +4,19 @@ from typing import List
 from src.app.controllers.orderbook import get_data
 from src.app.core.logger import log_error
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.orderbook import OBRequest, OBBidAskResponse, OBBidAskRatioResponse, OBBidAskDeltaResponse, OBBidAskRatioDiffResponse, OBCombinedBookResponse
+from src.app.schemas.orderbook import (
+    OBRequest,
+    BidAskSpreadRequest,
+    OBBidAskResponse,
+    OBBidAskRatioResponse,
+    OBBidAskDeltaResponse,
+    OBBidAskRatioDiffResponse,
+    OBCombinedBookResponse,
+    OBAsksIncreaseDecreaseResponse,
+    OBBidsIncreaseDecreaseResponse,
+    OBBidAskSpreadResponse
+)
+
 
 bid_ask_ob_router = APIRouter()
 @bid_ask_ob_router.get(
@@ -78,6 +90,52 @@ combined_book_ob_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields = ['bid', 'ask'])
+    except HTTPException as e:
+        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+
+asks_increase_decrease_ob_router = APIRouter()
+@asks_increase_decrease_ob_router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=List[OBAsksIncreaseDecreaseResponse],
+    summary="Get Asks Increase Decrease data",
+    description="Change in orderbook Asks over a specific time period. The mathematical formula is Current Ask - Previous Ask",
+    response_description="Request was successful"
+)
+async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
+    try:
+        return await get_data(request, params, background_tasks, aggregation_fields = ['ask', 'bid'])
+    except HTTPException as e:
+        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+
+
+bids_increase_decrease_ob_router = APIRouter()
+@bids_increase_decrease_ob_router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=List[OBBidsIncreaseDecreaseResponse],
+    summary="Get Bids Increase Decrease data",
+    description="Change in orderbook Bids over a specific time period. The mathematical formula is Current Bid - Previous Bid",
+    response_description="Request was successful"
+)
+async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
+    try:
+        return await get_data(request, params, background_tasks, aggregation_fields = ['ask', 'bid'])
+    except HTTPException as e:
+        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+
+bid_ask_spread_ob_router = APIRouter()
+@bid_ask_spread_ob_router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=List[OBBidAskSpreadResponse],
+    summary="Get Bid Ask Spread data",
+    description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
+    response_description="Request was successful"
+)
+async def handler(request: Request, background_tasks: BackgroundTasks, params: BidAskSpreadRequest = Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True))):
+    try:
+        return await get_data(request, params, background_tasks, aggregation_fields = ['max', 'total', 'count'])
     except HTTPException as e:
         log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
 

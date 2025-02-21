@@ -7,7 +7,6 @@ from pydantic import BaseModel
 
 class FundingRateRequest(BaseRequestModel):
     aggregationType: AggregationType = Query("sum",description="Please select the aggregationType By Default Sum (e.g. Sum,Average).")
-    marketTypes: MarketType = Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals).")
 
     class Config:
         json_schema_extra = {

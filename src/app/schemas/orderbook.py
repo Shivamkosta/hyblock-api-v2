@@ -37,6 +37,18 @@ class OBRequest(BaseRequestModel):
             }
         }
 
+class BidAskSpreadRequest(BaseRequestModel):
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "exchange": "binance",
+                "coin": "BTC",
+                "timeframe": "1m",
+                "limit": 50
+            }
+        }
+
 
 class OBBidAskResponse(BaseModel):
     openDate: int
@@ -97,5 +109,43 @@ class OBCombinedBookResponse(BaseModel):
             "example": {
               "openDate": 1695717720,
               "combinedBook": 589398610.0514098
+            }
+        }
+
+class OBAsksIncreaseDecreaseResponse(BaseModel):
+    openDate: int
+    asks_increase_decrease: float
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+              "openDate": 1695717720,
+              "asks_increase_decrease": 5048640.743506074
+            }
+        }
+
+class OBBidsIncreaseDecreaseResponse(BaseModel):
+    openDate: int
+    bids_increase_decrease: float
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+              "openDate": 1695717720,
+              "bids_increase_decrease": 5048640.743506074
+            }
+        }
+
+class OBBidAskSpreadResponse(BaseModel):
+    openDate: int
+    max: float
+    avgSpread: float
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+              "openDate": 1698326940,
+              "max": 0.27843641118409124,
+              "avgSpread": 0.27843641118409124
             }
         }
