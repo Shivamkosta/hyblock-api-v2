@@ -46,6 +46,7 @@ def accumulate_volume_delta(data, anchor_period="1d"):
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
     try:
+        print(params)
         field_mapper = {"buyVolume": ("$sum", 0), "sellVolume": ("$sum", 1)}
         outer_keys = params.bucket
         args = construct_args(params, field_mapper, Indicators.GLB_CVD.value, outer_keys) | {
@@ -59,10 +60,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         for index, redis_data in enumerate(redis_datas):
             args['exchange'] = args['exchanges'][index]
             args['symbol'] = get_symbol(params.exchange[index], params.coin)
-            db_start_date, idx = find_first_missing_date(redis_data, args['timelist'])
-            remaining_limit = len(args['timelist']) - idx
-            db_data_promise.append(get_db_data({**args}, db_start_date, remaining_limit))
+            db_start_date = find_first_missing_date(redis_data, args)
+            db_data_promise.append(get_db_data({**args}, db_start_date))
         db_datas = await asyncio.gather(*db_data_promise)
+        print(db_datas)
         # updating redis with new db data
         for index, db_data in enumerate(db_datas):
             background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))

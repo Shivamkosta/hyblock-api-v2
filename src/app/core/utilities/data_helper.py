@@ -1,17 +1,20 @@
 from typing import List, Optional, Tuple
 
 from src.app.core.constants import COLLECTION, INTERVALS
-from src.app.core.utilities.time_helper import get_time_list
+from src.app.core.utilities.time_helper import get_time_list, round_down_timestamp
 
 
-def find_first_missing_date(redisdata, timelist: List[int]) -> Tuple[Optional[int], int]:
+def find_first_missing_date(redisdata, args):
     redis_index = 0
-    for ts_index, ts in enumerate(timelist):
-        if redis_index >= len(redisdata) or ts != redisdata[redis_index]['_id'].timestamp():
-            return ts, ts_index
-        if ts == redisdata[redis_index]['_id'].timestamp():
+    temp_start_time = args['startTime']
+    interval = args['interval']
+    while temp_start_time <= args['endTime']:
+        if redis_index >= len(redisdata) or temp_start_time != redisdata[redis_index]['_id'].timestamp():
+            return temp_start_time
+        if temp_start_time == redisdata[redis_index]['_id'].timestamp():
             redis_index += 1
-    return None, -1
+        temp_start_time += interval
+    return None
 
 def merge_db_redis_data(redis_data, db_data):
     db_index = 0
@@ -55,8 +58,8 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "symbol": params.coin,
         "timeframe": params.timeframe.value,
         "limit": params.limit.value,
-        "startTime": params.startTime,
-        "endTime": params.endTime,
+        "startTime": round_down_timestamp(params.startTime, params.timeframe.value),
+        "endTime": round_down_timestamp(params.endTime, params.timeframe.value),
         "indicator": indicator,
         "interval": INTERVALS[params.timeframe],
         "is_snapshot": False,

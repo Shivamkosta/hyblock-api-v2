@@ -27,11 +27,12 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         depth_inner_field_mapper = ['bid', 'ask']
         if request.scope['path'] == "/v2/bidsAskSpread":
             depth_inner_field_mapper = ['max', 'total', 'count']
+            outer_keys = None
+        else:
+            outer_keys = params.depth
 
         depth_outer_fields_mapper = {depth: ("$last", idx) for idx, depth in enumerate(['depth1', 'depth2', 'depth5', 'depth10', 'depth20', 'fullbook'])}
 
-        # outer_keys = ['depth', 'quoteLevel']
-        outer_keys = params.depth
         args = construct_args(params, {}, Indicators.BID_ASK.value, outer_keys) | {
             "aggregation_fields": aggregation_fields,
             "quote_inner_field_mapper": quote_field_mapper,
@@ -50,9 +51,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         for index, redis_data in enumerate(redis_datas):
             args['exchange'] = params.exchange[index]
             args['symbol'] = get_symbol(params.exchange[index], params.coin)
-            db_start_date, idx = find_first_missing_date(redis_data, args['timelist'])
-            remaining_limit = len(args['timelist']) - idx
-            db_data_promise.append(get_db_data({**args}, db_start_date, remaining_limit))
+            db_start_date = find_first_missing_date(redis_data, args)
+            db_data_promise.append(get_db_data({**args}, db_start_date))
         db_datas = await asyncio.gather(*db_data_promise)
 
         # updating redis with new db data

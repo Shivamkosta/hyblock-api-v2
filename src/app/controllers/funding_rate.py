@@ -20,7 +20,6 @@ from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 async def get_data(params, background_tasks: BackgroundTasks):
     try:
-        print(params)
         outer_keys = ["fundingRate", "indicativeFundingRate"]
         field_mapper = {"fundingRate": ("$sum", 0), "indicativeFundingRate": ("$sum", 1)}
         args = construct_args(params, field_mapper, Indicators.GLB_FR.value)
@@ -34,9 +33,8 @@ async def get_data(params, background_tasks: BackgroundTasks):
         for index, redis_data in enumerate(redis_datas):
             args['exchange'] = params.exchange[index]
             args['symbol'] = get_symbol(params.exchange[index], params.coin)
-            db_start_date, idx = find_first_missing_date(redis_data, args['timelist'])
-            remaining_limit = len(args['timelist']) - idx
-            db_data_promise.append(get_db_data({**args}, db_start_date, remaining_limit))
+            db_start_date = find_first_missing_date(redis_data, args)
+            db_data_promise.append(get_db_data({**args}, db_start_date))
         db_datas = await asyncio.gather(*db_data_promise)
 
         # updating redis with new db data

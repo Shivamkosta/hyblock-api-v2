@@ -7,7 +7,7 @@ from src.app.core.enums import Dbs, Indicators
 from src.app.core.utilities.time_helper import get_utc_date
 
 
-def get_pipeline(args, db_start_date: int, limit: int):
+def get_pipeline(args, db_start_date: int):
     field_ops = args['field_mapper']
     bin_size, unit = BINSIZE[args['timeframe']]
     condition = get_condition(args, db_start_date)
@@ -47,7 +47,7 @@ def get_pipeline(args, db_start_date: int, limit: int):
 
     return pipeline
 
-def get_orderbook_pipeline(args, db_start_date, limit):
+def get_orderbook_pipeline(args, db_start_date):
     """
     Constructs the MongoDB aggregation pipeline for order book data.
     """
@@ -97,7 +97,6 @@ def get_orderbook_pipeline(args, db_start_date, limit):
     pipeline = [
         condition,
         {'$sort': {'ts': 1}},
-        {'$limit': limit},
         {'$group': group_stage},
         {'$project': project_stage}
     ]
@@ -116,15 +115,15 @@ def get_condition(args, db_start_date: int):
         }
     }
 
-async def get_db_data(args, db_start_date: int, limit: int):
-    if limit <= 0 or args.get('is_snapshot', False):
-        return []
+async def get_db_data(args, db_start_date: int|None):
     try:
+        if db_start_date is None:
+            return []
         db_collection = await get_collection_instance(Dbs.ANALYTICS_DATA.value, args['collection_name'])
         if args['indicator'] == Indicators.BID_ASK.value:
-            pipeline = get_orderbook_pipeline(args, db_start_date, limit)
+            pipeline = get_orderbook_pipeline(args, db_start_date)
         else:
-            pipeline = get_pipeline(args, db_start_date, limit)
+            pipeline = get_pipeline(args, db_start_date)
         return await db_collection.aggregate(pipeline).to_list(None)
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
