@@ -1,11 +1,9 @@
 import asyncio
 import copy
-import traceback
 
-from fastapi import BackgroundTasks
+from fastapi import BackgroundTasks, HTTPException
 
 from src.app.core.enums import Indicators
-from src.app.core.logger import log_error
 from src.app.core.utilities.data_helper import (
     aggregate_non_nested_data,
     construct_args,
@@ -15,6 +13,7 @@ from src.app.core.utilities.data_helper import (
     normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
@@ -51,6 +50,5 @@ async def get_data(params, background_tasks: BackgroundTasks):
                 data['fundingRate'] = data['fundingRate'] / len(params.exchange)
                 data['indicativeFundingRate'] = data['indicativeFundingRate'] / len(params.exchange)
         return agg_data
-
-    except Exception as e:
-        log_error(f'Error occurred: {e}\n{traceback.format_exc()}')
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

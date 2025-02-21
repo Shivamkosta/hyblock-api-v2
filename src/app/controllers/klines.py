@@ -1,10 +1,8 @@
 import copy
-import traceback
 
 from fastapi import BackgroundTasks, HTTPException
 
 from src.app.core.enums import Indicators
-from src.app.core.logger import log_error
 from src.app.core.utilities.data_helper import (
     construct_args,
     find_first_missing_date,
@@ -13,20 +11,11 @@ from src.app.core.utilities.data_helper import (
     normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
 async def get_data(params, background_tasks: BackgroundTasks):
-    """
-    Fetches trading data from Redis and DB, merges them, and updates Redis in the background.
-
-    Args:
-        params: Query parameters containing timeframe, limit, and optional endTime.
-        background_tasks (BackgroundTasks): FastAPI background task manager for Redis update.
-
-    Returns:
-        Merged data from Redis and DB.
-    """
     try:
         field_mapper = {
             'open': ('$first', 0),
@@ -54,7 +43,5 @@ async def get_data(params, background_tasks: BackgroundTasks):
 
         return merged_data
 
-    except Exception as e:
-        # Log error details
-        log_error(f'Error occurred: {e}\n{traceback.format_exc()}')
-        raise HTTPException(status_code=500, detail='Internal Server Error')
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

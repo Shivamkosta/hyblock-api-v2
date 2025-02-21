@@ -1,12 +1,10 @@
 import asyncio
 import copy
-import traceback
 
-from fastapi import BackgroundTasks, Request
+from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.core.constants import ANCHORED_SECONDS
 from src.app.core.enums import Indicators
-from src.app.core.logger import log_error
 from src.app.core.utilities.data_helper import (
     aggregate_exchange_nested_data,
     construct_args,
@@ -16,6 +14,7 @@ from src.app.core.utilities.data_helper import (
     normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
@@ -46,7 +45,6 @@ def accumulate_volume_delta(data, anchor_period="1d"):
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
     try:
-        print(params)
         field_mapper = {"buyVolume": ("$sum", 0), "sellVolume": ("$sum", 1)}
         outer_keys = params.bucket
         args = construct_args(params, field_mapper, Indicators.GLB_CVD.value, outer_keys) | {
@@ -63,7 +61,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             db_start_date = find_first_missing_date(redis_data, args)
             db_data_promise.append(get_db_data({**args}, db_start_date))
         db_datas = await asyncio.gather(*db_data_promise)
-        print(db_datas)
         # updating redis with new db data
         for index, db_data in enumerate(db_datas):
             background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
@@ -82,5 +79,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             agg_data = accumulate_volume_delta(agg_data, params.anchor)
         return agg_data
 
-    except Exception as e:
-        log_error(f'Error occurred: {e}\n{traceback.format_exc()}')
+
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

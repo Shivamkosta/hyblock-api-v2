@@ -4,6 +4,7 @@ import traceback
 from src.app.core.constants import BINSIZE
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Dbs, Indicators
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import get_utc_date
 
 
@@ -127,5 +128,5 @@ async def get_db_data(args, db_start_date: int|None):
         return await db_collection.aggregate(pipeline).to_list(None)
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
-        return None
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 

@@ -1,5 +1,4 @@
 import traceback
-from datetime import datetime
 from typing import Any
 
 from dateutil.parser import isoparse
@@ -12,10 +11,6 @@ from src.app.core.redis import connect_redis
 def get_redis_key(args):
     return f"{args.get('indicator')}:{args.get('exchange')}:{args.get('symbol')}:{args.get('timeframe')}".upper()
 
-def cls_default(obj):
-    if isinstance(obj, datetime):
-        return obj.isoformat() + "Z"  # Append 'Z' for UTC format
-    raise TypeError
 
 async def populate_redis(args, data) -> None:
     try:

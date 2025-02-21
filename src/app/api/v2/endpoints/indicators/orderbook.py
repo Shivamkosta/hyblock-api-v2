@@ -1,10 +1,9 @@
-import traceback
 from typing import List
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
 from src.app.controllers.orderbook import get_data
-from src.app.core.logger import log_error
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.orderbook import (
     BidAskSpreadRequest,
@@ -31,8 +30,8 @@ bid_ask_ob_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields = ['bid', 'ask'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 bid_ask_ratio_ob_router = APIRouter()
 @bid_ask_ratio_ob_router.get(
@@ -46,8 +45,8 @@ bid_ask_ratio_ob_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields = ['bid', 'ask'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 bid_ask_delta_ob_router = APIRouter()
 @bid_ask_delta_ob_router.get(
@@ -61,8 +60,8 @@ bid_ask_delta_ob_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields = ['bid', 'ask'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 bid_ask_ratio_diff_ob_router = APIRouter()
 @bid_ask_ratio_diff_ob_router.get(
@@ -76,8 +75,8 @@ bid_ask_ratio_diff_ob_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields = ['bid', 'ask'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 combined_book_ob_router = APIRouter()
 @combined_book_ob_router.get(
@@ -91,8 +90,8 @@ combined_book_ob_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields = ['bid', 'ask'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 asks_increase_decrease_ob_router = APIRouter()
 @asks_increase_decrease_ob_router.get(
@@ -106,8 +105,8 @@ asks_increase_decrease_ob_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields = ['ask', 'bid'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
 bids_increase_decrease_ob_router = APIRouter()
@@ -122,8 +121,8 @@ bids_increase_decrease_ob_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields = ['ask', 'bid'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 bid_ask_spread_ob_router = APIRouter()
 @bid_ask_spread_ob_router.get(
@@ -137,6 +136,6 @@ bid_ask_spread_ob_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: BidAskSpreadRequest = Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True))):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields = ['max', 'total', 'count'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 

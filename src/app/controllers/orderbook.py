@@ -1,11 +1,9 @@
 import asyncio
 import copy
-import traceback
 
-from fastapi import BackgroundTasks, Request
+from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.core.enums import Indicators
-from src.app.core.logger import log_error
 from src.app.core.utilities.data_helper import (
     construct_args,
     find_first_missing_date,
@@ -14,6 +12,7 @@ from src.app.core.utilities.data_helper import (
     normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 exceptions = {'/v2/bidAskRatioDiff', '/v2/asksIncreaseDecrease', '/v2/bidIncreaseDecrease'}
@@ -125,8 +124,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         return agg_data
 
-    except Exception as e:
-        log_error(f'Error occurred: {e}\n{traceback.format_exc()}')
+    except HTTPException:
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 def rectify_response(request, exchanges_data, outer_keys, args):
     start_time, end_time, interval = args['startTime'], args['endTime'], args['interval']

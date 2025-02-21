@@ -1,10 +1,9 @@
-import traceback
 from typing import List
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
 from src.app.controllers.global_cvd import get_data
-from src.app.core.logger import log_error
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.cvd import (
     AnchoredCvdRequest,
@@ -27,8 +26,8 @@ buy_volume_router = APIRouter()
 async def handler(request: Request, background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
     try:
        return await get_data(request, params, background_tasks, aggregation_fields = ['buyVolume'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+       raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
 sell_volume_router = APIRouter()
@@ -43,8 +42,8 @@ sell_volume_router = APIRouter()
 async def handler(request:Request, background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
     try:
        return await get_data(request, params, background_tasks, aggregation_fields = ['sellVolume'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+       raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 volume_delta_router = APIRouter()
 @volume_delta_router.get(
@@ -58,8 +57,8 @@ volume_delta_router = APIRouter()
 async def handler(request:Request, background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
     try:
        return await get_data(request, params, background_tasks, aggregation_fields = ['buyVolume', 'sellVolume'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+       raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
 anchored_cvd_router = APIRouter()
@@ -74,5 +73,5 @@ anchored_cvd_router = APIRouter()
 async def handler(request:Request, background_tasks: BackgroundTasks, params: AnchoredCvdRequest = Depends(get_validator(AnchoredCvdRequest, is_multi_exchange=True))):
     try:
        return await get_data(request, params, background_tasks, aggregation_fields = ['buyVolume', 'sellVolume'])
-    except HTTPException as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    except HTTPException:
+       raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

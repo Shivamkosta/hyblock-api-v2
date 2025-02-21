@@ -1,5 +1,4 @@
 import asyncio
-import traceback
 
 import jwt
 import orjson
@@ -8,12 +7,14 @@ from fastapi import HTTPException, Request
 from jwt.algorithms import RSAAlgorithm
 from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.responses import JSONResponse
 
 from src.app.core.config import settings
-from src.app.core.logger import log_error
 from src.app.core.redis import auth_redis
 from src.app.core.utilities.auth_helper import get_api_key_info
+from src.app.core.utilities.exception_helper import (
+    raise_http_exception,
+    return_json_response,
+)
 from src.app.core.utilities.time_helper import get_utc_timestamp, str_to_datetime
 
 # Caching JWKS keys for performance
@@ -40,32 +41,35 @@ async def get_cached_jwks():
 
 async def validate_api_key(api_key: str):
     """Validates an API key using Redis caching for performance optimization."""
-    try:
-        redis_conn = await auth_redis()
-        cache_key = f"api_key:{api_key}"
+    redis_conn = await auth_redis()
+    cache_key = f"api_key:{api_key}"
 
-        # Try getting user info from Redis cache
-        cached_data = await redis_conn.get(cache_key)
-        if cached_data:
-            user_info = orjson.loads(cached_data)
-        else:
-            # Fetch fresh data if not found in cache
-            user_info = await get_api_key_info(api_key)
-            if user_info["apikey_is_valid"]:
-                await redis_conn.setex(cache_key, 60, orjson.dumps(user_info))
+    # Try getting user info from Redis cache
+    cached_data = await redis_conn.get(cache_key)
+    if cached_data:
+        user_info = orjson.loads(cached_data)
+    else:
+        # Fetch fresh data if not found in cache
+        user_info = await get_api_key_info(api_key)
+        if user_info["apikey_is_valid"]:
+            await redis_conn.setex(cache_key, 60, orjson.dumps(user_info))
 
-        # Validate API key
-        if not user_info["apikey_is_valid"]:
-            raise HTTPException(status_code=403, detail="Invalid API key")
+    # Validate API key
+    if not user_info["apikey_is_valid"]:
+        raise_http_exception(
+            status_code=401,
+            error_code="INVALID_API_KEY",
+            message="Unauthorized: Invalid API key"
+        )
+    # Check subscription expiration
+    if str_to_datetime(user_info['valid_till']).timestamp() <= get_utc_timestamp():
+        raise_http_exception(
+            status_code=403,
+            error_code="SUBSCRIPTION_EXPIRED",
+            message="Unauthorized: Your subscription has expired. Please upgrade or renew."
+        )
 
-        # Check subscription expiration
-        if str_to_datetime(user_info['valid_till']).timestamp() <= get_utc_timestamp():
-            raise HTTPException(status_code=403, detail="Unauthorized: Your subscription has expired. Please upgrade or renew.")
-
-        return user_info
-
-    except Exception as e:
-        log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
+    return user_info
 
 
 # async def validate_api_key(api_key):
@@ -113,10 +117,10 @@ class AuthMiddleware(BaseHTTPMiddleware):
         api_key: str = request.headers.get("x-api-key") or request.headers.get("X-API-KEY")
 
         if not api_key:
-            return JSONResponse(status_code=401, content={"detail": "Unauthorized: Missing api key"})
+            return return_json_response(status_code=401, error_code="MISSING_API_KEY", message="Unauthorized: Missing api key")
 
         if not token or not token.startswith("Bearer "):
-            return JSONResponse(status_code=401, content={"detail": "Unauthorized: Missing or invalid token format"})
+            return return_json_response(status_code=400, error_code="INVALID_TOKEN", message="Unauthorized: Missing or invalid token format")
 
         token = token.replace("Bearer ", "").strip()
 
@@ -128,10 +132,16 @@ class AuthMiddleware(BaseHTTPMiddleware):
             await validate_token(token)
 
         except ExpiredSignatureError:
-            return JSONResponse(status_code=401, content={"detail": "Unauthorized: Token expired", "code": "TOKEN_EXPIRED"})
+            return return_json_response(status_code=401, error_code="TOKEN_EXPIRED", message="Unauthorized: Token expired")
         except InvalidTokenError:
-            return JSONResponse(status_code=401, content={"detail": "Unauthorized: Invalid token", "code": "INVALID_TOKEN"})
+            return return_json_response(status_code=401, error_code="INVALID_TOKEN", message="Unauthorized: Invalid token")
+        except HTTPException as e:
+            return return_json_response(
+                status_code=e.status_code,
+                error_code=e.detail.get("error_code", "UNKNOWN_ERROR"),
+                message=e.detail.get("message", "An error occurred.")
+            )
         except Exception:
-            return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
+            return return_json_response(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Something went wrong!")
 
         return await call_next(request)
