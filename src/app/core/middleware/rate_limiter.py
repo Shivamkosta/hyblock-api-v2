@@ -7,10 +7,10 @@ from starlette.responses import JSONResponse
 
 from src.app.core.logger import log_error
 from src.app.core.redis import auth_redis
+from src.app.core.utilities.exception_helper import return_json_response
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    """Middleware to enforce rate limits using Redis."""
 
     def __init__(self, app, limit: int = 100, window: int = 60, excluded_paths: set = None):
         """
@@ -33,7 +33,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             redis = await auth_redis()
             key = f"rate_limit:{request.state.user['api_key']}"
 
-            # **Use Redis Pipeline to execute TTL & GET together**
+            # Use Redis Pipeline to execute TTL & GET together
             pipeline = redis.pipeline()
             pipeline.ttl(key)
             pipeline.get(key)
@@ -48,7 +48,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 if count >= self.limit:
                     return JSONResponse(
                         status_code=429,
-                        content={"detail": "Too many requests"},
+                        content={"detail":{
+                            "error_code": "TOO_MANY_REQUESTS",
+                            "message": "Too many requests"}},
                         headers={"X-RateLimit-Limit": str(self.limit),
                                  "X-RateLimit-Remaining": "0",
                                  "X-RateLimit-Reset": str(reset_time)}
@@ -65,7 +67,4 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             return response
         except Exception as e:
             log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
-            return JSONResponse(
-                status_code=500,
-                content={"detail": "Internal Server Error"},
-            )
+            return return_json_response(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Something went wrong!")
