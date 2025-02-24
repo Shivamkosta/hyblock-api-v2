@@ -15,7 +15,7 @@ class TTRequest(BaseRequestModel):
         }
 
 
-class BinanceTTResponse(BaseModel):
+class TopTrader(BaseModel):
     openDate: int
     longAccountPct: float
     shortAccountPct: float

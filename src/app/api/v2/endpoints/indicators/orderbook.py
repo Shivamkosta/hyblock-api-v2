@@ -6,40 +6,40 @@ from src.app.controllers.orderbook import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.orderbook import (
+    AsksIncreaseDecrease,
+    BidAsk,
+    BidAskDelta,
+    BidAskRatio,
+    BidAskRatioDiff,
+    BidAskSpread,
     BidAskSpreadRequest,
-    OBAsksIncreaseDecreaseResponse,
-    OBBidAskDeltaResponse,
-    OBBidAskRatioDiffResponse,
-    OBBidAskRatioResponse,
-    OBBidAskResponse,
-    OBBidAskSpreadResponse,
-    OBBidsIncreaseDecreaseResponse,
-    OBCombinedBookResponse,
+    BidsIncreaseDecrease,
+    CombinedBook,
     OBRequest,
 )
 
 # Define route metadata to avoid repetition
 route_configs = [
-    ("bid_ask", "Get Bid Ask data", OBBidAskResponse, ["bid", "ask"]),
-    ("bid_ask_ratio", "Get Bid Ask Ratio data", OBBidAskRatioResponse, ["bid", "ask"]),
-    ("bid_ask_delta", "Get Bid Ask Delta data", OBBidAskDeltaResponse, ["bid", "ask"]),
+    ("bid_ask", "Get Bid Ask data", BidAsk, ["bid", "ask"]),
+    ("bid_ask_ratio", "Get Bid Ask Ratio data", BidAskRatio, ["bid", "ask"]),
+    ("bid_ask_delta", "Get Bid Ask Delta data", BidAskDelta, ["bid", "ask"]),
     (
         "bid_ask_ratio_diff",
         "Get Bid Ask Ratio Diff data",
-        OBBidAskRatioDiffResponse,
+        BidAskRatioDiff,
         ["bid", "ask"],
     ),
-    ("combined_book", "Get Combined Book data", OBCombinedBookResponse, ["bid", "ask"]),
+    ("combined_book", "Get Combined Book data", CombinedBook, ["bid", "ask"]),
     (
         "asks_increase_decrease",
         "Get Asks Increase Decrease data",
-        OBAsksIncreaseDecreaseResponse,
+        AsksIncreaseDecrease,
         ["ask", "bid"],
     ),
     (
         "bids_increase_decrease",
         "Get Bids Increase Decrease data",
-        OBBidsIncreaseDecreaseResponse,
+        BidsIncreaseDecrease,
         ["ask", "bid"],
     ),
 ]
@@ -92,7 +92,7 @@ bid_ask_spread_router = APIRouter()
 @bid_ask_spread_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=List[OBBidAskSpreadResponse],
+    response_model=List[BidAskSpread],
     summary="Get Bid Ask Spread data",
     response_description="Request was successful",
 )

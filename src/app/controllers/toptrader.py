@@ -17,7 +17,7 @@ from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(params, background_tasks: BackgroundTasks):
+async def get_data(request, params, background_tasks: BackgroundTasks):
     try:
         outer_keys = ["longAccountPct", "shortAccountPct", "longShortRatio"]
         field_mapper = {
@@ -25,7 +25,10 @@ async def get_data(params, background_tasks: BackgroundTasks):
             "shortAccountPct": ("$sum", 1),
             "longShortRatio": ("$sum", 2),
         }
-        args = construct_args(params, field_mapper, Indicators.GLSA.value)
+        if request.scope["path"] == "/v2/topTraderPositions":
+            args = construct_args(params, field_mapper, Indicators.GLSP.value)
+        else:
+            args = construct_args(params, field_mapper, Indicators.GLSA.value)
         # Fetch from Redis
         redis_promise = [
             get_redis_data(
@@ -46,6 +49,7 @@ async def get_data(params, background_tasks: BackgroundTasks):
             args["symbol"] = get_symbol(params.exchange[index], params.coin)
             db_start_date = find_first_missing_date(redis_data, args)
             db_data_promise.append(get_db_data({**args}, db_start_date))
+
         db_datas = await asyncio.gather(*db_data_promise)
         # updating redis with new db data
         for index, db_data in enumerate(db_datas):

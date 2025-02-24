@@ -60,7 +60,7 @@ class BidAskSpreadRequest(BaseRequestModel):
         }
 
 
-class OBBidAskResponse(BaseModel):
+class BidAsk(BaseModel):
     openDate: int
     bid: float
     ask: float
@@ -75,7 +75,7 @@ class OBBidAskResponse(BaseModel):
         }
 
 
-class OBBidAskRatioResponse(BaseModel):
+class BidAskRatio(BaseModel):
     openDate: int
     bidAskRatio: float
 
@@ -85,7 +85,7 @@ class OBBidAskRatioResponse(BaseModel):
         }
 
 
-class OBBidAskDeltaResponse(BaseModel):
+class BidAskDelta(BaseModel):
     openDate: int
     bidAskDelta: float
 
@@ -95,7 +95,7 @@ class OBBidAskDeltaResponse(BaseModel):
         }
 
 
-class OBBidAskRatioDiffResponse(BaseModel):
+class BidAskRatioDiff(BaseModel):
     openDate: int
     bidAskRatioDiff: float
 
@@ -105,7 +105,7 @@ class OBBidAskRatioDiffResponse(BaseModel):
         }
 
 
-class OBCombinedBookResponse(BaseModel):
+class CombinedBook(BaseModel):
     openDate: int
     combinedBook: float
 
@@ -115,7 +115,7 @@ class OBCombinedBookResponse(BaseModel):
         }
 
 
-class OBAsksIncreaseDecreaseResponse(BaseModel):
+class AsksIncreaseDecrease(BaseModel):
     openDate: int
     asks_increase_decrease: float
 
@@ -128,7 +128,7 @@ class OBAsksIncreaseDecreaseResponse(BaseModel):
         }
 
 
-class OBBidsIncreaseDecreaseResponse(BaseModel):
+class BidsIncreaseDecrease(BaseModel):
     openDate: int
     bids_increase_decrease: float
 
@@ -141,7 +141,7 @@ class OBBidsIncreaseDecreaseResponse(BaseModel):
         }
 
 
-class OBBidAskSpreadResponse(BaseModel):
+class BidAskSpread(BaseModel):
     openDate: int
     max: float
     avgSpread: float

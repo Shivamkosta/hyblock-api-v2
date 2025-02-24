@@ -8,7 +8,10 @@ from src.app.api.v2.endpoints.indicators.global_cvd import (
     volume_delta_router,
 )
 from src.app.api.v2.endpoints.indicators.orderbook import routers
-from src.app.api.v2.endpoints.indicators.toptrader import top_trader_acc_binance_router
+from src.app.api.v2.endpoints.indicators.toptrader import (
+    top_trader_acc_router,
+    top_trader_pos_router,
+)
 
 router = APIRouter()
 
@@ -23,9 +26,15 @@ router.include_router(funding_rate.router, prefix="/fundingRate", tags=["Funding
 
 
 router.include_router(
-    top_trader_acc_binance_router,
+    top_trader_acc_router,
     prefix="/topTraderAccounts",
-    tags=["Funding Rate"],
+    tags=["Longs & Shorts"],
+)
+
+router.include_router(
+    top_trader_pos_router,
+    prefix="/topTraderPositions",
+    tags=["Longs & Shorts"],
 )
 
 router.include_router(routers["bid_ask"], prefix="/bidAsk", tags=["Orderbook"])

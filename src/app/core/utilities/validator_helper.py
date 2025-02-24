@@ -17,7 +17,6 @@ def validate_exchange_and_coin(
     params: BaseModel, exchange_coin_info: Dict[str, Any], is_multi_exchange: bool
 ) -> Dict[str, Any]:
     exchange_list = params.exchange.split(",") if params.exchange else []
-
     if not exchange_list:
         if hasattr(params, "marketTypes"):
             market_type = MARKET_TYPE.get(params.marketTypes.value, {})

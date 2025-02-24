@@ -7,7 +7,8 @@ class Indicators(str, Enum):
     GLB_TSTLMT = "GLB_TSTLMT"
     GLB_TSTMKT = "GLB_TSTMKT"
     GLB_BT = "GLB_BT"
-    GLSA = "GLSA"
+    GLSA = ("GLSA",)
+    GLSP = ("GLSP",)
     GLB_FR = "GLB_FR"
     UBR = "UBR"
     GLB_LIQ = "GLB_LIQ"

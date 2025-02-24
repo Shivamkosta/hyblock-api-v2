@@ -55,6 +55,7 @@ COLLECTION = {
     "OKX_MLR": "margin_lending_ratio",
     "GLB_OI": "binance_oi",
     "GLSA": "top_traders_ls_acc",
+    "GLSP": "top_traders_ls_pos",
 }
 
 DATA_LIMIT_DAYS = {
