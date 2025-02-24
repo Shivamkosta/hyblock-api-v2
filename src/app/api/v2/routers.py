@@ -9,6 +9,8 @@ from src.app.api.v2.endpoints.indicators.global_cvd import (
 )
 from src.app.api.v2.endpoints.indicators.orderbook import routers
 
+from src.app.api.v2.endpoints.indicators.toptrader import top_trader_acc_binance_router
+
 router = APIRouter()
 
 # Include endpoint routers
@@ -20,11 +22,36 @@ router.include_router(anchored_cvd_router, prefix="/anchoredCVD", tags=["Orderfl
 
 router.include_router(funding_rate.router, prefix="/fundingRate", tags=["Funding Rate"])
 
-router.include_router(routers["bid_ask"])
-router.include_router(routers["bid_ask_ratio"])
-router.include_router(routers["bid_ask_delta"])
-router.include_router(routers["bid_ask_ratio_diff"])
-router.include_router(routers["combined_book"])
-router.include_router(routers["asks_increase_decrease"])
-router.include_router(routers["bids_increase_decrease"])
-router.include_router(routers["bid_ask_spread"])
+
+router.include_router(
+    top_trader_acc_binance_router,
+    prefix="/topTraderAccounts",
+    tags=["Funding Rate"],
+)
+
+router.include_router(routers["bid_ask"], prefix="/bidAsk", tags=["Orderbook"])
+router.include_router(
+    routers["bid_ask_ratio"], prefix="/bidAskRatio", tags=["Orderbook"]
+)
+router.include_router(
+    routers["bid_ask_delta"], prefix="/bidAskDelta", tags=["Orderbook"]
+)
+router.include_router(
+    routers["bid_ask_ratio_diff"], prefix="/bidAskRatioDiff", tags=["Orderbook"]
+)
+router.include_router(
+    routers["combined_book"], prefix="/combinedBook", tags=["Orderbook"]
+)
+router.include_router(
+    routers["asks_increase_decrease"],
+    prefix="/asksIncreaseDecrease",
+    tags=["Orderbook"],
+)
+router.include_router(
+    routers["bids_increase_decrease"],
+    prefix="/bidsIncreaseDecrease",
+    tags=["Orderbook"],
+)
+router.include_router(
+    routers["bid_ask_spread"], prefix="/bidsAskSpread", tags=["Orderbook"]
+)

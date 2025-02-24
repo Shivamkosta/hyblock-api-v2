@@ -157,7 +157,9 @@ async def get_data(
 
         if request.scope["path"] == "/v2/bidsAskSpread":
             for data in agg_data:
-                data["avgSpread"] = data["total"] / data["count"]
+                data["avgSpread"] = (
+                    data["total"] / data["count"] if data["count"] > 0 else 0
+                )
                 del data["total"], data["count"]
 
         if agg_data and agg_data[0]["openDate"] < params.startTime:
@@ -202,35 +204,89 @@ def rectify_response(request, exchanges_data, outer_keys, args):
             if entry["openDate"] == start_time:
                 if request.scope["path"] == "/v2/bidsAskSpread":
                     result_data["max"] = max(
-                        result_data["max"], entry["quoteLevel"]["max"]
+                        result_data.get("max", 0), entry["quoteLevel"].get("max", 0)
                     )
-                    result_data["count"] += entry["quoteLevel"]["count"]
-                    result_data["total"] += entry["quoteLevel"]["totalSpread"]
+                    result_data["count"] += entry["quoteLevel"].get("count", 0)
+                    result_data["total"] += entry["quoteLevel"].get("totalSpread", 0)
                 else:
-                    first_depth_outer_data = entry.get(
-                        outer_keys[0], {"ask": 0, "bid": 0}
+                    first_data = entry.get(outer_keys[0], {})
+                    second_data = (
+                        entry.get(outer_keys[1], {}) if len(outer_keys) > 1 else {}
                     )
-                    if len(outer_keys) > 1:
-                        second_depth_outer_data = entry.get(
-                            outer_keys[1], {"ask": 0, "bid": 0}
-                        )
-                    else:
-                        second_depth_outer_data = {"ask": 0, "bid": 0}
-                    result_data["bid"] += abs(
-                        (
-                            first_depth_outer_data.get("bid")
-                            - second_depth_outer_data.get("bid")
-                        )
-                    )
-                    result_data["ask"] += abs(
-                        (
-                            first_depth_outer_data.get("ask")
-                            - second_depth_outer_data.get("ask")
-                        )
-                    )
+
+                    bid_1 = first_data.get("bid", 0)
+                    bid_2 = second_data.get("bid", 0)
+                    ask_1 = first_data.get("ask", 0)
+                    ask_2 = second_data.get("ask", 0)
+
+                    result_data["bid"] += abs(bid_1 - bid_2)
+                    result_data["ask"] += abs(ask_1 - ask_2)
 
                 # Move pointer forward
                 pointers[exchange_idx] += 1
         result.append(result_data)
         start_time += interval
     return result
+
+
+# def rectify_response(request, exchanges_data, outer_keys, args):
+#     start_time, end_time, interval = (
+#         args["startTime"],
+#         args["endTime"],
+#         args["interval"],
+#     )
+#     result = []
+#     pointers = [0] * len(exchanges_data)  # Track current position for each exchange
+#
+#     while start_time <= end_time:
+#         # Initialize result data for the current timestamp
+#         result_data = {
+#             "openDate": start_time,
+#             **{key: 0 for key in args["depth_inner_field_mapper"]},
+#         }
+#
+#         for exchange_idx, exchange_data in enumerate(exchanges_data):
+#             ptr = pointers[exchange_idx]
+#
+#             # Skip if pointer is out of bounds
+#             if ptr >= len(exchange_data):
+#                 continue
+#
+#             entry = exchange_data[ptr]
+#
+#             # Process entry if timestamp matches
+#             if entry["openDate"] == start_time:
+#                 if request.scope["path"] == "/v2/bidsAskSpread":
+#                     result_data["max"] = max(
+#                         result_data["max"], entry["quoteLevel"]["max"]
+#                     )
+#                     result_data["count"] += entry["quoteLevel"]["count"]
+#                     result_data["total"] += entry["quoteLevel"]["totalSpread"]
+#                 else:
+#                     first_depth_outer_data = entry.get(
+#                         outer_keys[0], {"ask": 0, "bid": 0}
+#                     )
+#                     if len(outer_keys) > 1:
+#                         second_depth_outer_data = entry.get(
+#                             outer_keys[1], {"ask": 0, "bid": 0}
+#                         )
+#                     else:
+#                         second_depth_outer_data = {"ask": 0, "bid": 0}
+#                     result_data["bid"] += abs(
+#                         (
+#                             first_depth_outer_data.get("bid")
+#                             - second_depth_outer_data.get("bid")
+#                         )
+#                     )
+#                     result_data["ask"] += abs(
+#                         (
+#                             first_depth_outer_data.get("ask")
+#                             - second_depth_outer_data.get("ask")
+#                         )
+#                     )
+#
+#                 # Move pointer forward
+#                 pointers[exchange_idx] += 1
+#         result.append(result_data)
+#         start_time += interval
+#     return result

@@ -54,6 +54,7 @@ COLLECTION = {
     "FEAR_GREED": "fear_greed",
     "OKX_MLR": "margin_lending_ratio",
     "GLB_OI": "binance_oi",
+    "GLSA": "top_traders_ls_acc",
 }
 
 DATA_LIMIT_DAYS = {
