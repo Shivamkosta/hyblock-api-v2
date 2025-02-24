@@ -1,0 +1,15 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.7
+    hooks:
+      # Run the linter.
+      - id: ruff
+        args: [ --fix ]
+        exclude: |
+          venv/
+          build/
+      # Run the formatter.
+      - id: ruff-format
+        exclude: |
+          venv/
+          build/

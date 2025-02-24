@@ -22,11 +22,13 @@ jwks_cache = None
 cache_lock = asyncio.Lock()
 JWKS_EXPIRY = 3600
 
+
 async def fetch_jwks():
     """Fetch JWKS keys from OAuth 2.0 Provider (e.g., Cognito, Auth0)."""
     async with ClientSession() as session:
         async with session.get(settings.jwks_url) as response:
             return await response.json()
+
 
 async def get_cached_jwks():
     """Retrieve JWKS keys, caching them for performance."""
@@ -59,14 +61,14 @@ async def validate_api_key(api_key: str):
         raise_http_exception(
             status_code=401,
             error_code="INVALID_API_KEY",
-            message="Unauthorized: Invalid API key"
+            message="Unauthorized: Invalid API key",
         )
     # Check subscription expiration
-    if str_to_datetime(user_info['valid_till']).timestamp() <= get_utc_timestamp():
+    if str_to_datetime(user_info["valid_till"]).timestamp() <= get_utc_timestamp():
         raise_http_exception(
             status_code=403,
             error_code="SUBSCRIPTION_EXPIRED",
-            message="Unauthorized: Your subscription has expired. Please upgrade or renew."
+            message="Unauthorized: Your subscription has expired. Please upgrade or renew.",
         )
 
     return user_info
@@ -93,12 +95,9 @@ async def validate_token(token: str):
     if public_key is None:
         raise InvalidTokenError("Unauthorized: Invalid token")
 
-    payload = jwt.decode(
-        token,
-        key=public_key,
-        algorithms=["RS256"]
-    )
+    payload = jwt.decode(token, key=public_key, algorithms=["RS256"])
     return payload
+
 
 class AuthMiddleware(BaseHTTPMiddleware):
     """Middleware to verify OAuth 2.0 JWT Access Token."""
@@ -108,19 +107,30 @@ class AuthMiddleware(BaseHTTPMiddleware):
         self.excluded_paths = excluded_paths or set()
 
     async def dispatch(self, request: Request, call_next):
-
         # exclude paths
         if request.url.path in self.excluded_paths:
             return await call_next(request)
 
-        token = request.headers.get("Authorization") or request.headers.get("authorization")
-        api_key: str = request.headers.get("x-api-key") or request.headers.get("X-API-KEY")
+        token = request.headers.get("Authorization") or request.headers.get(
+            "authorization"
+        )
+        api_key: str = request.headers.get("x-api-key") or request.headers.get(
+            "X-API-KEY"
+        )
 
         if not api_key:
-            return return_json_response(status_code=401, error_code="MISSING_API_KEY", message="Unauthorized: Missing api key")
+            return return_json_response(
+                status_code=401,
+                error_code="MISSING_API_KEY",
+                message="Unauthorized: Missing api key",
+            )
 
         if not token or not token.startswith("Bearer "):
-            return return_json_response(status_code=400, error_code="INVALID_TOKEN", message="Unauthorized: Missing or invalid token format")
+            return return_json_response(
+                status_code=400,
+                error_code="INVALID_TOKEN",
+                message="Unauthorized: Missing or invalid token format",
+            )
 
         token = token.replace("Bearer ", "").strip()
 
@@ -132,16 +142,28 @@ class AuthMiddleware(BaseHTTPMiddleware):
             await validate_token(token)
 
         except ExpiredSignatureError:
-            return return_json_response(status_code=401, error_code="TOKEN_EXPIRED", message="Unauthorized: Token expired")
+            return return_json_response(
+                status_code=401,
+                error_code="TOKEN_EXPIRED",
+                message="Unauthorized: Token expired",
+            )
         except InvalidTokenError:
-            return return_json_response(status_code=401, error_code="INVALID_TOKEN", message="Unauthorized: Invalid token")
+            return return_json_response(
+                status_code=401,
+                error_code="INVALID_TOKEN",
+                message="Unauthorized: Invalid token",
+            )
         except HTTPException as e:
             return return_json_response(
                 status_code=e.status_code,
                 error_code=e.detail.get("error_code", "UNKNOWN_ERROR"),
-                message=e.detail.get("message", "An error occurred.")
+                message=e.detail.get("message", "An error occurred."),
             )
         except Exception:
-            return return_json_response(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Something went wrong!")
+            return return_json_response(
+                status_code=500,
+                error_code="INTERNAL_SERVER_ERROR",
+                message="Something went wrong!",
+            )
 
         return await call_next(request)

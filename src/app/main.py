@@ -17,15 +17,22 @@ from src.app.core.utilities.catalog_loader import CatalogLoader
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    db_client_exch_info = await get_collection_instance(Dbs.SETTINGS, 'professional_apis')
-    path_list = await db_client_exch_info.find({"map_key": {"$eq": "coin_details"}}).to_list(None)
-    exchange_info = {path['_id']: path for path in path_list}
+    db_client_exch_info = await get_collection_instance(
+        Dbs.SETTINGS, "professional_apis"
+    )
+    path_list = await db_client_exch_info.find(
+        {"map_key": {"$eq": "coin_details"}}
+    ).to_list(None)
+    exchange_info = {path["_id"]: path for path in path_list}
     catalog_loader = CatalogLoader(exchange_info)
     catalog_loader_promise = []
     for path in path_list:
-        catalog_loader_promise.append(catalog_loader.load_catalog(request_type=path["_id"]))
+        catalog_loader_promise.append(
+            catalog_loader.load_catalog(request_type=path["_id"])
+        )
     await asyncio.gather(*catalog_loader_promise)
     yield
+
 
 app = FastAPI(
     lifespan=lifespan,
@@ -37,25 +44,25 @@ app = FastAPI(
     openapi_url="/openapi.json",
 )
 
+
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    """Override FastAPI's default validation response."""
     detail = ""
     for err in exc.errors():
-        if err['type'] == 'missing':
+        if err["type"] == "missing":
             detail += f"{err['loc'][1]} is missing, "
-        elif err['type'] == 'enum':
+        elif err["type"] == "enum":
             detail += f"{err['loc'][1]} must be in {err['ctx']['expected']}"
         else:
             detail += f"Invalid {err['loc'][1]}, "
-    raise HTTPException(
-        status_code=422,
-        detail=detail.strip(", ")
-    )
+    raise HTTPException(status_code=422, detail=detail.strip(", "))
+
 
 # Apply Authentication & Rate Limiter Middleware (excluding docs)
 EXCLUDED_PATHS = {"/doc", "/api-explorer", "/openapi.json"}
-app.add_middleware(RateLimitMiddleware, limit=100, window=60, excluded_paths = EXCLUDED_PATHS)
+app.add_middleware(
+    RateLimitMiddleware, limit=1, window=60, excluded_paths=EXCLUDED_PATHS
+)
 app.add_middleware(AuthMiddleware, excluded_paths=EXCLUDED_PATHS)
 
 # Enable CORS

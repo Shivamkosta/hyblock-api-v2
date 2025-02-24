@@ -4,16 +4,11 @@ from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class KlinesRequest(BaseRequestModel):
-
     class Config:
-        json_schema_extra = {
-            "example": {
-                "coin": "BTC",
-                "timeframe": "1m",
-                "limit": 50
-            }
-        }
+        json_schema_extra = {"example": {"coin": "BTC", "timeframe": "1m", "limit": 50}}
+
     pass
+
 
 class KlineResponseModel(BaseModel):
     openDate: int
@@ -29,6 +24,6 @@ class KlineResponseModel(BaseModel):
                 "open": 56.31,
                 "close": 56.27,
                 "high": 56.32,
-                "low": 56.27
+                "low": 56.27,
             }
         }

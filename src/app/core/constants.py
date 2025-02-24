@@ -1,6 +1,6 @@
 ALLOWED_EXCHANGES = ["binance", "coinbase", "kraken"]
 ALLOWED_COINS = ["BTC", "ETH", "XRP", "LTC"]
-ALLOWED_TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "1d", "1w", '1mt']
+ALLOWED_TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "1d", "1w", "1mt"]
 ALLOWED_LIMITS = [5, 10, 20, 50, 100, 200, 500, 1000]
 ANCHORED_SECONDS = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
 BUCKET = {
@@ -58,16 +58,35 @@ COLLECTION = {
 
 DATA_LIMIT_DAYS = {
     "yearly": {"1m": 1095, "5m": 1095, "15m": 1095, "1h": 1095, "4h": 1095, "1d": 1095},
-    "monthly": {"1m": 90, "5m": 90, "15m": 90, "1h": 90, "4h": 90, "1d": 90}
+    "monthly": {"1m": 90, "5m": 90, "15m": 90, "1h": 90, "4h": 90, "1d": 90},
 }
 
-DATA_LIMIT = {
-    "yearly": "3 years",
-    "monthly": "3 months"
-}
+DATA_LIMIT = {"yearly": "3 years", "monthly": "3 months"}
 
 MARKET_TYPE = {
     "spot": {"binancespot", "coinbase", "gemini"},
-    "perpetuals": {"binance", "binancecoinmargin", "bitmex", "bybit", "deribit", "huobi", "okx", "bitfinex"},
-    "all": {"binance", "binancespot", "binancecoinmargin", "bitmex", "bitfinex", "bybit", "coinbase", "deribit", "huobi", "okx", "okx_qtrly", "gemini"}
+    "perpetuals": {
+        "binance",
+        "binancecoinmargin",
+        "bitmex",
+        "bybit",
+        "deribit",
+        "huobi",
+        "okx",
+        "bitfinex",
+    },
+    "all": {
+        "binance",
+        "binancespot",
+        "binancecoinmargin",
+        "bitmex",
+        "bitfinex",
+        "bybit",
+        "coinbase",
+        "deribit",
+        "huobi",
+        "okx",
+        "okx_qtrly",
+        "gemini",
+    },
 }

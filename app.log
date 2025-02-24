@@ -1,2 +1,0 @@
-2025-02-06 07:06:25,154 - INFO - This is an INFO log - Visible locally only
-2025-02-06 07:06:25,154 - ERROR - This is an ERROR log - Visible everywhere (local & server)

@@ -9,68 +9,80 @@ from src.app.core.utilities.time_helper import get_utc_date
 
 
 def get_pipeline(args, db_start_date: int):
-    field_ops = args['field_mapper']
-    bin_size, unit = BINSIZE[args['timeframe']]
+    field_ops = args["field_mapper"]
+    bin_size, unit = BINSIZE[args["timeframe"]]
     condition = get_condition(args, db_start_date)
 
     # Group stage: Transform field names while avoiding dot notation issues
     group_stage = {
-        '_id': {
-            '$dateTrunc': {
-                'date': '$ts',
-                'unit': unit,
-                'binSize': bin_size,
+        "_id": {
+            "$dateTrunc": {
+                "date": "$ts",
+                "unit": unit,
+                "binSize": bin_size,
             }
         },
         **{
-            f"{key}_{field}" if key != 'd' else field: {op: {"$arrayElemAt": [f"${key}", idx]}}
-            for key in args['outer_keys']
+            f"{key}_{field}" if key != "d" else field: {
+                op: {"$arrayElemAt": [f"${key}", idx]}
+            }
+            for key in args["outer_keys"]
             for field, (op, idx) in field_ops.items()
-        }
+        },
     }
 
     # Project stage: Exclude cases where key == 'd'
     project_stage = {
         f"{key}.{field}": f"${key}_{field}"
-        for key in args['outer_keys'] if key != 'd'  # 🔹 Exclude 'd'
+        for key in args["outer_keys"]
+        if key != "d"  # 🔹 Exclude 'd'
         for field in field_ops.keys()
     }
 
     pipeline = [
         condition,
-        {'$sort': {'ts': 1}},
+        {"$sort": {"ts": 1}},
         # {'$limit': limit},
-        {'$group': group_stage}
+        {"$group": group_stage},
     ]
 
     if project_stage:
-        pipeline.append({'$project': project_stage})
+        pipeline.append({"$project": project_stage})
 
     return pipeline
+
 
 def get_orderbook_pipeline(args, db_start_date):
     """
     Constructs the MongoDB aggregation pipeline for order book data.
     """
-    bin_size, unit = BINSIZE[args['timeframe']]
+    bin_size, unit = BINSIZE[args["timeframe"]]
     condition = get_condition(args, db_start_date)
 
-    quote_inner_field_mapper = args['quote_inner_field_mapper'] # { "bid": ("$last", 0), "ask": ("$last", 1), ... }
-    depth_outer_fields_mapper = args['depth_outer_fields_mapper'] # {'depth1': ('$last', 0), 'depth2': ('$last', 1),...}
-    depth_inner_field_mapper = args['depth_inner_field_mapper'] # ['bid', 'ask']
+    quote_inner_field_mapper = args[
+        "quote_inner_field_mapper"
+    ]  # { "bid": ("$last", 0), "ask": ("$last", 1), ... }
+    depth_outer_fields_mapper = args[
+        "depth_outer_fields_mapper"
+    ]  # {'depth1': ('$last', 0), 'depth2': ('$last', 1),...}
+    depth_inner_field_mapper = args["depth_inner_field_mapper"]  # ['bid', 'ask']
 
     # 🔹 Group stage: Aggregate fields while avoiding dot notation issues
     group_stage = {
-        '_id': {
-            '$dateTrunc': {
-                'date': '$ts',
-                'unit': unit,
-                'binSize': bin_size,
+        "_id": {
+            "$dateTrunc": {
+                "date": "$ts",
+                "unit": unit,
+                "binSize": bin_size,
             }
         },
         # Aggregate depth fields
         **{
-            f"{depth}_{field}": {depth_op: {"$arrayElemAt": [{"$arrayElemAt": ["$depth", idx]}, field_idx]}}
+            f"{depth}_{field}": {
+                depth_op: {
+                    "$arrayElemAt": [{"$arrayElemAt": ["$depth", idx]}, field_idx]
+                }
+            }
             for depth, (depth_op, idx) in depth_outer_fields_mapper.items()
             for field_idx, field in enumerate(depth_inner_field_mapper)
         },
@@ -78,7 +90,7 @@ def get_orderbook_pipeline(args, db_start_date):
         **{
             f"quoteLevel_{field}": {op: {"$arrayElemAt": ["$quoteLevel", field_idx]}}
             for field, (op, field_idx) in quote_inner_field_mapper.items()
-        }
+        },
     }
 
     # 🔹 Project stage: Restructure fields (skip if unnecessary)
@@ -91,42 +103,48 @@ def get_orderbook_pipeline(args, db_start_date):
         **{
             f"quoteLevel.{field}": f"$quoteLevel_{field}"
             for field in quote_inner_field_mapper.keys()
-        }
+        },
     }
 
     # Construct final pipeline
     pipeline = [
         condition,
-        {'$sort': {'ts': 1}},
-        {'$group': group_stage},
-        {'$project': project_stage}
+        {"$sort": {"ts": 1}},
+        {"$group": group_stage},
+        {"$project": project_stage},
     ]
     return pipeline
 
 
 def get_condition(args, db_start_date: int):
     return {
-        '$match': {
-            'metaData.exchange': args['exchange'],
-            'metaData.symbol': args['symbol'],
-            'ts': {
-              '$gte': get_utc_date(db_start_date),
-              '$lte': get_utc_date(args['endTime']),
+        "$match": {
+            "metaData.exchange": args["exchange"],
+            "metaData.symbol": args["symbol"],
+            "ts": {
+                "$gte": get_utc_date(db_start_date),
+                "$lte": get_utc_date(args["endTime"]),
             },
         }
     }
 
-async def get_db_data(args, db_start_date: int|None):
+
+async def get_db_data(args, db_start_date: int | None):
     try:
         if db_start_date is None:
             return []
-        db_collection = await get_collection_instance(Dbs.ANALYTICS_DATA.value, args['collection_name'])
-        if args['indicator'] == Indicators.BID_ASK.value:
+        db_collection = await get_collection_instance(
+            Dbs.ANALYTICS_DATA.value, args["collection_name"]
+        )
+        if args["indicator"] == Indicators.BID_ASK.value:
             pipeline = get_orderbook_pipeline(args, db_start_date)
         else:
             pipeline = get_pipeline(args, db_start_date)
         return await db_collection.aggregate(pipeline).to_list(None)
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
-
+        raise_http_exception(
+            status_code=400,
+            error_code="INTERNAL_SERVER_ERROR",
+            message="Interval Server Error",
+        )

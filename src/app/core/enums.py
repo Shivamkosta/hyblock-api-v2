@@ -36,14 +36,14 @@ class Indicators(str, Enum):
 
 
 class Interval(str, Enum):
-    ONE_MINUTE = '1m'
-    FIVE_MINUTES = '5m'
-    FIFTEEN_MINUTES = '15m'
-    ONE_HOUR = '1h'
-    FOUR_HOURS = '4h'
-    ONE_DAY = '1d'
-    ONE_WEEK = '1w'
-    ONE_MONTH = '1mt'
+    ONE_MINUTE = "1m"
+    FIVE_MINUTES = "5m"
+    FIFTEEN_MINUTES = "15m"
+    ONE_HOUR = "1h"
+    FOUR_HOURS = "4h"
+    ONE_DAY = "1d"
+    ONE_WEEK = "1w"
+    ONE_MONTH = "1mt"
 
     # ✅ Override `__new__` to make it case-insensitive
     @classmethod
@@ -55,21 +55,25 @@ class Interval(str, Enum):
                 return item
         return None
 
+
 class Dbs(str, Enum):
-    ANALYTICS_DATA = 'ANALYTICS_DATA'
-    USERDB = 'USERDB'
-    SETTINGS = 'SETTINGS'
+    ANALYTICS_DATA = "ANALYTICS_DATA"
+    USERDB = "USERDB"
+    SETTINGS = "SETTINGS"
+
 
 class Exchange(str, Enum):
-    BITMEX = 'bitmex'
-    BINANCE = 'binance'
-    BYBIT = 'bybit'
+    BITMEX = "bitmex"
+    BINANCE = "binance"
+    BYBIT = "bybit"
     # Add more exchanges if necessary
 
+
 class Coin(str, Enum):
-    BTC = 'btc'
-    ETH = 'eth'
+    BTC = "btc"
+    ETH = "eth"
     # Add more coins if necessary
+
 
 class Limit(int, Enum):
     FIVE = 5
@@ -78,6 +82,7 @@ class Limit(int, Enum):
     FIVE_HUNDRED = 500
     THOUSAND = 1000
     # Add more limits if necessary
+
 
 class Bucket(int, Enum):
     ZERO = 0
@@ -89,6 +94,7 @@ class Bucket(int, Enum):
     SIX = 6
     SEVEN = 7
     # Add more if necessary
+
 
 class Anchor(str, Enum):
     ONE_DAY = "1d"
@@ -120,6 +126,7 @@ class MarketType(str, Enum):
             if item.value == value:
                 return item
         return None
+
 
 class AggregationType(str, Enum):
     SUM = "sum"

@@ -19,7 +19,9 @@ class Settings(BaseSettings):
     jwks_url: str = ""
     auth_token_url: str
 
-    model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', case_sensitive=False)
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", case_sensitive=False
+    )
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)

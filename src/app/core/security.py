@@ -8,6 +8,7 @@ from src.app.core.config import settings
 class ErrorResponse(BaseModel):
     detail: str
 
+
 def custom_openapi(app):
     """Customize OpenAPI schema with authentication mechanisms."""
     if app.openapi_schema:
@@ -75,7 +76,9 @@ def custom_openapi(app):
     for path, methods in openapi_schema["paths"].items():
         for method in methods.keys():
             if "responses" in openapi_schema["paths"][path][method]:
-                openapi_schema["paths"][path][method]["responses"].update(global_responses)
+                openapi_schema["paths"][path][method]["responses"].update(
+                    global_responses
+                )
 
     app.openapi_schema = openapi_schema
     return openapi_schema

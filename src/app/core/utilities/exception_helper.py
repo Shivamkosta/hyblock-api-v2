@@ -13,12 +13,15 @@ ErrorCode = Literal[
     "TOKEN_EXPIRED",
     "MISSING_API_KEY",
     "INVALID_API_KEY",
-    "SUBSCRIPTION_EXPIRED"
+    "SUBSCRIPTION_EXPIRED",
 ]
 
 StatusCode = Literal[200, 429, 422, 500, 401]
 
-def raise_http_exception(status_code: StatusCode, error_code: ErrorCode, message: str = None):
+
+def raise_http_exception(
+    status_code: StatusCode, error_code: ErrorCode, message: str = None
+):
     """
     Helper function to raise an HTTPException with a standardized error response.
 
@@ -32,10 +35,13 @@ def raise_http_exception(status_code: StatusCode, error_code: ErrorCode, message
         detail={
             "error_code": error_code,
             "message": message or f"An error occurred: {error_code}",
-        }
+        },
     )
 
-def return_json_response(status_code: StatusCode, error_code: ErrorCode, message: str = None):
+
+def return_json_response(
+    status_code: StatusCode, error_code: ErrorCode, message: str = None
+):
     """
     Helper function to raise an HTTPException with a standardized error response.
 
@@ -51,5 +57,5 @@ def return_json_response(status_code: StatusCode, error_code: ErrorCode, message
                 "error_code": error_code,
                 "message": message or f"An error occurred: {error_code}",
             }
-        }
+        },
     )

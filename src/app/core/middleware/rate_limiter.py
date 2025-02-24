@@ -11,8 +11,9 @@ from src.app.core.utilities.exception_helper import return_json_response
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-
-    def __init__(self, app, limit: int = 100, window: int = 60, excluded_paths: set = None):
+    def __init__(
+        self, app, limit: int = 100, window: int = 60, excluded_paths: set = None
+    ):
         """
         :param app: FastAPI instance
         :param limit: Max requests per time window
@@ -48,12 +49,17 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 if count >= self.limit:
                     return JSONResponse(
                         status_code=429,
-                        content={"detail":{
-                            "error_code": "TOO_MANY_REQUESTS",
-                            "message": "Too many requests"}},
-                        headers={"X-RateLimit-Limit": str(self.limit),
-                                 "X-RateLimit-Remaining": "0",
-                                 "X-RateLimit-Reset": str(reset_time)}
+                        content={
+                            "detail": {
+                                "error_code": "TOO_MANY_REQUESTS",
+                                "message": "Too many requests",
+                            }
+                        },
+                        headers={
+                            "X-RateLimit-Limit": str(self.limit),
+                            "X-RateLimit-Remaining": "0",
+                            "X-RateLimit-Reset": str(reset_time),
+                        },
                     )
                 await redis.incr(key)
 
@@ -67,4 +73,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             return response
         except Exception as e:
             log_error(f"Unexpected error: {e}\n{traceback.format_exc()}")
-            return return_json_response(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Something went wrong!")
+            return return_json_response(
+                status_code=500,
+                error_code="INTERNAL_SERVER_ERROR",
+                message="Something went wrong!",
+            )

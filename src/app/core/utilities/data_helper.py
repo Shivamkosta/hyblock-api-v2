@@ -1,20 +1,22 @@
-from typing import List, Optional, Tuple
-
 from src.app.core.constants import COLLECTION, INTERVALS
 from src.app.core.utilities.time_helper import get_time_list, round_down_timestamp
 
 
 def find_first_missing_date(redisdata, args):
     redis_index = 0
-    temp_start_time = args['startTime']
-    interval = args['interval']
-    while temp_start_time <= args['endTime']:
-        if redis_index >= len(redisdata) or temp_start_time != redisdata[redis_index]['_id'].timestamp():
+    temp_start_time = args["startTime"]
+    interval = args["interval"]
+    while temp_start_time <= args["endTime"]:
+        if (
+            redis_index >= len(redisdata)
+            or temp_start_time != redisdata[redis_index]["_id"].timestamp()
+        ):
             return temp_start_time
-        if temp_start_time == redisdata[redis_index]['_id'].timestamp():
+        if temp_start_time == redisdata[redis_index]["_id"].timestamp():
             redis_index += 1
         temp_start_time += interval
     return None
+
 
 def merge_db_redis_data(redis_data, db_data):
     db_index = 0
@@ -31,11 +33,17 @@ def merge_db_redis_data(redis_data, db_data):
             resultant.append(db_data[db_index])
             db_index += 1
         # Compare timestamps and merge correctly
-        elif redis_data[redis_index]['_id'].timestamp() == db_data[db_index]['_id'].timestamp():
+        elif (
+            redis_data[redis_index]["_id"].timestamp()
+            == db_data[db_index]["_id"].timestamp()
+        ):
             resultant.append(db_data[db_index])  # Prefer DB data over Redis
             redis_index += 1
             db_index += 1
-        elif redis_data[redis_index]['_id'].timestamp() < db_data[db_index]['_id'].timestamp():
+        elif (
+            redis_data[redis_index]["_id"].timestamp()
+            < db_data[db_index]["_id"].timestamp()
+        ):
             resultant.append(redis_data[redis_index])
             redis_index += 1
         else:
@@ -44,14 +52,16 @@ def merge_db_redis_data(redis_data, db_data):
 
     return resultant
 
+
 def normalize_response(response):
     for data in response:
-        data['openDate'] = int(data['_id'].timestamp())
-        del data['_id']
+        data["openDate"] = int(data["_id"].timestamp())
+        del data["_id"]
     return response
 
+
 def construct_args(params, field_mapper, indicator, outer_keys=None):
-    outer_keys = outer_keys or ['d']
+    outer_keys = outer_keys or ["d"]
     return {
         "exchanges": params.exchange,
         "exchange": params.exchange[0],
@@ -66,8 +76,14 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "collection_interval_in_min": 1,
         "collection_name": COLLECTION[indicator],
         "field_mapper": field_mapper,
-        'outer_keys': outer_keys,
-        "timelist": get_time_list({"startTime": params.startTime, "endTime": params.endTime, "interval": INTERVALS[params.timeframe]}),
+        "outer_keys": outer_keys,
+        "timelist": get_time_list(
+            {
+                "startTime": params.startTime,
+                "endTime": params.endTime,
+                "interval": INTERVALS[params.timeframe],
+            }
+        ),
     }
 
 
@@ -87,14 +103,18 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
     Returns:
         list: Aggregated data with timestamps and summed fields.
     """
-    start_time, end_time, interval = args['startTime'], args['endTime'], args['interval']
-    inner_fields = args.get('aggregation_fields', [])
+    start_time, end_time, interval = (
+        args["startTime"],
+        args["endTime"],
+        args["interval"],
+    )
+    inner_fields = args.get("aggregation_fields", [])
     result = []
     pointers = [0] * len(exchanges_data)  # Track current position for each exchange
 
     while start_time <= end_time:
         # Initialize result data for the current timestamp
-        result_data = {'openDate': start_time, **{field: 0 for field in inner_fields}}
+        result_data = {"openDate": start_time, **{field: 0 for field in inner_fields}}
 
         for exchange_idx, exchange_data in enumerate(exchanges_data):
             ptr = pointers[exchange_idx]
@@ -106,7 +126,7 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
             entry = exchange_data[ptr]
 
             # Process entry if timestamp matches
-            if entry['openDate'] == start_time:
+            if entry["openDate"] == start_time:
                 for outer_key in outer_keys:
                     outer_data = entry.get(outer_key, {})
                     for inner_key in inner_fields:
@@ -117,6 +137,7 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
         result.append(result_data)
         start_time += interval
     return result
+
 
 def aggregate_non_nested_data(exchanges_data, outer_keys, args):
     """
@@ -134,13 +155,17 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
     Returns:
         list: Aggregated data with timestamps and summed fields.
     """
-    start_time, end_time, interval = args['startTime'], args['endTime'], args['interval']
+    start_time, end_time, interval = (
+        args["startTime"],
+        args["endTime"],
+        args["interval"],
+    )
     result = []
     pointers = [0] * len(exchanges_data)  # Track current position for each exchange
 
     while start_time <= end_time:
         # Initialize result data for the current timestamp
-        result_data = {'openDate': start_time, **{field: 0 for field in outer_keys}}
+        result_data = {"openDate": start_time, **{field: 0 for field in outer_keys}}
 
         for exchange_idx, exchange_data in enumerate(exchanges_data):
             ptr = pointers[exchange_idx]
@@ -152,7 +177,7 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
             entry = exchange_data[ptr]
 
             # Process entry if timestamp matches
-            if entry['openDate'] == start_time:
+            if entry["openDate"] == start_time:
                 for outer_key in outer_keys:
                     result_data[outer_key] += entry.get(outer_key, 0)
 
@@ -162,12 +187,13 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
         start_time += interval
     return result
 
+
 def get_symbol(exchange, coin):
     if exchange in ["binance", "phemex", "binancespot"]:
         return f"{coin}usdt"
     elif exchange in ["bitfinex"]:
         return f"t{coin}usd"
     elif exchange in ["bitmex"] and coin == "btc":
-        return f"xbtusd"
+        return "xbtusd"
     else:
         return f"{coin}usd"

@@ -13,6 +13,7 @@ cached_auth_redis = None
 redis_lock = asyncio.Lock()
 auth_redis_lock = asyncio.Lock()
 
+
 async def create_redis_connection(host: str, password: str = None):
     """
     Helper function to create and return a Redis connection.
@@ -22,11 +23,12 @@ async def create_redis_connection(host: str, password: str = None):
         return await aioredis.create_redis_pool(
             address=f"redis://{host}:6379",
             password=password if password else None,
-            ssl=bool(password)  # Enable SSL only if password exists
+            ssl=bool(password),  # Enable SSL only if password exists
         )
     except Exception as e:
         logging.error(f"❌ Redis Connection Error ({host}): {e}")
         return None
+
 
 async def connect_redis():
     """
@@ -36,8 +38,11 @@ async def connect_redis():
     global cached_redis
     async with redis_lock:
         if not cached_redis:
-            cached_redis = await create_redis_connection(settings.redis_host, settings.redis_pass)
+            cached_redis = await create_redis_connection(
+                settings.redis_host, settings.redis_pass
+            )
         return cached_redis
+
 
 async def auth_redis():
     """
@@ -47,5 +52,7 @@ async def auth_redis():
     global cached_auth_redis
     async with auth_redis_lock:
         if not cached_auth_redis:
-            cached_auth_redis = await create_redis_connection(settings.auth_redis_host, settings.auth_redis_pass)
+            cached_auth_redis = await create_redis_connection(
+                settings.auth_redis_host, settings.auth_redis_pass
+            )
         return cached_auth_redis

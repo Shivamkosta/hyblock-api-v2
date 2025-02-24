@@ -9,6 +9,7 @@ from src.app.core.config import settings
 cached_db_client = None
 mongo_lock = asyncio.Lock()  # Lock to prevent race conditions
 
+
 async def get_mongo_client():
     """
     Establish a connection to MongoDB and cache the client.
@@ -28,6 +29,7 @@ async def get_mongo_client():
                 logging.error(f"❌ Error: Unable to connect to MongoDB: {e}")
                 cached_db_client = None
         return cached_db_client
+
 
 async def get_collection_instance(db_name: str, collection_name: str):
     """

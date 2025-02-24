@@ -38,26 +38,39 @@ def accumulate_volume_delta(data, anchor_period="1d"):
             # Accumulate the volume delta
             cumulate_delta += volume_delta
 
-        data[idx]['cumulativeDelta'] = cumulate_delta
-        del data[idx]['buyVolume']
-        del data[idx]['sellVolume']
+        data[idx]["cumulativeDelta"] = cumulate_delta
+        del data[idx]["buyVolume"]
+        del data[idx]["sellVolume"]
     return data
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
+
+async def get_data(
+    request: Request, params, background_tasks: BackgroundTasks, aggregation_fields
+):
     try:
         field_mapper = {"buyVolume": ("$sum", 0), "sellVolume": ("$sum", 1)}
         outer_keys = params.bucket
-        args = construct_args(params, field_mapper, Indicators.GLB_CVD.value, outer_keys) | {
-            "aggregation_fields": aggregation_fields}
+        args = construct_args(
+            params, field_mapper, Indicators.GLB_CVD.value, outer_keys
+        ) | {"aggregation_fields": aggregation_fields}
         # Fetch from Redis
-        redis_promise = [get_redis_data({**args, "exchange": exchange, 'symbol': get_symbol(exchange, params.coin)}) for exchange in args['exchanges']]
+        redis_promise = [
+            get_redis_data(
+                {
+                    **args,
+                    "exchange": exchange,
+                    "symbol": get_symbol(exchange, params.coin),
+                }
+            )
+            for exchange in args["exchanges"]
+        ]
         redis_datas = await asyncio.gather(*redis_promise)
 
         # fetching the missing data from db
         db_data_promise = []
         for index, redis_data in enumerate(redis_datas):
-            args['exchange'] = args['exchanges'][index]
-            args['symbol'] = get_symbol(params.exchange[index], params.coin)
+            args["exchange"] = args["exchanges"][index]
+            args["symbol"] = get_symbol(params.exchange[index], params.coin)
             db_start_date = find_first_missing_date(redis_data, args)
             db_data_promise.append(get_db_data({**args}, db_start_date))
         db_datas = await asyncio.gather(*db_data_promise)
@@ -66,19 +79,25 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
 
         # Merge and aggregate data
-        merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
+        merged_data = [
+            normalize_response(merge_db_redis_data(rd, db))
+            for rd, db in zip(redis_datas, db_datas)
+        ]
 
         agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
-        if request.scope['path'] == "/v2/volumeDelta":
+        if request.scope["path"] == "/v2/volumeDelta":
             for idx, data in enumerate(agg_data):
-                agg_data[idx]['volumeDelta'] = data['buyVolume'] - data['sellVolume']
-                del agg_data[idx]['buyVolume']
-                del agg_data[idx]['sellVolume']
+                agg_data[idx]["volumeDelta"] = data["buyVolume"] - data["sellVolume"]
+                del agg_data[idx]["buyVolume"]
+                del agg_data[idx]["sellVolume"]
 
-        if request.scope['path'] == "/v2/anchoredCVD":
+        if request.scope["path"] == "/v2/anchoredCVD":
             agg_data = accumulate_volume_delta(agg_data, params.anchor)
         return agg_data
 
-
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        raise_http_exception(
+            status_code=400,
+            error_code="INTERNAL_SERVER_ERROR",
+            message="Interval Server Error",
+        )

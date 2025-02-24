@@ -20,35 +20,64 @@ from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 async def get_data(params, background_tasks: BackgroundTasks):
     try:
         outer_keys = ["fundingRate", "indicativeFundingRate"]
-        field_mapper = {"fundingRate": ("$sum", 0), "indicativeFundingRate": ("$sum", 1)}
+        field_mapper = {
+            "fundingRate": ("$sum", 0),
+            "indicativeFundingRate": ("$sum", 1),
+        }
         args = construct_args(params, field_mapper, Indicators.GLB_FR.value)
 
         # Fetch from Redis
-        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args['exchange'], params.coin)}) for exchange in params.exchange]
+        redis_promise = [
+            get_redis_data(
+                {
+                    **args,
+                    "exchange": exchange,
+                    "symbol": get_symbol(args["exchange"], params.coin),
+                }
+            )
+            for exchange in params.exchange
+        ]
         redis_datas = await asyncio.gather(*redis_promise)
 
         # fetching the missing data from db
         db_data_promise = []
         for index, redis_data in enumerate(redis_datas):
-            args['exchange'] = params.exchange[index]
-            args['symbol'] = get_symbol(params.exchange[index], params.coin)
+            args["exchange"] = params.exchange[index]
+            args["symbol"] = get_symbol(params.exchange[index], params.coin)
             db_start_date = find_first_missing_date(redis_data, args)
             db_data_promise.append(get_db_data({**args}, db_start_date))
         db_datas = await asyncio.gather(*db_data_promise)
 
         # updating redis with new db data
         for index, db_data in enumerate(db_datas):
-            args['exchange'] = params.exchange[index]
-            background_tasks.add_task(populate_redis, {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)}, copy.deepcopy(db_data))
+            args["exchange"] = params.exchange[index]
+            background_tasks.add_task(
+                populate_redis,
+                {
+                    **args,
+                    "exchange": params.exchange[index],
+                    "symbol": get_symbol(params.exchange[index], params.coin),
+                },
+                copy.deepcopy(db_data),
+            )
 
         # Merge and aggregate data
-        merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
-        agg_data =  aggregate_non_nested_data(merged_data, outer_keys, args)
+        merged_data = [
+            normalize_response(merge_db_redis_data(rd, db))
+            for rd, db in zip(redis_datas, db_datas)
+        ]
+        agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
 
         if params.aggregationType == "average":
             for data in agg_data:
-                data['fundingRate'] = data['fundingRate'] / len(params.exchange)
-                data['indicativeFundingRate'] = data['indicativeFundingRate'] / len(params.exchange)
+                data["fundingRate"] = data["fundingRate"] / len(params.exchange)
+                data["indicativeFundingRate"] = data["indicativeFundingRate"] / len(
+                    params.exchange
+                )
         return agg_data
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        raise_http_exception(
+            status_code=400,
+            error_code="INTERNAL_SERVER_ERROR",
+            message="Interval Server Error",
+        )
