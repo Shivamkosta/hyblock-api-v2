@@ -23,7 +23,10 @@ exceptions = {
 
 
 async def get_data(
-    request: Request, params, background_tasks: BackgroundTasks, aggregation_fields
+    request: Request,
+    params,
+    background_tasks: BackgroundTasks,
+    aggregation_fields,
 ):
     try:
         quote_field_mapper = {
@@ -42,12 +45,7 @@ async def get_data(
         else:
             outer_keys = params.depth
 
-        depth_outer_fields_mapper = {
-            depth: ("$last", idx)
-            for idx, depth in enumerate(
-                ["depth1", "depth2", "depth5", "depth10", "depth20", "fullbook"]
-            )
-        }
+        depth_outer_fields_mapper = {depth: ("$last", idx) for idx, depth in enumerate(["depth1", "depth2", "depth5", "depth10", "depth20", "fullbook"])}
 
         args = construct_args(params, {}, Indicators.BID_ASK.value, outer_keys) | {
             "aggregation_fields": aggregation_fields,
@@ -93,18 +91,13 @@ async def get_data(
             )
 
         # Merge redis and db data
-        merged_data = [
-            normalize_response(merge_db_redis_data(rd, db))
-            for rd, db in zip(redis_datas, db_datas)
-        ]
+        merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
         agg_data = rectify_response(request, merged_data, outer_keys, args)
 
         if request.scope["path"] == "/v2/bidAskRatio":
             for idx, data in enumerate(agg_data):
                 if data["bid"] + data["ask"] != 0:
-                    agg_data[idx]["bidAskRatio"] = (
-                        data["bid"] - data["ask"] / data["bid"] + data["ask"]
-                    )
+                    agg_data[idx]["bidAskRatio"] = data["bid"] - data["ask"] / data["bid"] + data["ask"]
                 else:
                     agg_data[idx]["bidAskRatio"] = 0
                 del data["bid"], data["ask"]
@@ -120,9 +113,7 @@ async def get_data(
                 bid, ask = data["bid"], data["ask"]
                 total = bid + ask
                 ratio = (bid - ask) / total if total else 0
-                agg_data[idx]["bidAskRatioDiff"] = (
-                    ratio - prev_ratio if ratio else prev_ratio
-                )
+                agg_data[idx]["bidAskRatioDiff"] = ratio - prev_ratio if ratio else prev_ratio
                 prev_ratio = ratio if ratio else prev_ratio
                 del data["bid"], data["ask"]
 
@@ -157,9 +148,7 @@ async def get_data(
 
         if request.scope["path"] == "/v2/bidsAskSpread":
             for data in agg_data:
-                data["avgSpread"] = (
-                    data["total"] / data["count"] if data["count"] > 0 else 0
-                )
+                data["avgSpread"] = data["total"] / data["count"] if data["count"] > 0 else 0
                 del data["total"], data["count"]
 
         if agg_data and agg_data[0]["openDate"] < params.startTime:
@@ -204,15 +193,14 @@ def rectify_response(request, exchanges_data, outer_keys, args):
             if entry["openDate"] == start_time:
                 if request.scope["path"] == "/v2/bidsAskSpread":
                     result_data["max"] = max(
-                        result_data.get("max", 0), entry["quoteLevel"].get("max", 0)
+                        result_data.get("max", 0),
+                        entry["quoteLevel"].get("max", 0),
                     )
                     result_data["count"] += entry["quoteLevel"].get("count", 0)
                     result_data["total"] += entry["quoteLevel"].get("totalSpread", 0)
                 else:
                     first_data = entry.get(outer_keys[0], {})
-                    second_data = (
-                        entry.get(outer_keys[1], {}) if len(outer_keys) > 1 else {}
-                    )
+                    second_data = entry.get(outer_keys[1], {}) if len(outer_keys) > 1 else {}
 
                     bid_1 = first_data.get("bid", 0)
                     bid_2 = second_data.get("bid", 0)

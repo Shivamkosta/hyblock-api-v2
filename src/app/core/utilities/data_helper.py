@@ -1,5 +1,8 @@
 from src.app.core.constants import COLLECTION, INTERVALS
-from src.app.core.utilities.time_helper import get_time_list, round_down_timestamp
+from src.app.core.utilities.time_helper import (
+    get_time_list,
+    round_down_timestamp,
+)
 
 
 def find_first_missing_date(redisdata, args):
@@ -7,10 +10,7 @@ def find_first_missing_date(redisdata, args):
     temp_start_time = args["startTime"]
     interval = args["interval"]
     while temp_start_time <= args["endTime"]:
-        if (
-            redis_index >= len(redisdata)
-            or temp_start_time != redisdata[redis_index]["_id"].timestamp()
-        ):
+        if redis_index >= len(redisdata) or temp_start_time != redisdata[redis_index]["_id"].timestamp():
             return temp_start_time
         if temp_start_time == redisdata[redis_index]["_id"].timestamp():
             redis_index += 1
@@ -33,17 +33,11 @@ def merge_db_redis_data(redis_data, db_data):
             resultant.append(db_data[db_index])
             db_index += 1
         # Compare timestamps and merge correctly
-        elif (
-            redis_data[redis_index]["_id"].timestamp()
-            == db_data[db_index]["_id"].timestamp()
-        ):
+        elif redis_data[redis_index]["_id"].timestamp() == db_data[db_index]["_id"].timestamp():
             resultant.append(db_data[db_index])  # Prefer DB data over Redis
             redis_index += 1
             db_index += 1
-        elif (
-            redis_data[redis_index]["_id"].timestamp()
-            < db_data[db_index]["_id"].timestamp()
-        ):
+        elif redis_data[redis_index]["_id"].timestamp() < db_data[db_index]["_id"].timestamp():
             resultant.append(redis_data[redis_index])
             redis_index += 1
         else:
@@ -114,7 +108,10 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
 
     while start_time <= end_time:
         # Initialize result data for the current timestamp
-        result_data = {"openDate": start_time, **{field: 0 for field in inner_fields}}
+        result_data = {
+            "openDate": start_time,
+            **{field: 0 for field in inner_fields},
+        }
 
         for exchange_idx, exchange_data in enumerate(exchanges_data):
             ptr = pointers[exchange_idx]
@@ -165,7 +162,10 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
 
     while start_time <= end_time:
         # Initialize result data for the current timestamp
-        result_data = {"openDate": start_time, **{field: 0 for field in outer_keys}}
+        result_data = {
+            "openDate": start_time,
+            **{field: 0 for field in outer_keys},
+        }
 
         for exchange_idx, exchange_data in enumerate(exchanges_data):
             ptr = pointers[exchange_idx]

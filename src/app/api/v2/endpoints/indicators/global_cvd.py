@@ -1,6 +1,13 @@
 from typing import List
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    status,
+)
 
 from src.app.controllers.global_cvd import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -28,14 +35,10 @@ buy_volume_router = APIRouter()
 async def buy_volume_handler(
     request: Request,
     background_tasks: BackgroundTasks,
-    params: VolumeRequest = Depends(
-        get_validator(VolumeRequest, is_multi_exchange=True)
-    ),
+    params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(
-            request, params, background_tasks, aggregation_fields=["buyVolume"]
-        )
+        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume"])
     except HTTPException:
         raise_http_exception(
             status_code=400,
@@ -58,14 +61,10 @@ sell_volume_router = APIRouter()
 async def sell_volume_handler(
     request: Request,
     background_tasks: BackgroundTasks,
-    params: VolumeRequest = Depends(
-        get_validator(VolumeRequest, is_multi_exchange=True)
-    ),
+    params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(
-            request, params, background_tasks, aggregation_fields=["sellVolume"]
-        )
+        return await get_data(request, params, background_tasks, aggregation_fields=["sellVolume"])
     except HTTPException:
         raise_http_exception(
             status_code=400,
@@ -88,9 +87,7 @@ volume_delta_router = APIRouter()
 async def volume_delta_handler(
     request: Request,
     background_tasks: BackgroundTasks,
-    params: VolumeRequest = Depends(
-        get_validator(VolumeRequest, is_multi_exchange=True)
-    ),
+    params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
 ):
     try:
         return await get_data(
@@ -121,9 +118,7 @@ anchored_cvd_router = APIRouter()
 async def anchored_cvd_handler(
     request: Request,
     background_tasks: BackgroundTasks,
-    params: AnchoredCvdRequest = Depends(
-        get_validator(AnchoredCvdRequest, is_multi_exchange=True)
-    ),
+    params: AnchoredCvdRequest = Depends(get_validator(AnchoredCvdRequest, is_multi_exchange=True)),
 ):
     try:
         return await get_data(

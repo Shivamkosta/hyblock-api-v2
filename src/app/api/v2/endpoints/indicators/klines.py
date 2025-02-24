@@ -20,9 +20,7 @@ router = APIRouter()
 )
 async def handler(
     background_tasks: BackgroundTasks,
-    params: KlinesRequest = Depends(
-        get_validator(KlinesRequest, is_multi_exchange=False)
-    ),
+    params: KlinesRequest = Depends(get_validator(KlinesRequest, is_multi_exchange=False)),
 ):
     try:
         return await get_data(params, background_tasks)

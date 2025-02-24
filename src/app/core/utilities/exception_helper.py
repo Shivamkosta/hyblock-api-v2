@@ -19,9 +19,7 @@ ErrorCode = Literal[
 StatusCode = Literal[200, 429, 422, 500, 401]
 
 
-def raise_http_exception(
-    status_code: StatusCode, error_code: ErrorCode, message: str = None
-):
+def raise_http_exception(status_code: StatusCode, error_code: ErrorCode, message: str = None):
     """Helper function to raise an HTTPException with a standardized error response.
 
     Args:
@@ -39,9 +37,7 @@ def raise_http_exception(
     )
 
 
-def return_json_response(
-    status_code: StatusCode, error_code: ErrorCode, message: str = None
-):
+def return_json_response(status_code: StatusCode, error_code: ErrorCode, message: str = None):
     """Helper function to raise an HTTPException with a standardized error response.
 
     Args:

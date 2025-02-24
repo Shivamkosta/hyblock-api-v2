@@ -18,10 +18,7 @@ async def get_mongo_client():
     async with mongo_lock:
         if not cached_db_client:
             try:
-                mongo_url = (
-                    f"mongodb+srv://{settings.mongo_user_name}:{settings.mongo_password}@"
-                    f"{settings.mongo_domain}/?retryWrites=true&w=majority"
-                )
+                mongo_url = f"mongodb+srv://{settings.mongo_user_name}:{settings.mongo_password}@{settings.mongo_domain}/?retryWrites=true&w=majority"
                 cached_db_client = AsyncIOMotorClient(mongo_url)
                 logging.info("✅ MongoDB connection established successfully.")
             except Exception as e:

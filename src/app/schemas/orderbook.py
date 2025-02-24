@@ -1,8 +1,9 @@
-from fastapi import HTTPException, Query
+from fastapi import Query
 from pydantic import BaseModel, field_validator
 
 from src.app.core.constants import DEPTH
 from src.app.core.enums import MarketType
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import BaseRequestModel
 
 min_depth = 1
@@ -22,16 +23,18 @@ class OBRequest(BaseRequestModel):
     def check_depth(cls, value: str):
         depth_list = [d.strip() for d in value.split(",")]
         if len(depth_list) > min_depth:
-            raise HTTPException(
+            raise_http_exception(
                 status_code=422,
-                detail="The depth field cannot have more than two values.",
+                error_code="INVALID_INPUT",
+                message="The depth field cannot have more than two values.",
             )
         depth_list = [d for d in depth_list if d != "0"]
         for idx, dep in enumerate(depth_list):
             if dep not in DEPTH:
-                raise HTTPException(
+                raise_http_exception(
                     status_code=422,
-                    detail=f"{dep} is not a valid depth. It should be one of {list(DEPTH.keys())}.",
+                    error_code="INVALID_INPUT",
+                    message=f"{dep} is not a valid depth. It should be one of {list(DEPTH.keys())}.",
                 )
             else:
                 depth_list[idx] = DEPTH[dep]
@@ -81,7 +84,10 @@ class BidAskRatio(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"openDate": 1665047820, "bidAskRatio": 0.14752672038637354}
+            "example": {
+                "openDate": 1665047820,
+                "bidAskRatio": 0.14752672038637354,
+            }
         }
 
 
@@ -91,7 +97,10 @@ class BidAskDelta(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"openDate": 1695711720, "bidAskDelta": -35945460.68240702}
+            "example": {
+                "openDate": 1695711720,
+                "bidAskDelta": -35945460.68240702,
+            }
         }
 
 
@@ -101,7 +110,10 @@ class BidAskRatioDiff(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"openDate": 1665047820, "bidAskRatioDiff": -163215377.8376366}
+            "example": {
+                "openDate": 1665047820,
+                "bidAskRatioDiff": -163215377.8376366,
+            }
         }
 
 
@@ -111,7 +123,10 @@ class CombinedBook(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"openDate": 1695717720, "combinedBook": 589398610.0514098}
+            "example": {
+                "openDate": 1695717720,
+                "combinedBook": 589398610.0514098,
+            }
         }
 
 

@@ -10,9 +10,7 @@ from src.app.core.utilities.time_helper import get_utc_date, str_to_datetime
 async def get_api_key_info(api_key: str):
     try:
         """Fetch user data from the database and check if the API key is valid."""
-        db_collection = await get_collection_instance(
-            Dbs.USERDB.value, "professional_plan_user_info"
-        )
+        db_collection = await get_collection_instance(Dbs.USERDB.value, "professional_plan_user_info")
 
         pipeline = [
             {"$match": {"apiKeyInfo.api_key": api_key}},
@@ -49,21 +47,14 @@ async def get_api_key_info(api_key: str):
         if free_prof_expiry:
             if isinstance(free_prof_expiry, str):
                 free_prof_expiry = str_to_datetime(free_prof_expiry)
-            elif (
-                isinstance(free_prof_expiry, datetime)
-                and free_prof_expiry.tzinfo is None
-            ):
+            elif isinstance(free_prof_expiry, datetime) and free_prof_expiry.tzinfo is None:
                 free_prof_expiry = free_prof_expiry.replace(tzinfo=timezone.utc)
-        is_free_professional = bool(
-            free_prof_expiry and free_prof_expiry > current_date
-        )
+        is_free_professional = bool(free_prof_expiry and free_prof_expiry > current_date)
         is_professional = is_free_professional or user.get("isProfessional")
 
         return {
             "apikey_is_valid": is_professional or (plan["validTill"] > current_date),
-            "valid_till": free_prof_expiry
-            if is_free_professional
-            else plan["validTill"],
+            "valid_till": free_prof_expiry if is_free_professional else plan["validTill"],
             "last_sync_with_db": current_date,
             "plan_details": {"interval": plan.get("interval")},
             "is_token_valid": False,

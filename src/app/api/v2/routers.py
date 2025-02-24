@@ -38,18 +38,10 @@ router.include_router(
 )
 
 router.include_router(routers["bid_ask"], prefix="/bidAsk", tags=["Orderbook"])
-router.include_router(
-    routers["bid_ask_ratio"], prefix="/bidAskRatio", tags=["Orderbook"]
-)
-router.include_router(
-    routers["bid_ask_delta"], prefix="/bidAskDelta", tags=["Orderbook"]
-)
-router.include_router(
-    routers["bid_ask_ratio_diff"], prefix="/bidAskRatioDiff", tags=["Orderbook"]
-)
-router.include_router(
-    routers["combined_book"], prefix="/combinedBook", tags=["Orderbook"]
-)
+router.include_router(routers["bid_ask_ratio"], prefix="/bidAskRatio", tags=["Orderbook"])
+router.include_router(routers["bid_ask_delta"], prefix="/bidAskDelta", tags=["Orderbook"])
+router.include_router(routers["bid_ask_ratio_diff"], prefix="/bidAskRatioDiff", tags=["Orderbook"])
+router.include_router(routers["combined_book"], prefix="/combinedBook", tags=["Orderbook"])
 router.include_router(
     routers["asks_increase_decrease"],
     prefix="/asksIncreaseDecrease",
@@ -60,6 +52,4 @@ router.include_router(
     prefix="/bidsIncreaseDecrease",
     tags=["Orderbook"],
 )
-router.include_router(
-    routers["bid_ask_spread"], prefix="/bidsAskSpread", tags=["Orderbook"]
-)
+router.include_router(routers["bid_ask_spread"], prefix="/bidsAskSpread", tags=["Orderbook"])

@@ -7,10 +7,7 @@ from src.app.core.logger import log_error
 
 
 def get_time_list(args):
-    return [
-        int(startTime)
-        for startTime in range(args["startTime"], args["endTime"] + 1, args["interval"])
-    ]
+    return [int(startTime) for startTime in range(args["startTime"], args["endTime"] + 1, args["interval"])]
 
 
 def get_utc_date(date_in_second=None) -> datetime:

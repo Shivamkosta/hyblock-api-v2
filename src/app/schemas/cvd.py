@@ -1,7 +1,8 @@
-from fastapi import HTTPException, Query
+from fastapi import Query
 from pydantic import BaseModel, field_validator
 
 from src.app.core.constants import BUCKET
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import BaseRequestModel
 
 
@@ -16,9 +17,10 @@ class VolumeRequest(BaseRequestModel):
         bucket_list = [b.strip() for b in value.split(",")]
         for idx, buc in enumerate(bucket_list):
             if buc not in BUCKET:
-                raise HTTPException(
+                raise_http_exception(
                     status_code=422,
-                    detail=f"{buc} is not a valid bucket. It should be one of {list(BUCKET.keys())}",
+                    error_code="INVALID_INPUT",
+                    message=f"{buc} is not a valid bucket. It should be one of {list(BUCKET.keys())}",
                 )
             else:
                 bucket_list[idx] = BUCKET[buc]
@@ -50,9 +52,10 @@ class AnchoredCvdRequest(BaseRequestModel):
         bucket_list = [b.strip() for b in value.split(",")]
         for idx, buc in enumerate(bucket_list):
             if buc not in BUCKET:
-                raise HTTPException(
+                raise_http_exception(
                     status_code=422,
-                    detail=f"{buc} is not a valid bucket. It should be one of {list(BUCKET.keys())}.",
+                    error_code="INVALID_INPUT",
+                    message=f"{buc} is not a valid bucket. It should be one of {list(BUCKET.keys())}.",
                 )
             else:
                 bucket_list[idx] = BUCKET[buc]
@@ -74,9 +77,7 @@ class BuyVolumeResponse(BaseModel):
     buyVolume: float
 
     class Config:
-        json_schema_extra = {
-            "example": {"openDate": 1665047820, "buyVolume": 39101.67570000001}
-        }
+        json_schema_extra = {"example": {"openDate": 1665047820, "buyVolume": 39101.67570000001}}
 
 
 class SellVolumeResponse(BaseModel):
@@ -85,7 +86,10 @@ class SellVolumeResponse(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"openDate": 1665047820, "sellVolume": 1798220.5481000019}
+            "example": {
+                "openDate": 1665047820,
+                "sellVolume": 1798220.5481000019,
+            }
         }
 
 
@@ -95,7 +99,10 @@ class VolumeDeltaResponse(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"openDate": 1682269200, "volumeDelta": 512487.5497999983}
+            "example": {
+                "openDate": 1682269200,
+                "volumeDelta": 512487.5497999983,
+            }
         }
 
 
@@ -105,5 +112,8 @@ class AnchoredCVDResponse(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}
+            "example": {
+                "openDate": 1682269200,
+                "cumulativeDelta": 512487.5497999983,
+            }
         }

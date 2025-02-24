@@ -9,9 +9,7 @@ class CatalogLoader:
 
     _instance = None
     exchange_info_store: dict = {}
-    cache: Dict[
-        str, Dict[str, Set[str]]
-    ] = {}  # { "klines": {"binance": {'btc', 'eth', ....}} }
+    cache: Dict[str, Dict[str, Set[str]]] = {}  # { "klines": {"binance": {'btc', 'eth', ....}} }
 
     def __new__(cls, *args, **kwargs):
         if cls._instance is None:
@@ -27,16 +25,12 @@ class CatalogLoader:
         if request_type in self.cache:
             return self.cache[request_type]
 
-        db_client_coin_info = await get_collection_instance(
-            Dbs.SETTINGS, "products_coin_list"
-        )
+        db_client_coin_info = await get_collection_instance(Dbs.SETTINGS, "products_coin_list")
         exchange_info = self.exchange_info_store.get(request_type)
 
         coin_map_key = exchange_info.get("map_key")
 
-        db_client_coin_config = await db_client_coin_info.find_one(
-            {"_id": coin_map_key}
-        )
+        db_client_coin_config = await db_client_coin_info.find_one({"_id": coin_map_key})
 
         supported_exchanges = exchange_info.get("supported_exchange", [])
         catalog = {}
@@ -44,21 +38,13 @@ class CatalogLoader:
         # Populate catalog with supported exchanges
         if coin_map_key == "coin_details":
             catalog = {
-                exchange.lower().replace("_", ""): {
-                    entry["baseasset"].lower()
-                    for entry in db_client_coin_config.get(
-                        exchange.lower().replace("_", ""), []
-                    )
-                }
-                for exchange in supported_exchanges
+                exchange.lower().replace("_", ""): {entry["baseasset"].lower() for entry in db_client_coin_config.get(exchange.lower().replace("_", ""), [])} for exchange in supported_exchanges
             }
         # Add limited coins data if available
         for key, value in exchange_info.get("limited_coins", {}).items():
             key_lower = key.lower().replace("_", "")
 
-            catalog.setdefault(key_lower, set()).update(
-                entry["baseasset"].lower() for entry in value
-            )
+            catalog.setdefault(key_lower, set()).update(entry["baseasset"].lower() for entry in value)
 
         self.cache[request_type] = catalog
 

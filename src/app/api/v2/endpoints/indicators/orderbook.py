@@ -1,6 +1,13 @@
 from typing import List, Type
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    status,
+)
 
 from src.app.controllers.orderbook import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -99,23 +106,12 @@ bid_ask_spread_router = APIRouter()
 async def bid_ask_spread_handler(
     request: Request,
     background_tasks: BackgroundTasks,
-    params: BidAskSpreadRequest = Depends(
-        get_validator(BidAskSpreadRequest, is_multi_exchange=True)
-    ),
+    params: BidAskSpreadRequest = Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(
-            request,
-            params,
-            background_tasks,
-            aggregation_fields=["max", "total", "count"],
-        )
+        return await get_data(request, params, background_tasks, aggregation_fields=["max", "total", "count"])
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Internal Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
 
 routers["bid_ask_spread"] = bid_ask_spread_router

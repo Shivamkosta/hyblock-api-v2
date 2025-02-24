@@ -29,9 +29,7 @@ def accumulate_volume_delta(data, anchor_period="1d"):
         if last_anchor_time is None or (open_time - last_anchor_time) >= period_seconds:
             # Reset cumulate_delta and set the new anchor time
             cumulate_delta = volume_delta
-            last_anchor_time = open_time - (
-                open_time % period_seconds
-            )  # Align to anchor period start
+            last_anchor_time = open_time - (open_time % period_seconds)  # Align to anchor period start
         elif cumulate_delta == 0:
             cumulate_delta = volume_delta
         else:
@@ -45,14 +43,15 @@ def accumulate_volume_delta(data, anchor_period="1d"):
 
 
 async def get_data(
-    request: Request, params, background_tasks: BackgroundTasks, aggregation_fields
+    request: Request,
+    params,
+    background_tasks: BackgroundTasks,
+    aggregation_fields,
 ):
     try:
         field_mapper = {"buyVolume": ("$sum", 0), "sellVolume": ("$sum", 1)}
         outer_keys = params.bucket
-        args = construct_args(
-            params, field_mapper, Indicators.GLB_CVD.value, outer_keys
-        ) | {"aggregation_fields": aggregation_fields}
+        args = construct_args(params, field_mapper, Indicators.GLB_CVD.value, outer_keys) | {"aggregation_fields": aggregation_fields}
         # Fetch from Redis
         redis_promise = [
             get_redis_data(
@@ -79,10 +78,7 @@ async def get_data(
             background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
 
         # Merge and aggregate data
-        merged_data = [
-            normalize_response(merge_db_redis_data(rd, db))
-            for rd, db in zip(redis_datas, db_datas)
-        ]
+        merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
 
         agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
         if request.scope["path"] == "/v2/volumeDelta":

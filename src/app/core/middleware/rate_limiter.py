@@ -12,7 +12,11 @@ from src.app.core.utilities.exception_helper import return_json_response
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
     def __init__(
-        self, app, limit: int = 100, window: int = 60, excluded_paths: set = None
+        self,
+        app,
+        limit: int = 100,
+        window: int = 60,
+        excluded_paths: set = None,
     ):
         """:param app: FastAPI instance
         :param limit: Max requests per time window

@@ -111,12 +111,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
         if request.url.path in self.excluded_paths:
             return await call_next(request)
 
-        token = request.headers.get("Authorization") or request.headers.get(
-            "authorization"
-        )
-        api_key: str = request.headers.get("x-api-key") or request.headers.get(
-            "X-API-KEY"
-        )
+        token = request.headers.get("Authorization") or request.headers.get("authorization")
+        api_key: str = request.headers.get("x-api-key") or request.headers.get("X-API-KEY")
 
         if not api_key:
             return return_json_response(
