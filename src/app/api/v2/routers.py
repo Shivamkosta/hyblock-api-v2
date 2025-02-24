@@ -7,16 +7,7 @@ from src.app.api.v2.endpoints.indicators.global_cvd import (
     sell_volume_router,
     volume_delta_router,
 )
-from src.app.api.v2.endpoints.indicators.orderbook import (
-    asks_increase_decrease_ob_router,
-    bid_ask_delta_ob_router,
-    bid_ask_ob_router,
-    bid_ask_ratio_diff_ob_router,
-    bid_ask_ratio_ob_router,
-    bid_ask_spread_ob_router,
-    bids_increase_decrease_ob_router,
-    combined_book_ob_router,
-)
+from src.app.api.v2.endpoints.indicators.orderbook import routers
 
 router = APIRouter()
 
@@ -28,25 +19,12 @@ router.include_router(volume_delta_router, prefix="/volumeDelta", tags=["Orderfl
 router.include_router(anchored_cvd_router, prefix="/anchoredCVD", tags=["Orderflow"])
 
 router.include_router(funding_rate.router, prefix="/fundingRate", tags=["Funding Rate"])
-router.include_router(bid_ask_ob_router, prefix="/bidAsk", tags=["Orderbook"])
-router.include_router(
-    bid_ask_ratio_ob_router, prefix="/bidAskRatio", tags=["Orderbook"]
-)
-router.include_router(
-    bid_ask_delta_ob_router, prefix="/bidAskDelta", tags=["Orderbook"]
-)
-router.include_router(
-    bid_ask_ratio_diff_ob_router, prefix="/bidAskRatioDiff", tags=["Orderbook"]
-)
-router.include_router(
-    combined_book_ob_router, prefix="/combinedBook", tags=["Orderbook"]
-)
-router.include_router(
-    asks_increase_decrease_ob_router, prefix="/asksIncreaseDecrease", tags=["Orderbook"]
-)
-router.include_router(
-    bids_increase_decrease_ob_router, prefix="/bidsIncreaseDecrease", tags=["Orderbook"]
-)
-router.include_router(
-    bid_ask_spread_ob_router, prefix="/bidsAskSpread", tags=["Orderbook"]
-)
+
+router.include_router(routers["bid_ask"])
+router.include_router(routers["bid_ask_ratio"])
+router.include_router(routers["bid_ask_delta"])
+router.include_router(routers["bid_ask_ratio_diff"])
+router.include_router(routers["combined_book"])
+router.include_router(routers["asks_increase_decrease"])
+router.include_router(routers["bids_increase_decrease"])
+router.include_router(routers["bid_ask_spread"])
