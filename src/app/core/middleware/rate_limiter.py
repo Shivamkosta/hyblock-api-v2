@@ -14,8 +14,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     def __init__(
         self, app, limit: int = 100, window: int = 60, excluded_paths: set = None
     ):
-        """
-        :param app: FastAPI instance
+        """:param app: FastAPI instance
         :param limit: Max requests per time window
         :param window: Time window in seconds
         :param excluded_paths: set Paths to be excluded

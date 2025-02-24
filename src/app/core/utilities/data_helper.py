@@ -88,8 +88,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
 
 
 def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
-    """
-    Aggregates nested exchange data based on timestamps and specified fields.
+    """Aggregates nested exchange data based on timestamps and specified fields.
 
     Args:
         exchanges_data (list): List of exchange data, where each exchange is a list of timestamped entries.
@@ -102,6 +101,7 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
 
     Returns:
         list: Aggregated data with timestamps and summed fields.
+
     """
     start_time, end_time, interval = (
         args["startTime"],
@@ -140,8 +140,7 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
 
 
 def aggregate_non_nested_data(exchanges_data, outer_keys, args):
-    """
-    Aggregates nested exchange data based on timestamps and specified fields.
+    """Aggregates nested exchange data based on timestamps and specified fields.
 
     Args:
         exchanges_data (list): List of exchange data, where each exchange is a list of timestamped entries.
@@ -154,6 +153,7 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
 
     Returns:
         list: Aggregated data with timestamps and summed fields.
+
     """
     start_time, end_time, interval = (
         args["startTime"],

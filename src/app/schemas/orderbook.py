@@ -5,6 +5,8 @@ from src.app.core.constants import DEPTH
 from src.app.core.enums import MarketType
 from src.app.schemas.common.base_request import BaseRequestModel
 
+min_depth = 1
+
 
 class OBRequest(BaseRequestModel):
     depth: str = Query(
@@ -19,7 +21,7 @@ class OBRequest(BaseRequestModel):
     @field_validator("depth")
     def check_depth(cls, value: str):
         depth_list = [d.strip() for d in value.split(",")]
-        if len(depth_list) > 2:
+        if len(depth_list) > min_depth:
             raise HTTPException(
                 status_code=422,
                 detail="The depth field cannot have more than two values.",

@@ -15,8 +15,7 @@ auth_redis_lock = asyncio.Lock()
 
 
 async def create_redis_connection(host: str, password: str = None):
-    """
-    Helper function to create and return a Redis connection.
+    """Helper function to create and return a Redis connection.
     Enables SSL if a password is provided.
     """
     try:
@@ -31,8 +30,7 @@ async def create_redis_connection(host: str, password: str = None):
 
 
 async def connect_redis():
-    """
-    Establish a connection to the main Redis and cache the client.
+    """Establish a connection to the main Redis and cache the client.
     Uses an async lock to prevent multiple connections.
     """
     global cached_redis
@@ -45,8 +43,7 @@ async def connect_redis():
 
 
 async def auth_redis():
-    """
-    Establish a connection to the authentication Redis and cache the client.
+    """Establish a connection to the authentication Redis and cache the client.
     Uses an async lock to prevent multiple connections.
     """
     global cached_auth_redis

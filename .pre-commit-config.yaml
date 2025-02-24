@@ -2,14 +2,27 @@ repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.9.7
     hooks:
-      # Run the linter.
+      # Run import sorting separately before other checks
       - id: ruff
-        args: [ --fix ]
-        exclude: |
-          venv/
-          build/
-      # Run the formatter.
+        name: ruff-imports
+        args: [ "check", "--fix", "--select=I" ]
+        files: ^src/
+
+      # Run the linter with other checks
+      - id: ruff
+        name: ruff-linter
+        args: [
+          "--fix",
+          "--select=F,W",  # General linting
+          "--select=T201",  # Detect print()
+          "--select=F841",  # Unused variables
+#          "--select=ANN",  # Type hinting enforcement
+          "--select=S",  # Security checks
+          "--select=PLR2004"  # Magic numbers
+        ]
+        files: ^src/
+
+      # Run the formatter
       - id: ruff-format
-        exclude: |
-          venv/
-          build/
+        name: ruff-formatter
+        files: ^src/

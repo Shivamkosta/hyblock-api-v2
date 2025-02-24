@@ -11,8 +11,7 @@ mongo_lock = asyncio.Lock()  # Lock to prevent race conditions
 
 
 async def get_mongo_client():
-    """
-    Establish a connection to MongoDB and cache the client.
+    """Establish a connection to MongoDB and cache the client.
     Uses an async lock to prevent multiple connection attempts.
     """
     global cached_db_client
@@ -32,8 +31,7 @@ async def get_mongo_client():
 
 
 async def get_collection_instance(db_name: str, collection_name: str):
-    """
-    Retrieve a specific collection instance from MongoDB.
+    """Retrieve a specific collection instance from MongoDB.
     Returns None if the connection fails.
     """
     client = await get_mongo_client()

@@ -8,7 +8,6 @@ from src.app.api.v2.endpoints.indicators.global_cvd import (
     volume_delta_router,
 )
 from src.app.api.v2.endpoints.indicators.orderbook import routers
-
 from src.app.api.v2.endpoints.indicators.toptrader import top_trader_acc_binance_router
 
 router = APIRouter()

@@ -53,9 +53,7 @@ def get_pipeline(args, db_start_date: int):
 
 
 def get_orderbook_pipeline(args, db_start_date):
-    """
-    Constructs the MongoDB aggregation pipeline for order book data.
-    """
+    """Constructs the MongoDB aggregation pipeline for order book data."""
     bin_size, unit = BINSIZE[args["timeframe"]]
     condition = get_condition(args, db_start_date)
 

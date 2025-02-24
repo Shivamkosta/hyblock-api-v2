@@ -1,15 +1,16 @@
 import asyncio
 import copy
+
 from fastapi import BackgroundTasks, HTTPException
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
+    aggregate_non_nested_data,
     construct_args,
     find_first_missing_date,
     get_symbol,
     merge_db_redis_data,
     normalize_response,
-    aggregate_non_nested_data,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception

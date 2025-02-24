@@ -2,3 +2,6 @@ docker build -t liq-pro:latest .
 docker run --env-file .env -it -p 8000:8000 -e PY_ENV=local -v $(pwd):/app liq-pro:latest
 uvicorn src.app.main:app --reload --port 5000
 
+
+pre-commit install  # Ensure pre-commit is installed
+pre-commit run --all-files  # Run manually once to test

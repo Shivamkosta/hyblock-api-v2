@@ -5,7 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from src.app.controllers.toptrader import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.toptrader import TTRequest, BinanceTTResponse
+from src.app.schemas.toptrader import BinanceTTResponse, TTRequest
 
 top_trader_acc_binance_router = APIRouter()
 

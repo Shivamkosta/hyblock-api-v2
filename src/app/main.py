@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -77,4 +78,5 @@ app.openapi = lambda: custom_openapi(app)
 app.include_router(v2_router, prefix="/v2")
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+    host = os.getenv("HOST", "127.0.0.1")  # Default to localhost
+    uvicorn.run(app, host=host, port=8000, reload=True)

@@ -6,7 +6,6 @@ from src.app.controllers.orderbook import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.orderbook import (
-    OBRequest,
     BidAskSpreadRequest,
     OBAsksIncreaseDecreaseResponse,
     OBBidAskDeltaResponse,
@@ -16,6 +15,7 @@ from src.app.schemas.orderbook import (
     OBBidAskSpreadResponse,
     OBBidsIncreaseDecreaseResponse,
     OBCombinedBookResponse,
+    OBRequest,
 )
 
 # Define route metadata to avoid repetition

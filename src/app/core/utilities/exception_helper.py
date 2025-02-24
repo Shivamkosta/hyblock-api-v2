@@ -22,13 +22,13 @@ StatusCode = Literal[200, 429, 422, 500, 401]
 def raise_http_exception(
     status_code: StatusCode, error_code: ErrorCode, message: str = None
 ):
-    """
-    Helper function to raise an HTTPException with a standardized error response.
+    """Helper function to raise an HTTPException with a standardized error response.
 
     Args:
         status_code (StatusCode): HTTP status code (e.g., 400, 422).
         error_code (ErrorCode): A valid error code from the predefined list.
         message (str, optional): A human-readable error message.
+
     """
     raise HTTPException(
         status_code=status_code,
@@ -42,13 +42,13 @@ def raise_http_exception(
 def return_json_response(
     status_code: StatusCode, error_code: ErrorCode, message: str = None
 ):
-    """
-    Helper function to raise an HTTPException with a standardized error response.
+    """Helper function to raise an HTTPException with a standardized error response.
 
     Args:
         status_code (StatusCode): HTTP status code (e.g., 400, 422).
         error_code (ErrorCode): A valid error code from the predefined list.
         message (str, optional): A human-readable error message.
+
     """
     return JSONResponse(
         status_code=status_code,
