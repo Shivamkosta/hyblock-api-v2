@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Type
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
@@ -6,6 +6,7 @@ from src.app.controllers.orderbook import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.orderbook import (
+    OBRequest,
     BidAskSpreadRequest,
     OBAsksIncreaseDecreaseResponse,
     OBBidAskDeltaResponse,
@@ -15,214 +16,84 @@ from src.app.schemas.orderbook import (
     OBBidAskSpreadResponse,
     OBBidsIncreaseDecreaseResponse,
     OBCombinedBookResponse,
-    OBRequest,
 )
 
-bid_ask_ob_router = APIRouter()
+# Define route metadata to avoid repetition
+route_configs = [
+    ("bid_ask", "Get Bid Ask data", OBBidAskResponse, ["bid", "ask"]),
+    ("bid_ask_ratio", "Get Bid Ask Ratio data", OBBidAskRatioResponse, ["bid", "ask"]),
+    ("bid_ask_delta", "Get Bid Ask Delta data", OBBidAskDeltaResponse, ["bid", "ask"]),
+    (
+        "bid_ask_ratio_diff",
+        "Get Bid Ask Ratio Diff data",
+        OBBidAskRatioDiffResponse,
+        ["bid", "ask"],
+    ),
+    ("combined_book", "Get Combined Book data", OBCombinedBookResponse, ["bid", "ask"]),
+    (
+        "asks_increase_decrease",
+        "Get Asks Increase Decrease data",
+        OBAsksIncreaseDecreaseResponse,
+        ["ask", "bid"],
+    ),
+    (
+        "bids_increase_decrease",
+        "Get Bids Increase Decrease data",
+        OBBidsIncreaseDecreaseResponse,
+        ["ask", "bid"],
+    ),
+]
+
+# Dictionary to store routers
+routers = {}
 
 
-@bid_ask_ob_router.get(
-    "",
-    status_code=status.HTTP_200_OK,
-    response_model=List[OBBidAskResponse],
-    summary="Get Bid Ask data",
-    description="A bid (or limit buy) is a “passive” buyer who advertises the price and size they would like to buy at. An asks (or limit sell) is a “passive” seller who advertises the price and size they would like to sell at.",
-    response_description="Request was successful",
-)
-async def bid_ask_handler(
-    request: Request,
-    background_tasks: BackgroundTasks,
-    params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True)),
+def create_router(
+    name: str,
+    summary: str,
+    response_model: Type,
+    aggregation_fields: list,
 ):
-    try:
-        return await get_data(
-            request, params, background_tasks, aggregation_fields=["bid", "ask"]
-        )
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+    """Create and return an APIRouter with a dynamically generated handler."""
+    router = APIRouter()
+
+    @router.get(
+        "",
+        status_code=status.HTTP_200_OK,
+        response_model=List[response_model],
+        summary=summary,
+        response_description="Request was successful",
+    )
+    async def handler(
+        request: Request,
+        background_tasks: BackgroundTasks,
+        params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True)),
+    ):
+        try:
+            return await get_data(request, params, background_tasks, aggregation_fields)
+        except HTTPException:
+            raise_http_exception(
+                status_code=400,
+                error_code="INTERNAL_SERVER_ERROR",
+                message="Internal Server Error",
+            )
+
+    routers[name] = router
 
 
-bid_ask_ratio_ob_router = APIRouter()
+# Generate routers dynamically
+for route in route_configs:
+    create_router(*route)
+
+# Special case for bid_ask_spread (uses BidAskSpreadRequest)
+bid_ask_spread_router = APIRouter()
 
 
-@bid_ask_ratio_ob_router.get(
-    "",
-    status_code=status.HTTP_200_OK,
-    response_model=List[OBBidAskRatioResponse],
-    summary="Get Bid Ask Ratio data",
-    description="Bid Ask Ratio is an oscillator that ranges from -1 to 1. The mathematical formula is (Bids - Asks) / (Bids + Asks).",
-    response_description="Request was successful",
-)
-async def bid_ask_ratio_handler(
-    request: Request,
-    background_tasks: BackgroundTasks,
-    params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True)),
-):
-    try:
-        return await get_data(
-            request, params, background_tasks, aggregation_fields=["bid", "ask"]
-        )
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
-
-
-bid_ask_delta_ob_router = APIRouter()
-
-
-@bid_ask_delta_ob_router.get(
-    "",
-    status_code=status.HTTP_200_OK,
-    response_model=List[OBBidAskDeltaResponse],
-    summary="Get Bid Ask Delta data",
-    description="Evaluate the immediate disparity between buy and sell orders.",
-    response_description="Request was successful",
-)
-async def bid_ask_delta_handler(
-    request: Request,
-    background_tasks: BackgroundTasks,
-    params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True)),
-):
-    try:
-        return await get_data(
-            request, params, background_tasks, aggregation_fields=["bid", "ask"]
-        )
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
-
-
-bid_ask_ratio_diff_ob_router = APIRouter()
-
-
-@bid_ask_ratio_diff_ob_router.get(
-    "",
-    status_code=status.HTTP_200_OK,
-    response_model=List[OBBidAskRatioDiffResponse],
-    summary="Get Bid Ask Ratio Diff data",
-    description="Change in orderbook bid ask ratio over a specified period of time",
-    response_description="Request was successful",
-)
-async def bid_ask_ratio_diff_handler(
-    request: Request,
-    background_tasks: BackgroundTasks,
-    params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True)),
-):
-    try:
-        return await get_data(
-            request, params, background_tasks, aggregation_fields=["bid", "ask"]
-        )
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
-
-
-combined_book_ob_router = APIRouter()
-
-
-@combined_book_ob_router.get(
-    "",
-    status_code=status.HTTP_200_OK,
-    response_model=List[OBCombinedBookResponse],
-    summary="Get Combined Book data",
-    description="A consolidated perspective of the market's orderbook dynamics.",
-    response_description="Request was successful",
-)
-async def combined_book_handler(
-    request: Request,
-    background_tasks: BackgroundTasks,
-    params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True)),
-):
-    try:
-        return await get_data(
-            request, params, background_tasks, aggregation_fields=["bid", "ask"]
-        )
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
-
-
-asks_increase_decrease_ob_router = APIRouter()
-
-
-@asks_increase_decrease_ob_router.get(
-    "",
-    status_code=status.HTTP_200_OK,
-    response_model=List[OBAsksIncreaseDecreaseResponse],
-    summary="Get Asks Increase Decrease data",
-    description="Change in orderbook Asks over a specific time period. The mathematical formula is Current Ask - Previous Ask",
-    response_description="Request was successful",
-)
-async def asks_increase_decrease_handler(
-    request: Request,
-    background_tasks: BackgroundTasks,
-    params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True)),
-):
-    try:
-        return await get_data(
-            request, params, background_tasks, aggregation_fields=["ask", "bid"]
-        )
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
-
-
-bids_increase_decrease_ob_router = APIRouter()
-
-
-@bids_increase_decrease_ob_router.get(
-    "",
-    status_code=status.HTTP_200_OK,
-    response_model=List[OBBidsIncreaseDecreaseResponse],
-    summary="Get Bids Increase Decrease data",
-    description="Change in orderbook Bids over a specific time period. The mathematical formula is Current Bid - Previous Bid",
-    response_description="Request was successful",
-)
-async def bids_increase_decrease_handler(
-    request: Request,
-    background_tasks: BackgroundTasks,
-    params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True)),
-):
-    try:
-        return await get_data(
-            request, params, background_tasks, aggregation_fields=["ask", "bid"]
-        )
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
-
-
-bid_ask_spread_ob_router = APIRouter()
-
-
-@bid_ask_spread_ob_router.get(
+@bid_ask_spread_router.get(
     "",
     status_code=status.HTTP_200_OK,
     response_model=List[OBBidAskSpreadResponse],
     summary="Get Bid Ask Spread data",
-    description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
     response_description="Request was successful",
 )
 async def bid_ask_spread_handler(
@@ -243,5 +114,8 @@ async def bid_ask_spread_handler(
         raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
+            message="Internal Server Error",
         )
+
+
+routers["bid_ask_spread"] = bid_ask_spread_router
