@@ -25,7 +25,7 @@ def validate_exchange_and_coin(
     if not exchange_list:
         if hasattr(params, "marketTypes"):
             market_type = MARKET_TYPE.get(params.marketTypes.value, {})
-            exchange_list = [exchange for exchange in exchange_coin_info.keys() if exchange in market_type]
+            exchange_list = [exchange for exchange in exchange_coin_info if exchange in market_type]
             if not exchange_list:
                 raise_http_exception(
                     status_code=422,
@@ -34,7 +34,6 @@ def validate_exchange_and_coin(
                 )
         else:
             exchange_list = list(exchange_coin_info.keys())
-
     if not is_multi_exchange and (len(exchange_list) > 1 or len(params.coin.split(",")) > 1):
         raise_http_exception(
             status_code=422,
@@ -42,7 +41,7 @@ def validate_exchange_and_coin(
             message="Multiple exchanges or coins are not allowed. Please provide only one exchange and one coin.",
         )
 
-    for exchange in exchange_list:
+    for idx, exchange in enumerate(exchange_list):
         normalized_exchange = exchange.replace("_", "") if exchange == "okx_qtrly" else exchange
         if normalized_exchange not in exchange_coin_info:
             raise_http_exception(
@@ -57,7 +56,7 @@ def validate_exchange_and_coin(
                 error_code="INVALID_INPUT",
                 message=f"Invalid coin: '{params.coin}' for exchange '{exchange}'.",
             )
-
+        exchange_list[idx] = normalized_exchange
     return {"exchange": exchange_list, "coin": params.coin}
 
 

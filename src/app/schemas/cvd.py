@@ -72,7 +72,7 @@ class AnchoredCvdRequest(BaseRequestModel):
         }
 
 
-class BuyVolumeResponse(BaseModel):
+class BuyVolume(BaseModel):
     openDate: int
     buyVolume: float
 
@@ -80,7 +80,7 @@ class BuyVolumeResponse(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "buyVolume": 39101.67570000001}}
 
 
-class SellVolumeResponse(BaseModel):
+class SellVolume(BaseModel):
     openDate: int
     sellVolume: float
 
@@ -93,7 +93,7 @@ class SellVolumeResponse(BaseModel):
         }
 
 
-class VolumeDeltaResponse(BaseModel):
+class VolumeDelta(BaseModel):
     openDate: int
     volumeDelta: float
 
@@ -106,7 +106,7 @@ class VolumeDeltaResponse(BaseModel):
         }
 
 
-class AnchoredCVDResponse(BaseModel):
+class AnchoredCVD(BaseModel):
     openDate: int
     cumulativeDelta: float
 

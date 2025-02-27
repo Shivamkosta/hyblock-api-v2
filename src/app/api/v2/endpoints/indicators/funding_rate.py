@@ -5,7 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from src.app.controllers.funding_rate import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.funding_rate import FundingRateRequest, FundingRateResponse
+from src.app.schemas.funding_rate import FundingRate, FundingRateRequest
 
 router = APIRouter()
 
@@ -13,9 +13,9 @@ router = APIRouter()
 @router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=List[FundingRateResponse],
+    response_model=List[FundingRate],
     summary="Get Funding Rate data",
-    description=("Periodic payments between long and short traders to make perpetual futures price stay in sync with index (spot) price."),
+    description="Periodic payments between long and short traders to make perpetual futures price stay in sync with index (spot) price.",
     response_description="Request was successful",
 )
 async def handler(

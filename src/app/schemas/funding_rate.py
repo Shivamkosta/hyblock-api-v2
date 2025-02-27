@@ -24,7 +24,7 @@ class FundingRateRequest(BaseRequestModel):
     pass
 
 
-class FundingRateResponse(BaseModel):
+class FundingRate(BaseModel):
     openDate: int
     fundingRate: float
     indicativeFundingRate: float

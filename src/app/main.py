@@ -1,4 +1,3 @@
-import asyncio
 import os
 from contextlib import asynccontextmanager
 
@@ -8,25 +7,22 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.app.api.v2.routers import router as v2_router
-from src.app.core.database import get_collection_instance
-from src.app.core.enums import Dbs
 from src.app.core.middleware.auth import AuthMiddleware
 from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.security import custom_openapi
-from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    db_client_exch_info = await get_collection_instance(Dbs.SETTINGS, "professional_apis")
-    path_list = await db_client_exch_info.find({"map_key": {"$eq": "coin_details"}}).to_list(None)
-    exchange_info = {path["_id"]: path for path in path_list}
-    catalog_loader = CatalogLoader(exchange_info)
-    catalog_loader_promise = []
-    for path in path_list:
-        catalog_loader_promise.append(catalog_loader.load_catalog(request_type=path["_id"]))
-    await asyncio.gather(*catalog_loader_promise)
+    # db_client_exch_info = await get_collection_instance(Dbs.SETTINGS, "professional_apis")
+    # path_list = await db_client_exch_info.find({"map_key": {"$eq": "coin_details"}}).to_list(None)
+    # exchange_info = {path["_id"]: path for path in path_list}
+    # catalog_loader = CatalogLoader(exchange_info)
+    # catalog_loader_promise = []
+    # for path in path_list:
+    #     catalog_loader_promise.append(catalog_loader.load_catalog(request_type=path["_id"]))
+    # await asyncio.gather(*catalog_loader_promise)
     yield
 
 

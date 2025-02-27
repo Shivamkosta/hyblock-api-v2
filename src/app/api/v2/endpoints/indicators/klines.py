@@ -5,7 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from src.app.controllers.klines import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.klines import KlineResponseModel, KlinesRequest
+from src.app.schemas.klines import Klines, KlinesRequest
 
 router = APIRouter()
 
@@ -13,7 +13,7 @@ router = APIRouter()
 @router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=List[KlineResponseModel],
+    response_model=List[Klines],
     summary="Get Kline data",
     description="Candlestick price chart data. Open is the first price during the time period (candle), high is the highest price, low is the lowest price, and close is the last price.",
     response_description="Request was successful.",

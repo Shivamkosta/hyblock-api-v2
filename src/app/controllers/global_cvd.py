@@ -84,8 +84,7 @@ async def get_data(
         if request.scope["path"] == "/v2/volumeDelta":
             for idx, data in enumerate(agg_data):
                 agg_data[idx]["volumeDelta"] = data["buyVolume"] - data["sellVolume"]
-                del agg_data[idx]["buyVolume"]
-                del agg_data[idx]["sellVolume"]
+                del agg_data[idx]["buyVolume"], agg_data[idx]["sellVolume"]
 
         if request.scope["path"] == "/v2/anchoredCVD":
             agg_data = accumulate_volume_delta(agg_data, params.anchor)

@@ -98,7 +98,7 @@ def get_orderbook_pipeline(args, db_start_date):
 
 
 def get_condition(args, db_start_date: int):
-    return {
+    pipeline = {
         "$match": {
             "metaData.exchange": args["exchange"],
             "metaData.symbol": args["symbol"],
@@ -108,6 +108,10 @@ def get_condition(args, db_start_date: int):
             },
         }
     }
+    if args["indicator"] == Indicators.PL.value:
+        pipeline["$match"]["metaData.type"] = args["type"]
+
+    return pipeline
 
 
 async def get_db_data(args, db_start_date: int | None):

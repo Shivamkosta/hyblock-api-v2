@@ -10,7 +10,7 @@ class KlinesRequest(BaseRequestModel):
     pass
 
 
-class KlineResponseModel(BaseModel):
+class Klines(BaseModel):
     openDate: int
     open: float
     close: float

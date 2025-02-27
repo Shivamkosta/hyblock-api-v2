@@ -56,6 +56,11 @@ COLLECTION = {
     "GLB_OI": "binance_oi",
     "GLSA": "top_traders_ls_acc",
     "GLSP": "top_traders_ls_pos",
+    "GLB_BT": "global_trade_bot",
+    "GLB_TSTLMT": "global_limit_market_orders",
+    "PL": "previous_levels",
+    "GLB_TCPR": "global_transfer_of_contracts",
+    "GLB_SLP": "global_slippage",
 }
 
 DATA_LIMIT_DAYS = {
@@ -95,7 +100,7 @@ MARKET_TYPE = {
         "deribit",
         "huobi",
         "okx",
-        "okx_qtrly",
+        "okxqtrly",
         "gemini",
     },
 }

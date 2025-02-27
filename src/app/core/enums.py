@@ -28,7 +28,7 @@ class Indicators(str, Enum):
     OKX_RW = "OKX_RW"
     OKX_TTALD = "OKX_TTALD"
     OKX_TTALU = "OKX_TTALU"
-    PDL = "PDL"
+    PL = "PL"
     GLB_SLP = "GLB_SLP"
     GLB_TCPR = "GLB_TCPR"
     GLB_OI = "GLB_OI"
@@ -142,3 +142,10 @@ class AggregationType(str, Enum):
             if item.value == value:
                 return item
         return None
+
+
+class TradeType(str, Enum):
+    ALL = ("all",)
+    BUY = "buy"
+    SELL = "sell"
+    DELTA = "delta"

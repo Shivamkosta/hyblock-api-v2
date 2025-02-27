@@ -27,7 +27,6 @@ class CatalogLoader:
 
         db_client_coin_info = await get_collection_instance(Dbs.SETTINGS, "products_coin_list")
         exchange_info = self.exchange_info_store.get(request_type)
-
         coin_map_key = exchange_info.get("map_key")
 
         db_client_coin_config = await db_client_coin_info.find_one({"_id": coin_map_key})
@@ -52,9 +51,5 @@ class CatalogLoader:
     def get_catalog(cls, request_type: str):
         return cls.cache.get(
             request_type,
-            {
-                "binance": {"btc", "eth"},
-                "bitmex": {"btc", "eth"},
-                "bybit": {"btc", "eth"},
-            },
+            {"binance": {"btc", "eth"}, "bitmex": {"btc", "eth"}, "bybit": {"btc", "eth"}, "okxqtrly": {"btc", "eth"}},
         )
