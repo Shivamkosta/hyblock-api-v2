@@ -1,3 +1,14 @@
 line-length = 200
 [lint]
-select = ["F", "W", "T201", "F841", "S", "PLR2004"]
+select = [
+    "F", "W",  # General linting
+    "T201",    # Detect print()
+    "F841",    # Unused variables
+    "S",       # Security checks (Bandit)
+    "PLR2004", # Magic numbers
+    "SIM",     # Simplifications
+    "PERF",    # Performance
+    "UP",      # Modern Python syntax (pyupgrade)
+    "C4",      # Optimize comprehensions (flake8-comprehensions)
+    "B",       # Bug risks (flake8-bugbear)
+]
