@@ -15,19 +15,10 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
-exceptions = {
-    "/v2/bidAskRatioDiff",
-    "/v2/asksIncreaseDecrease",
-    "/v2/bidIncreaseDecrease",
-}
+exceptions = {"/v2/bidAskRatioDiff", "/v2/asksIncreaseDecrease", "/v2/bidIncreaseDecrease"}
 
 
-async def get_data(
-    request: Request,
-    params,
-    background_tasks: BackgroundTasks,
-    aggregation_fields,
-):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
     try:
         quote_field_mapper = {
             "bid": ("$last", 0),
@@ -57,16 +48,7 @@ async def get_data(
             args["startTime"] -= args["interval"]
 
         # Fetch from Redis
-        redis_promise = [
-            get_redis_data(
-                {
-                    **args,
-                    "exchange": exchange,
-                    "symbol": get_symbol(exchange, params.coin),
-                }
-            )
-            for exchange in params.exchange
-        ]
+        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(exchange, params.coin)}) for exchange in params.exchange]
         redis_datas = await asyncio.gather(*redis_promise)
 
         # fetching the missing data from db
@@ -82,11 +64,7 @@ async def get_data(
         for index, db_data in enumerate(db_datas):
             background_tasks.add_task(
                 populate_redis,
-                {
-                    **args,
-                    "exchange": params.exchange[index],
-                    "symbol": get_symbol(params.exchange[index], params.coin),
-                },
+                {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)},
                 copy.deepcopy(db_data),
             )
 
@@ -161,20 +139,13 @@ async def get_data(
 
 
 def rectify_response(request, exchanges_data, outer_keys, args):
-    start_time, end_time, interval = (
-        args["startTime"],
-        args["endTime"],
-        args["interval"],
-    )
+    start_time, end_time, interval = (args["startTime"], args["endTime"], args["interval"])
     result = []
     pointers = [0] * len(exchanges_data)  # Track current position for each exchange
 
     while start_time <= end_time:
         # Initialize result data for the current timestamp
-        result_data = {
-            "openDate": start_time,
-            **{key: 0 for key in args["depth_inner_field_mapper"]},
-        }
+        result_data = {"openDate": start_time, **{key: 0 for key in args["depth_inner_field_mapper"]}}
 
         for exchange_idx, exchange_data in enumerate(exchanges_data):
             ptr = pointers[exchange_idx]
@@ -188,10 +159,7 @@ def rectify_response(request, exchanges_data, outer_keys, args):
             # Process entry if timestamp matches
             if entry["openDate"] == start_time:
                 if request.scope["path"] == "/v2/bidsAskSpread":
-                    result_data["max"] = max(
-                        result_data.get("max", 0),
-                        entry["quoteLevel"].get("max", 0),
-                    )
+                    result_data["max"] = max(result_data.get("max", 0), entry["quoteLevel"].get("max", 0))
                     result_data["count"] += entry["quoteLevel"].get("count", 0)
                     result_data["total"] += entry["quoteLevel"].get("totalSpread", 0)
                 else:
