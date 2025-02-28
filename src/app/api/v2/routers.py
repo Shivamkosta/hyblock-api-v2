@@ -1,32 +1,15 @@
 from fastapi import APIRouter
 
 from src.app.api.v2.endpoints.indicators import bot_tracker, funding_rate, klines
-from src.app.api.v2.endpoints.indicators.global_cvd import (
-    anchored_cvd_router,
-    buy_volume_router,
-    sell_volume_router,
-    volume_delta_router,
-)
+from src.app.api.v2.endpoints.indicators.global_cvd import anchored_cvd_router, buy_volume_router, sell_volume_router, volume_delta_router
 from src.app.api.v2.endpoints.indicators.limit_market_order import limit_market_routers
 from src.app.api.v2.endpoints.indicators.orderbook import routers
 from src.app.api.v2.endpoints.indicators.previous_level import previous_level_router
-
-# from src.app.api.v2.endpoints.indicators.previous_level import previous_level_router
 from src.app.api.v2.endpoints.indicators.slippage import slippage_router
 from src.app.api.v2.endpoints.indicators.toc_pr import participation_ratio_router, transfer_of_contracts_router
-from src.app.api.v2.endpoints.indicators.toptrader import (
-    top_trader_acc_router,
-    top_trader_pos_router,
-)
+from src.app.api.v2.endpoints.indicators.toptrader import top_trader_acc_router, top_trader_pos_router
 
 router = APIRouter()
-
-
-router.get("/ping")
-
-
-def ping():
-    return "success"
 
 
 # Include endpoint routers
@@ -73,3 +56,8 @@ router.include_router(limit_market_routers["limit_order_avg_size"], prefix="/lim
 router.include_router(previous_level_router["previous_day_level"], prefix="/pdLevels", tags=["Orderflow"])
 router.include_router(previous_level_router["previous_week_level"], prefix="/pwLevels", tags=["Orderflow"])
 router.include_router(previous_level_router["previous_mon_level"], prefix="/pmLevels", tags=["Orderflow"])
+
+
+@router.get("/ping", summary="Health Check", operation_id="ping_health_check", tags=["System"])
+async def ping():
+    return "success"

@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import os
 from contextlib import asynccontextmanager
 
@@ -25,6 +26,7 @@ async def lifespan(app: FastAPI):
     catalog_loader = CatalogLoader(exchange_info)
     catalog_loader_promise = [catalog_loader.load_catalog(request_type=path["_id"]) for path in path_list]
     await asyncio.gather(*catalog_loader_promise)
+    logging.info("✅ API metadata fetched successfully.")
     yield
 
 
@@ -33,9 +35,9 @@ app = FastAPI(
     title="Professional API",
     description="A professional FastAPI application with OAuth2 and API Key authentication.",
     version="2.0.0",
-    docs_url="/doc",
-    redoc_url="/api-explorer",
-    openapi_url="/openapi.json",
+    docs_url="/v2/doc",
+    redoc_url="/v2/api-explorer",
+    openapi_url="/v2/openapi.json",
 )
 
 
@@ -53,7 +55,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 # Apply Authentication & Rate Limiter Middleware (excluding docs)
-EXCLUDED_PATHS = {"/doc", "/api-explorer", "/openapi.json", "/v2/ping"}
+EXCLUDED_PATHS = {"/v2/doc", "/v2/api-explorer", "/v2/openapi.json", "/v2/ping"}
 app.add_middleware(RateLimitMiddleware, limit=100, window=60, excluded_paths=EXCLUDED_PATHS)
 app.add_middleware(AuthMiddleware, excluded_paths=EXCLUDED_PATHS)
 

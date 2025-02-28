@@ -20,6 +20,7 @@ async def get_mongo_client():
             try:
                 mongo_url = settings.mongo_uri
                 cached_db_client = AsyncIOMotorClient(mongo_url)
+                await cached_db_client.admin.command("ping")
                 logging.info("✅ MongoDB connection established successfully.")
             except Exception as e:
                 logging.error(f"❌ Error: Unable to connect to MongoDB: {e}")
