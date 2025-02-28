@@ -21,6 +21,14 @@ from src.app.api.v2.endpoints.indicators.toptrader import (
 
 router = APIRouter()
 
+
+router.get("/ping")
+
+
+def ping():
+    return "success"
+
+
 # Include endpoint routers
 router.include_router(klines.router, prefix="/klines", tags=["Orderflow"])
 router.include_router(buy_volume_router, prefix="/buyVolume", tags=["Orderflow"])
