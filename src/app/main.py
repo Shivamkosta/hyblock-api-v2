@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.app.api.v2.routers import router as v2_router
 from src.app.core.database import get_collection_instance
+from src.app.core.doc import description
 from src.app.core.enums import Dbs
 from src.app.core.middleware.auth import AuthMiddleware
 from src.app.core.middleware.rate_limiter import RateLimitMiddleware
@@ -33,7 +34,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     lifespan=lifespan,
     title="Professional API",
-    description="A professional FastAPI application with OAuth2 and API Key authentication.",
+    description=description,
     version="2.0.0",
     docs_url="/v2/doc",
     redoc_url="/v2/api-explorer",
