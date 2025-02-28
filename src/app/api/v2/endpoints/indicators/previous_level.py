@@ -1,5 +1,3 @@
-from typing import List, Type
-
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -28,7 +26,7 @@ previous_level_router = {}
 def create_router(
     name: str,
     summary: str,
-    response_model: Type,
+    response_model: PreviousLevel,
     aggregation_fields: list,
 ):
     """Create and return an APIRouter with a dynamically generated handler."""
@@ -37,23 +35,16 @@ def create_router(
     @router.get(
         "",
         status_code=status.HTTP_200_OK,
-        response_model=List[response_model],
+        response_model=list(response_model),
         summary=summary,
         response_description="Request was successful",
     )
-    async def previous_level_handler(
-        request: Request,
-        background_tasks: BackgroundTasks,
-        params: PreviousLevelRequest = Depends(get_validator(PreviousLevelRequest, is_multi_exchange=False)),
-    ):
+    async def previous_level_handler(request: Request, background_tasks: BackgroundTasks, params: PreviousLevelRequest = None):
         try:
+            params = params or Depends(get_validator(PreviousLevelRequest, is_multi_exchange=True))
             return await get_data(request, params, background_tasks, aggregation_fields)
         except HTTPException:
-            raise_http_exception(
-                status_code=400,
-                error_code="INTERNAL_SERVER_ERROR",
-                message="Internal Server Error",
-            )
+            raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
     previous_level_router[name] = router
 

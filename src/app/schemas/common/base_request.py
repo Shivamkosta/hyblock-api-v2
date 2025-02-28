@@ -47,11 +47,7 @@ class BaseRequestModel(BaseModel):
             )
 
         if start_time and end_time and end_time < start_time:
-            raise_http_exception(
-                status_code=422,
-                error_code="INVALID_INPUT",
-                message="startTime should not be a greater than endTime.",
-            )
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="startTime should not be a greater than endTime.")
 
         # 1. If both startTime and endTime are missing → Calculate both
         if not start_time and not end_time:
@@ -72,10 +68,7 @@ class BaseRequestModel(BaseModel):
         elif start_time and end_time:
             start_time = round_down_timestamp(start_time, timeframe.value)
             max_end_time = start_time + ((limit - 1) * offset)
-            if end_time > max_end_time:
-                end_time = max_end_time
-            else:
-                end_time = round_down_timestamp(timestamp_in_second=end_time, timeframe=timeframe.value)
+            end_time = max_end_time if end_time > max_end_time else round_down_timestamp(timestamp_in_second=end_time, timeframe=timeframe.value)
         return {
             **values,
             "startTime": start_time,

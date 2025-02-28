@@ -1,5 +1,3 @@
-from typing import List
-
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 
 from src.app.controllers.klines import get_data
@@ -13,20 +11,14 @@ router = APIRouter()
 @router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=List[Klines],
+    response_model=list(Klines),
     summary="Get Kline data",
     description="Candlestick price chart data. Open is the first price during the time period (candle), high is the highest price, low is the lowest price, and close is the last price.",
     response_description="Request was successful.",
 )
-async def handler(
-    background_tasks: BackgroundTasks,
-    params: KlinesRequest = Depends(get_validator(KlinesRequest, is_multi_exchange=False)),
-):
+async def handler(background_tasks: BackgroundTasks, params: KlinesRequest = None):
     try:
+        params = params or Depends(get_validator(KlinesRequest, is_multi_exchange=True))
         return await get_data(params, background_tasks)
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

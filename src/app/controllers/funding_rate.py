@@ -71,8 +71,4 @@ async def get_data(params, background_tasks: BackgroundTasks):
                 data["indicativeFundingRate"] = data["indicativeFundingRate"] / len(params.exchange)
         return agg_data
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

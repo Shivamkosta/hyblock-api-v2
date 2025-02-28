@@ -60,7 +60,7 @@ async def get_data(
         db_datas = await asyncio.gather(*db_data_promise)
 
         # updating redis with new db data
-        for index, db_data in enumerate(db_datas):
+        for db_data in db_datas:
             background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
 
         # Merge and aggregate data

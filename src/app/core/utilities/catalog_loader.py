@@ -1,5 +1,3 @@
-from typing import Dict, Set
-
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Dbs
 
@@ -9,7 +7,7 @@ class CatalogLoader:
 
     _instance = None
     exchange_info_store: dict = {}
-    cache: Dict[str, Dict[str, Set[str]]] = {}  # { "klines": {"binance": {'btc', 'eth', ....}} }
+    cache: dict[str, dict[str, set[str]]] = {}  # { "klines": {"binance": {'btc', 'eth', ....}} }
 
     def __new__(cls, *args, **kwargs):
         if cls._instance is None:

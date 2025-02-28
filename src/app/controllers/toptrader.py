@@ -25,10 +25,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
             "shortAccountPct": ("$sum", 1),
             "longShortRatio": ("$sum", 2),
         }
-        if request.scope["path"] == "/v2/topTraderPositions":
-            args = construct_args(params, field_mapper, Indicators.GLSP.value)
-        else:
-            args = construct_args(params, field_mapper, Indicators.GLSA.value)
+        args = construct_args(params, field_mapper, Indicators.GLSP.value) if request.scope["path"] == "/v2/topTraderPositions" else construct_args(params, field_mapper, Indicators.GLSA.value)
         # Fetch from Redis
         redis_promise = [
             get_redis_data(
@@ -69,8 +66,4 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
         agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
         return agg_data
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

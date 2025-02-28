@@ -74,7 +74,7 @@ async def get_data(
             db_data_promise.append(get_db_data({**args}, db_start_date))
         db_datas = await asyncio.gather(*db_data_promise)
         # updating redis with new db data
-        for index, db_data in enumerate(db_datas):
+        for db_data in db_datas:
             background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
 
         # Merge and aggregate data
@@ -91,8 +91,4 @@ async def get_data(
         return agg_data
 
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

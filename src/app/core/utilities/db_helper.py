@@ -30,7 +30,7 @@ def get_pipeline(args, db_start_date: int):
         f"{key}.{field}": f"${key}_{field}"
         for key in args["outer_keys"]
         if key != "d"  # 🔹 Exclude 'd'
-        for field in field_ops.keys()
+        for field in field_ops
     }
 
     pipeline = [
@@ -84,7 +84,7 @@ def get_orderbook_pipeline(args, db_start_date):
     # 🔹 Project stage: Restructure fields (skip if unnecessary)
     project_stage = {
         **{f"{depth}.{field}": f"${depth}_{field}" for depth in depth_outer_fields_mapper for field in depth_inner_field_mapper},
-        **{f"quoteLevel.{field}": f"$quoteLevel_{field}" for field in quote_inner_field_mapper.keys()},
+        **{f"quoteLevel.{field}": f"$quoteLevel_{field}" for field in quote_inner_field_mapper},
     }
 
     # Construct final pipeline
@@ -119,15 +119,8 @@ async def get_db_data(args, db_start_date: int | None):
         if db_start_date is None:
             return []
         db_collection = await get_collection_instance(Dbs.ANALYTICS_DATA.value, args["collection_name"])
-        if args["indicator"] == Indicators.BID_ASK.value:
-            pipeline = get_orderbook_pipeline(args, db_start_date)
-        else:
-            pipeline = get_pipeline(args, db_start_date)
+        pipeline = get_orderbook_pipeline(args, db_start_date) if args["indicator"] == Indicators.BID_ASK.value else get_pipeline(args, db_start_date)
         return await db_collection.aggregate(pipeline).to_list(None)
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

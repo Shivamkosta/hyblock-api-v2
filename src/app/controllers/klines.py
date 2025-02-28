@@ -17,12 +17,7 @@ from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 async def get_data(params, background_tasks: BackgroundTasks):
     try:
-        field_mapper = {
-            "open": ("$first", 0),
-            "high": ("$max", 1),
-            "low": ("$min", 2),
-            "close": ("$last", 3),
-        }
+        field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3)}
         args = construct_args(params, field_mapper, Indicators.TRADE.value)
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         # Attempt to retrieve data from Redis
@@ -44,8 +39,4 @@ async def get_data(params, background_tasks: BackgroundTasks):
         return merged_data
 
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

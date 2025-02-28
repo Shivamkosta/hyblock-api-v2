@@ -124,7 +124,7 @@ async def get_data(
 
         if request.scope["path"] == "/v2/asksIncreaseDecrease":
             prev_ask = 0
-            for idx, data in enumerate(agg_data):
+            for data in agg_data:
                 current_ask = data["ask"]
                 if current_ask == 0:
                     data["asks_increase_decrease"] = prev_ask
@@ -136,7 +136,7 @@ async def get_data(
 
         if request.scope["path"] == "/v2/bidsIncreaseDecrease":
             prev_ask = 0
-            for idx, data in enumerate(agg_data):
+            for data in agg_data:
                 current_ask = data["bid"]
                 if current_ask == 0:
                     data["bids_increase_decrease"] = prev_ask
@@ -157,11 +157,7 @@ async def get_data(
         return agg_data
 
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
 def rectify_response(request, exchanges_data, outer_keys, args):

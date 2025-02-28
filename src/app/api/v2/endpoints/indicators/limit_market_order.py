@@ -1,5 +1,3 @@
-from typing import List, Type
-
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -29,7 +27,7 @@ limit_market_routers = {}
 def create_router(
     name: str,
     summary: str,
-    response_model: Type,
+    response_model: LimitMarketOrderRequest,
     aggregation_fields: list,
 ):
     """Create and return an APIRouter with a dynamically generated handler."""
@@ -38,23 +36,16 @@ def create_router(
     @router.get(
         "",
         status_code=status.HTTP_200_OK,
-        response_model=List[response_model],
+        response_model=list(response_model),
         summary=summary,
         response_description="Request was successful",
     )
-    async def handler(
-        request: Request,
-        background_tasks: BackgroundTasks,
-        params: LimitMarketOrderRequest = Depends(get_validator(LimitMarketOrderRequest, is_multi_exchange=True)),
-    ):
+    async def handler(request: Request, background_tasks: BackgroundTasks, params: LimitMarketOrderRequest = None):
         try:
+            params = params or Depends(get_validator(LimitMarketOrderRequest, is_multi_exchange=True))
             return await get_data(request, params, background_tasks, aggregation_fields)
         except HTTPException:
-            raise_http_exception(
-                status_code=400,
-                error_code="INTERNAL_SERVER_ERROR",
-                message="Internal Server Error",
-            )
+            raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
     limit_market_routers[name] = router
 

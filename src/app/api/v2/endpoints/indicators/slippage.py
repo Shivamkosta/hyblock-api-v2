@@ -1,5 +1,3 @@
-from typing import List
-
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -20,21 +18,14 @@ slippage_router = APIRouter()
 @slippage_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=List[Slippage],
+    response_model=list(Slippage),
     summary="Get Slippage data",
     description="Slippage is the difference between the expected price of a trade and the actual price at which the trade is executed, which can occur due to delays or insufficient liquidity in the market.",
     response_description="Request was successful",
 )
-async def slippage_handler(
-    request: Request,
-    background_tasks: BackgroundTasks,
-    params: SlippageRequest = Depends(get_validator(SlippageRequest, is_multi_exchange=True)),
-):
+async def slippage_handler(request: Request, background_tasks: BackgroundTasks, params: SlippageRequest = None):
     try:
+        params = params or Depends(get_validator(SlippageRequest, is_multi_exchange=True))
         return await get_data(request, params, background_tasks)
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

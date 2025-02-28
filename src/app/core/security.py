@@ -74,7 +74,7 @@ def custom_openapi(app):
 
     # Apply global responses to every endpoint
     for path, methods in openapi_schema["paths"].items():
-        for method in methods.keys():
+        for method in methods:
             if "responses" in openapi_schema["paths"][path][method]:
                 openapi_schema["paths"][path][method]["responses"].update(global_responses)
 

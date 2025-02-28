@@ -1,13 +1,4 @@
-from typing import List, Type
-
-from fastapi import (
-    APIRouter,
-    BackgroundTasks,
-    Depends,
-    HTTPException,
-    Request,
-    status,
-)
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
 from src.app.controllers.orderbook import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -30,25 +21,10 @@ route_configs = [
     ("bid_ask", "Get Bid Ask data", BidAsk, ["bid", "ask"]),
     ("bid_ask_ratio", "Get Bid Ask Ratio data", BidAskRatio, ["bid", "ask"]),
     ("bid_ask_delta", "Get Bid Ask Delta data", BidAskDelta, ["bid", "ask"]),
-    (
-        "bid_ask_ratio_diff",
-        "Get Bid Ask Ratio Diff data",
-        BidAskRatioDiff,
-        ["bid", "ask"],
-    ),
+    ("bid_ask_ratio_diff", "Get Bid Ask Ratio Diff data", BidAskRatioDiff, ["bid", "ask"]),
     ("combined_book", "Get Combined Book data", CombinedBook, ["bid", "ask"]),
-    (
-        "asks_increase_decrease",
-        "Get Asks Increase Decrease data",
-        AsksIncreaseDecrease,
-        ["ask", "bid"],
-    ),
-    (
-        "bids_increase_decrease",
-        "Get Bids Increase Decrease data",
-        BidsIncreaseDecrease,
-        ["ask", "bid"],
-    ),
+    ("asks_increase_decrease", "Get Asks Increase Decrease data", AsksIncreaseDecrease, ["ask", "bid"]),
+    ("bids_increase_decrease", "Get Bids Increase Decrease data", BidsIncreaseDecrease, ["ask", "bid"]),
 ]
 
 # Dictionary to store routers
@@ -58,32 +34,19 @@ routers = {}
 def create_router(
     name: str,
     summary: str,
-    response_model: Type,
+    response_model: type(OBRequest),
     aggregation_fields: list,
 ):
     """Create and return an APIRouter with a dynamically generated handler."""
     router = APIRouter()
 
-    @router.get(
-        "",
-        status_code=status.HTTP_200_OK,
-        response_model=List[response_model],
-        summary=summary,
-        response_description="Request was successful",
-    )
-    async def handler(
-        request: Request,
-        background_tasks: BackgroundTasks,
-        params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True)),
-    ):
+    @router.get("", status_code=status.HTTP_200_OK, response_model=list(response_model), summary=summary, response_description="Request was successful")
+    async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = None):
         try:
+            params = params or Depends(get_validator(OBRequest, is_multi_exchange=True))
             return await get_data(request, params, background_tasks, aggregation_fields)
         except HTTPException:
-            raise_http_exception(
-                status_code=400,
-                error_code="INTERNAL_SERVER_ERROR",
-                message="Internal Server Error",
-            )
+            raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
     routers[name] = router
 
@@ -99,16 +62,13 @@ bid_ask_spread_router = APIRouter()
 @bid_ask_spread_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=List[BidAskSpread],
+    response_model=list(BidAskSpread),
     summary="Get Bid Ask Spread data",
     response_description="Request was successful",
 )
-async def bid_ask_spread_handler(
-    request: Request,
-    background_tasks: BackgroundTasks,
-    params: BidAskSpreadRequest = Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True)),
-):
+async def bid_ask_spread_handler(request: Request, background_tasks: BackgroundTasks, params: BidAskSpreadRequest = None):
     try:
+        params = params or Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True))
         return await get_data(request, params, background_tasks, aggregation_fields=["max", "total", "count"])
     except HTTPException:
         raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")

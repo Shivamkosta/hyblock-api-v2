@@ -25,9 +25,8 @@ JWKS_EXPIRY = 3600
 
 async def fetch_jwks():
     """Fetch JWKS keys from OAuth 2.0 Provider (e.g., Cognito, Auth0)."""
-    async with ClientSession() as session:
-        async with session.get(settings.jwks_url) as response:
-            return await response.json()
+    async with ClientSession() as session, session.get(settings.jwks_url) as response:
+        return await response.json()
 
 
 async def get_cached_jwks():
@@ -58,11 +57,7 @@ async def validate_api_key(api_key: str):
 
     # Validate API key
     if not user_info["apikey_is_valid"]:
-        raise_http_exception(
-            status_code=401,
-            error_code="INVALID_API_KEY",
-            message="Unauthorized: Invalid API key",
-        )
+        raise_http_exception(status_code=401, error_code="INVALID_API_KEY", message="Unauthorized: Invalid API key")
     # Check subscription expiration
     if str_to_datetime(user_info["valid_till"]).timestamp() <= get_utc_timestamp():
         raise_http_exception(
