@@ -27,14 +27,7 @@ class VolumeRequest(BaseRequestModel):
         return bucket_list
 
     class Config:
-        json_schema_extra = {
-            "example": {
-                "exchange": "binance",
-                "coin": "BTC",
-                "timeframe": "1m",
-                "limit": 50,
-            }
-        }
+        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class AnchoredCvdRequest(BaseRequestModel):
@@ -62,14 +55,7 @@ class AnchoredCvdRequest(BaseRequestModel):
         return bucket_list
 
     class Config:
-        json_schema_extra = {
-            "example": {
-                "exchange": "binance",
-                "coin": "BTC",
-                "timeframe": "1m",
-                "limit": 50,
-            }
-        }
+        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class BuyVolume(BaseModel):
@@ -85,12 +71,7 @@ class SellVolume(BaseModel):
     sellVolume: float
 
     class Config:
-        json_schema_extra = {
-            "example": {
-                "openDate": 1665047820,
-                "sellVolume": 1798220.5481000019,
-            }
-        }
+        json_schema_extra = {"example": {"openDate": 1665047820, "sellVolume": 1798220.5481000019}}
 
 
 class VolumeDelta(BaseModel):
@@ -98,12 +79,7 @@ class VolumeDelta(BaseModel):
     volumeDelta: float
 
     class Config:
-        json_schema_extra = {
-            "example": {
-                "openDate": 1682269200,
-                "volumeDelta": 512487.5497999983,
-            }
-        }
+        json_schema_extra = {"example": {"openDate": 1682269200, "volumeDelta": 512487.5497999983}}
 
 
 class AnchoredCVD(BaseModel):
@@ -111,9 +87,4 @@ class AnchoredCVD(BaseModel):
     cumulativeDelta: float
 
     class Config:
-        json_schema_extra = {
-            "example": {
-                "openDate": 1682269200,
-                "cumulativeDelta": 512487.5497999983,
-            }
-        }
+        json_schema_extra = {"example": {"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}}

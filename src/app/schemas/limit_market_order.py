@@ -28,14 +28,7 @@ class LimitMarketOrderRequest(BaseRequestModel):
         return bucket_list
 
     class Config:
-        json_schema_extra = {
-            "example": {
-                "exchange": "binance",
-                "coin": "BTC",
-                "timeframe": "1m",
-                "limit": 50,
-            }
-        }
+        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class LimitMarketOrder(BaseModel):

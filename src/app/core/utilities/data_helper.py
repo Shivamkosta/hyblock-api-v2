@@ -71,13 +71,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "collection_name": COLLECTION[indicator],
         "field_mapper": field_mapper,
         "outer_keys": outer_keys,
-        "timelist": get_time_list(
-            {
-                "startTime": params.startTime,
-                "endTime": params.endTime,
-                "interval": INTERVALS[params.timeframe],
-            }
-        ),
+        "timelist": get_time_list({"startTime": params.startTime, "endTime": params.endTime, "interval": INTERVALS[params.timeframe]}),
     }
 
 
@@ -97,21 +91,14 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
         list: Aggregated data with timestamps and summed fields.
 
     """
-    start_time, end_time, interval = (
-        args["startTime"],
-        args["endTime"],
-        args["interval"],
-    )
+    start_time, end_time, interval = (args["startTime"], args["endTime"], args["interval"])
     inner_fields = args.get("aggregation_fields", [])
     result = []
     pointers = [0] * len(exchanges_data)  # Track current position for each exchange
 
     while start_time <= end_time:
         # Initialize result data for the current timestamp
-        result_data = {
-            "openDate": start_time,
-            **{field: 0 for field in inner_fields},
-        }
+        result_data = {"openDate": start_time, **{field: 0 for field in inner_fields}}
 
         for exchange_idx, exchange_data in enumerate(exchanges_data):
             ptr = pointers[exchange_idx]
@@ -152,20 +139,13 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
         list: Aggregated data with timestamps and summed fields.
 
     """
-    start_time, end_time, interval = (
-        args["startTime"],
-        args["endTime"],
-        args["interval"],
-    )
+    start_time, end_time, interval = (args["startTime"], args["endTime"], args["interval"])
     result = []
     pointers = [0] * len(exchanges_data)  # Track current position for each exchange
 
     while start_time <= end_time:
         # Initialize result data for the current timestamp
-        result_data = {
-            "openDate": start_time,
-            **{field: 0 for field in outer_keys},
-        }
+        result_data = {"openDate": start_time, **{field: 0 for field in outer_keys}}
 
         for exchange_idx, exchange_data in enumerate(exchanges_data):
             ptr = pointers[exchange_idx]

@@ -5,14 +5,7 @@ from src.app.schemas.common.base_request import BaseRequestModel
 
 class TOCPRRequest(BaseRequestModel):
     class Config:
-        json_schema_extra = {
-            "example": {
-                "exchange": "binance",
-                "coin": "BTC",
-                "timeframe": "1m",
-                "limit": 50,
-            }
-        }
+        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 

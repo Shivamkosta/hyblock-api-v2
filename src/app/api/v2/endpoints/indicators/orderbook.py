@@ -16,7 +16,7 @@ from src.app.schemas.orderbook import (
     OBRequest,
 )
 
-# Define route metadata to avoid repetition
+# Define route metadata to avoid repetition except bid ask spread
 route_configs = [
     ("bid_ask", "Get Bid Ask data", BidAsk, ["bid", "ask"]),
     ("bid_ask_ratio", "Get Bid Ask Ratio data", BidAskRatio, ["bid", "ask"]),
@@ -31,12 +31,7 @@ route_configs = [
 routers = {}
 
 
-def create_router(
-    name: str,
-    summary: str,
-    response_model: type(OBRequest),
-    aggregation_fields: list,
-):
+def create_router(name: str, summary: str, response_model: type(OBRequest), aggregation_fields: list):
     """Create and return an APIRouter with a dynamically generated handler."""
     router = APIRouter()
 
@@ -59,13 +54,7 @@ for route in route_configs:
 bid_ask_spread_router = APIRouter()
 
 
-@bid_ask_spread_router.get(
-    "",
-    status_code=status.HTTP_200_OK,
-    response_model=list(BidAskSpread),
-    summary="Get Bid Ask Spread data",
-    response_description="Request was successful",
-)
+@bid_ask_spread_router.get("", status_code=status.HTTP_200_OK, response_model=list(BidAskSpread), summary="Get Bid Ask Spread data", response_description="Request was successful")
 async def bid_ask_spread_handler(request: Request, background_tasks: BackgroundTasks, params: BidAskSpreadRequest = None):
     try:
         params = params or Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True))

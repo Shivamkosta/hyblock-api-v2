@@ -9,14 +9,7 @@ class BotTrackerRequest(BaseRequestModel):
     marketTypes: MarketType = Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals).")
 
     class Config:
-        json_schema_extra = {
-            "example": {
-                "exchange": "binance",
-                "coin": "BTC",
-                "timeframe": "1m",
-                "limit": 50,
-            }
-        }
+        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 

@@ -24,16 +24,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args = construct_args(params, field_mapper, Indicators.GLB_SLP.value)
 
         # Fetch from Redis
-        redis_promise = [
-            get_redis_data(
-                {
-                    **args,
-                    "exchange": exchange,
-                    "symbol": get_symbol(args["exchange"], params.coin),
-                }
-            )
-            for exchange in params.exchange
-        ]
+        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
         redis_datas = await asyncio.gather(*redis_promise)
 
         # fetching the missing data from db

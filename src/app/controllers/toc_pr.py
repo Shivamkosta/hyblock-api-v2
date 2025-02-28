@@ -23,16 +23,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         field_mapper = {"transferOfContracts": ("$sum", 0), "participationRatio": ("$sum", 1), "oiDelta": ("$sum", 2), "volume": ("$sum", 3)}
         args = construct_args(params, field_mapper, Indicators.GLB_TCPR.value)
         # Fetch from Redis
-        redis_promise = [
-            get_redis_data(
-                {
-                    **args,
-                    "exchange": exchange,
-                    "symbol": get_symbol(args["exchange"], params.coin),
-                }
-            )
-            for exchange in params.exchange
-        ]
+        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
         redis_datas = await asyncio.gather(*redis_promise)
 
         # fetching the missing data from db
@@ -48,11 +39,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             args["exchange"] = params.exchange[index]
             background_tasks.add_task(
                 populate_redis,
-                {
-                    **args,
-                    "exchange": params.exchange[index],
-                    "symbol": get_symbol(params.exchange[index], params.coin),
-                },
+                {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)},
                 copy.deepcopy(db_data),
             )
 

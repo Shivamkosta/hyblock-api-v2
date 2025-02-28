@@ -10,14 +10,7 @@ class SlippageRequest(BaseRequestModel):
     tradeType: TradeType = Query(default="all", description="Please select the valid tradeType (e.g. All, Buy, Sell, Delta)")
 
     class Config:
-        json_schema_extra = {
-            "example": {
-                "exchange": "binance",
-                "coin": "BTC",
-                "timeframe": "1m",
-                "limit": 50,
-            }
-        }
+        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 

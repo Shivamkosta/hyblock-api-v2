@@ -27,16 +27,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
         }
         args = construct_args(params, field_mapper, Indicators.GLSP.value) if request.scope["path"] == "/v2/topTraderPositions" else construct_args(params, field_mapper, Indicators.GLSA.value)
         # Fetch from Redis
-        redis_promise = [
-            get_redis_data(
-                {
-                    **args,
-                    "exchange": exchange,
-                    "symbol": get_symbol(args["exchange"], params.coin),
-                }
-            )
-            for exchange in params.exchange
-        ]
+        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
         redis_datas = await asyncio.gather(*redis_promise)
 
         # fetching the missing data from db
@@ -53,11 +44,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
             args["exchange"] = params.exchange[index]
             background_tasks.add_task(
                 populate_redis,
-                {
-                    **args,
-                    "exchange": params.exchange[index],
-                    "symbol": get_symbol(params.exchange[index], params.coin),
-                },
+                {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)},
                 copy.deepcopy(db_data),
             )
 

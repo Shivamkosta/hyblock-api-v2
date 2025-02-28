@@ -18,12 +18,4 @@ class Klines(BaseModel):
     low: float
 
     class Config:
-        json_schema_extra = {
-            "example": {
-                "openDate": 1692344580,
-                "open": 56.31,
-                "close": 56.27,
-                "high": 56.32,
-                "low": 56.27,
-            }
-        }
+        json_schema_extra = {"example": {"openDate": 1692344580, "open": 56.31, "close": 56.27, "high": 56.32, "low": 56.27}}
