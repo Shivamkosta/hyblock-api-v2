@@ -1,7 +1,7 @@
 import asyncio
 import copy
 
-from fastapi import BackgroundTasks, HTTPException
+from fastapi import BackgroundTasks
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -13,44 +13,39 @@ from src.app.core.utilities.data_helper import (
     normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
-from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
 async def get_data(params, background_tasks: BackgroundTasks):
-    try:
-        outer_keys = ["totalBotTrade", "buy", "sell", "delta"]
-        field_mapper = {"totalBotTrade": ("$sum", 0), "buy": ("$sum", 1), "sell": ("$sum", 2), "delta": ("$sum", 3)}
-        args = construct_args(params, field_mapper, Indicators.GLB_BT.value)
+    outer_keys = ["totalBotTrade", "buy", "sell", "delta"]
+    field_mapper = {"totalBotTrade": ("$sum", 0), "buy": ("$sum", 1), "sell": ("$sum", 2), "delta": ("$sum", 3)}
+    args = construct_args(params, field_mapper, Indicators.GLB_BT.value)
 
-        # Fetch from Redis
-        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
-        redis_datas = await asyncio.gather(*redis_promise)
+    # Fetch from Redis
+    redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
+    redis_datas = await asyncio.gather(*redis_promise)
 
-        # fetching the missing data from db
-        db_data_promise = []
-        for index, redis_data in enumerate(redis_datas):
-            args["exchange"] = params.exchange[index]
-            args["symbol"] = get_symbol(params.exchange[index], params.coin)
-            db_start_date = find_first_missing_date(redis_data, args)
-            db_data_promise.append(get_db_data({**args}, db_start_date))
-        db_datas = await asyncio.gather(*db_data_promise)
+    # fetching the missing data from db
+    db_data_promise = []
+    for index, redis_data in enumerate(redis_datas):
+        args["exchange"] = params.exchange[index]
+        args["symbol"] = get_symbol(params.exchange[index], params.coin)
+        db_start_date = find_first_missing_date(redis_data, args)
+        db_data_promise.append(get_db_data({**args}, db_start_date))
+    db_datas = await asyncio.gather(*db_data_promise)
 
-        # updating redis with new db data
-        for index, db_data in enumerate(db_datas):
-            args["exchange"] = params.exchange[index]
-            background_tasks.add_task(
-                populate_redis,
-                {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)},
-                copy.deepcopy(db_data),
-            )
+    # updating redis with new db data
+    for index, db_data in enumerate(db_datas):
+        args["exchange"] = params.exchange[index]
+        background_tasks.add_task(
+            populate_redis,
+            {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)},
+            copy.deepcopy(db_data),
+        )
 
-        # Merge and aggregate data
-        merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
-        agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
-        for data in agg_data:
-            data["total"] = data["totalBotTrade"]
-        return agg_data
-
-    except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+    # Merge and aggregate data
+    merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
+    agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
+    for data in agg_data:
+        data["total"] = data["totalBotTrade"]
+    return agg_data
