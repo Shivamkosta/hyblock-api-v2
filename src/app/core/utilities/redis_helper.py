@@ -13,6 +13,7 @@ def get_redis_key(args):
 
 
 async def populate_redis(args, data) -> None:
+    """
     try:
         redis = await connect_redis()
         key = get_redis_key(args)
@@ -24,6 +25,8 @@ async def populate_redis(args, data) -> None:
             await redis.zadd(key, *cache_data)
     except Exception as e:
         log_error(f"Error occurred: {e}\n{traceback.format_exc()}")
+    """
+    pass  # Placeholder to prevent syntax errors
 
 
 def format_redis_data(data):
