@@ -53,7 +53,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 # Apply Authentication & Rate Limiter Middleware (excluding docs)
-EXCLUDED_PATHS = {"/doc", "/api-explorer", "/openapi.json"}
+EXCLUDED_PATHS = {"/doc", "/api-explorer", "/openapi.json", "/v2/ping"}
 app.add_middleware(RateLimitMiddleware, limit=100, window=60, excluded_paths=EXCLUDED_PATHS)
 app.add_middleware(AuthMiddleware, excluded_paths=EXCLUDED_PATHS)
 
