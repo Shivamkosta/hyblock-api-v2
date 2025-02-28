@@ -1,11 +1,4 @@
-from fastapi import (
-    APIRouter,
-    BackgroundTasks,
-    Depends,
-    HTTPException,
-    Request,
-    status,
-)
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
 from src.app.controllers.previous_level import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
