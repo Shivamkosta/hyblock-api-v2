@@ -2,9 +2,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    mongo_user_name: str
-    mongo_password: str
-    mongo_domain: str
+    mongo_uri: str
     redis_host: str
     redis_port: int
     redis_pass: str
