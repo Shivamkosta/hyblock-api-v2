@@ -21,7 +21,7 @@ def create_router(name: str, summary: str, response_model: LimitMarketOrderReque
     """Create and return an APIRouter with a dynamically generated handler."""
     router = APIRouter()
 
-    @router.get("", status_code=status.HTTP_200_OK, response_model=list(response_model), summary=summary, response_description="Request was successful")
+    @router.get("", status_code=status.HTTP_200_OK, response_model=list[response_model], summary=summary, response_description="Request was successful")
     async def handler(request: Request, background_tasks: BackgroundTasks, params: LimitMarketOrderRequest = None):
         try:
             params = params or Depends(get_validator(LimitMarketOrderRequest, is_multi_exchange=True))

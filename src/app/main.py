@@ -74,7 +74,7 @@ app.include_router(v2_router, prefix="/v2")
 
 if __name__ == "__main__":
     host = os.getenv("HOST", "0.0.0.0")  # Use 0.0.0.0 for Docker, override if needed  # noqa: S104
-    port = int(os.getenv("PORT", "8000"))  # Allow PORT override
+    port = int(os.getenv("PORT", "5000"))  # Allow PORT override
     reload = os.getenv("RELOAD", "false").lower() == "true"  # Disable reload in Docker
 
     uvicorn.run(app, host=host, port=port, reload=reload)

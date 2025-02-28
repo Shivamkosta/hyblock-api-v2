@@ -11,7 +11,7 @@ top_trader_acc_router = APIRouter()
 @top_trader_acc_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list(TopTrader),
+    response_model=list[TopTrader],
     summary="Get Top Trader Accounts data",
     description="This measures the total number of top trader accounts that are long (or short). Note, top traders do not necessarily mean the best traders or those with the highest profits, but rather classifies top traders as accounts with the top20% in margin. This indicator is similar to Global Long Accounts with the only difference being that it focuses on the top 20% accounts.",
     response_description="Request was successful",
@@ -30,7 +30,7 @@ top_trader_pos_router = APIRouter()
 @top_trader_pos_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list(TopTrader),
+    response_model=list[TopTrader],
     summary="Get Top Trader Positions data",
     description="This measures the total number of top trader positions that are long (or short). The key difference here is that instead of looking at accounts, it instead looks at positions.",
     response_description="Request was successful",

@@ -11,7 +11,7 @@ router = APIRouter()
 @router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list(Klines),
+    response_model=list[Klines],
     summary="Get Kline data",
     description="Candlestick price chart data. Open is the first price during the time period (candle), high is the highest price, low is the lowest price, and close is the last price.",
     response_description="Request was successful.",
