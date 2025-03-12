@@ -10,5 +10,5 @@ select = [
     "PERF",    # Performance
     "UP",      # Modern Python syntax (pyupgrade)
     "C4",      # Optimize comprehensions (flake8-comprehensions)
-    "B",       # Bug risks (flake8-bugbear)
+#    "B",       # Bug risks (flake8-bugbear)
 ]

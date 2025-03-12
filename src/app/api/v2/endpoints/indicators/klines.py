@@ -16,7 +16,7 @@ router = APIRouter()
     description="Candlestick price chart data. Open is the first price during the time period (candle), high is the highest price, low is the lowest price, and close is the last price.",
     response_description="Request was successful.",
 )
-async def handler(background_tasks: BackgroundTasks, params: KlinesRequest = None):
+async def handler(background_tasks: BackgroundTasks, params: KlinesRequest = Depends(get_validator(KlinesRequest, is_multi_exchange=True))):
     try:
         params = params or Depends(get_validator(KlinesRequest, is_multi_exchange=True))
         return await get_data(params, background_tasks)

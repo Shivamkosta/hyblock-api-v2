@@ -143,19 +143,20 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
     result = []
     pointers = [0] * len(exchanges_data)  # Track current position for each exchange
 
+    for exchange_data in exchanges_data:
+        exchange_data.sort(key=lambda x: x["openDate"])
+
     while start_time <= end_time:
         # Initialize result data for the current timestamp
         result_data = {"openDate": start_time, **{field: 0 for field in outer_keys}}
 
         for exchange_idx, exchange_data in enumerate(exchanges_data):
             ptr = pointers[exchange_idx]
-
             # Skip if pointer is out of bounds
             if ptr >= len(exchange_data):
                 continue
 
             entry = exchange_data[ptr]
-
             # Process entry if timestamp matches
             if entry["openDate"] == start_time:
                 for outer_key in outer_keys:

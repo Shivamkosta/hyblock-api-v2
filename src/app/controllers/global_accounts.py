@@ -1,0 +1,93 @@
+import copy
+
+from fastapi import BackgroundTasks, HTTPException, Request
+
+from src.app.core.enums import Indicators
+from src.app.core.utilities.data_helper import (
+    construct_args,
+    find_first_missing_date,
+    get_symbol,
+    merge_db_redis_data,
+    normalize_response,
+)
+from src.app.core.utilities.db_helper import get_db_data
+from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
+
+
+def accumulate_global_account(data, anchor_period):
+    anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
+    period_seconds = anchor_seconds[anchor_period]
+    hold_long_val = 0
+    hold_short_val = 0
+    last_anchor_time = None
+
+    for idx, entry in enumerate(data):
+        open_time = entry.get("openDate")
+        long_val = entry.get("longAccountPct", 0)
+        short_val = entry.get("shortAccountPct", 0)
+
+        if open_time is None:
+            continue
+
+        if last_anchor_time is None or (open_time - last_anchor_time) >= period_seconds:
+            hold_long_val = long_val
+            hold_short_val = short_val
+            last_anchor_time = open_time - (open_time % period_seconds)  # Align to anchor period start
+            cumulate_long_pct = 0
+            cumulate_short_pct = 0
+        elif hold_short_val == 0 and hold_long_val == 0:
+            hold_long_val = long_val
+            hold_short_val = short_val
+            cumulate_long_pct = 0
+            cumulate_short_pct = 0
+        else:
+            cumulate_long_pct = hold_long_val - long_val
+            cumulate_short_pct = hold_short_val - short_val
+
+        data[idx]["cumulativeLongPct"] = cumulate_long_pct
+        data[idx]["cumulativeShortPct"] = cumulate_short_pct
+
+    return data
+
+
+async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+    try:
+        field_mapper = {"longAccountPct": ("$last", 0), "shortAccountPct": ("$last", 1), "longShortRatio": ("$last", 2)}
+
+        args = construct_args(params, field_mapper, Indicators.GLSA.value)
+        args["symbol"] = get_symbol(args["exchange"], params.coin)
+        # Attempt to retrieve data from Redis
+        redis_data = await get_redis_data(args)
+
+        # Identify the first missing timestamp in Redis data
+        db_start_date = find_first_missing_date(redis_data, args)
+
+        # Fetch missing data from the database
+        db_data = await get_db_data(args, db_start_date)
+        if db_data:
+            # Update Redis asynchronously in the background
+            background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
+            # Merge Redis and DB data
+            merged_data = normalize_response(merge_db_redis_data(redis_data, db_data))
+        else:
+            merged_data = normalize_response(redis_data)
+
+        sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
+
+        if request.scope["path"] == "/v2/globalAccounts":
+            for data in sorted_data:
+                data["longPct"] = data["longAccountPct"]
+                data["shortPct"] = data["shortAccountPct"]
+                data["lsRatio"] = data["longShortRatio"]
+
+        if request.scope["path"] == "/v2/anchoredGlobalAccounts":
+            sorted_data = accumulate_global_account(sorted_data, params.anchor)
+        return sorted_data
+
+    except HTTPException:
+        raise_http_exception(
+            status_code=400,
+            error_code="INTERNAL_SERVER_ERROR",
+            message="Interval Server Error",
+        )

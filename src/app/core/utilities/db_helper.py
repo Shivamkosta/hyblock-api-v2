@@ -111,6 +111,15 @@ def get_condition(args, db_start_date: int):
     if args["indicator"] == Indicators.PL.value:
         pipeline["$match"]["metaData.type"] = args["type"]
 
+    if args["indicator"] in [Indicators.FNG.value, Indicators.UBR.value, Indicators.OKX_P2P]:
+        pipeline = {
+            "$match": {
+                "ts": {
+                    "$gte": get_utc_date(db_start_date),
+                    "$lte": get_utc_date(args["endTime"]),
+                },
+            }
+        }
     return pipeline
 
 

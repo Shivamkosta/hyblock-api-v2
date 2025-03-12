@@ -16,7 +16,7 @@ router = APIRouter()
     description="Periodic payments between long and short traders to make perpetual futures price stay in sync with index (spot) price.",
     response_description="Request was successful",
 )
-async def handler(background_tasks: BackgroundTasks, params: FundingRateRequest = None):
+async def handler(background_tasks: BackgroundTasks, params: FundingRateRequest = Depends(get_validator(FundingRateRequest, is_multi_exchange=True))):
     try:
         params = params or Depends(get_validator(FundingRateRequest, is_multi_exchange=True))
         return await get_data(params, background_tasks)

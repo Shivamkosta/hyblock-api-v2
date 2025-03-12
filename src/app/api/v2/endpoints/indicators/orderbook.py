@@ -36,7 +36,7 @@ def create_router(name: str, summary: str, response_model: type(OBRequest), aggr
     router = APIRouter()
 
     @router.get("", status_code=status.HTTP_200_OK, response_model=list[response_model], summary=summary, response_description="Request was successful")
-    async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = None):
+    async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
         try:
             params = params or Depends(get_validator(OBRequest, is_multi_exchange=True))
             return await get_data(request, params, background_tasks, aggregation_fields)
@@ -55,7 +55,7 @@ bid_ask_spread_router = APIRouter()
 
 
 @bid_ask_spread_router.get("", status_code=status.HTTP_200_OK, response_model=list[BidAskSpread], summary="Get Bid Ask Spread data", response_description="Request was successful")
-async def bid_ask_spread_handler(request: Request, background_tasks: BackgroundTasks, params: BidAskSpreadRequest = None):
+async def bid_ask_spread_handler(request: Request, background_tasks: BackgroundTasks, params: BidAskSpreadRequest = Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True))):
     try:
         params = params or Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True))
         return await get_data(request, params, background_tasks, aggregation_fields=["max", "total", "count"])

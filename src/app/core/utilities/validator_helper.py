@@ -1,8 +1,7 @@
 from datetime import timedelta
 from typing import Any, TypeVar
 
-from fastapi import Request
-from fastapi.params import Depends
+from fastapi import Depends, Request
 from pydantic import BaseModel
 
 from src.app.core.constants import DATA_LIMIT, DATA_LIMIT_DAYS, MARKET_TYPE
@@ -102,7 +101,7 @@ def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:
 
 
 def get_validator(model: type[T], is_multi_exchange=True):
-    def validator(request: Request, params: model = None) -> model:
+    def validator(request: Request, params: model = Depends(model)) -> model:
         params = params or Depends(model)
         return validate_request(request, params, is_multi_exchange)
 

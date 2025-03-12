@@ -21,7 +21,7 @@ def create_router(name: str, summary: str, response_model: PreviousLevel, aggreg
     router = APIRouter()
 
     @router.get("", status_code=status.HTTP_200_OK, response_model=list[response_model], summary=summary, response_description="Request was successful")
-    async def previous_level_handler(request: Request, background_tasks: BackgroundTasks, params: PreviousLevelRequest = None):
+    async def previous_level_handler(request: Request, background_tasks: BackgroundTasks, params: PreviousLevelRequest = Depends(get_validator(PreviousLevelRequest, is_multi_exchange=True))):
         try:
             params = params or Depends(get_validator(PreviousLevelRequest, is_multi_exchange=True))
             return await get_data(request, params, background_tasks, aggregation_fields)

@@ -22,7 +22,7 @@ def create_router(name: str, summary: str, response_model: LimitMarketOrderReque
     router = APIRouter()
 
     @router.get("", status_code=status.HTTP_200_OK, response_model=list[response_model], summary=summary, response_description="Request was successful")
-    async def handler(request: Request, background_tasks: BackgroundTasks, params: LimitMarketOrderRequest = None):
+    async def handler(request: Request, background_tasks: BackgroundTasks, params: LimitMarketOrderRequest = Depends(get_validator(LimitMarketOrderRequest, is_multi_exchange=True))):
         try:
             params = params or Depends(get_validator(LimitMarketOrderRequest, is_multi_exchange=True))
             return await get_data(request, params, background_tasks, aggregation_fields)

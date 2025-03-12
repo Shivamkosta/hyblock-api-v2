@@ -16,7 +16,7 @@ router = APIRouter()
     description="This indicator detects potential bot activity by tracking unique order sizes that repeat frequently within short time frames. For instance, if a market order of size $57,889 appears five times in one minute, it is flagged as bot activity.",
     response_description="Request was successful",
 )
-async def bot_racker_handler(background_tasks: BackgroundTasks, params: BotTrackerRequest = None):
+async def bot_racker_handler(background_tasks: BackgroundTasks, params: BotTrackerRequest = Depends(get_validator(BotTrackerRequest, is_multi_exchange=True))):
     try:
         params = params or Depends(get_validator(BotTrackerRequest, is_multi_exchange=True))
         return await get_data(params, background_tasks)

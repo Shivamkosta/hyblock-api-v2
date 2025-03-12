@@ -53,14 +53,20 @@ COLLECTION = {
     "BVOL_DVOL": "volatility",
     "FEAR_GREED": "fear_greed",
     "OKX_MLR": "margin_lending_ratio",
-    "GLB_OI": "binance_oi",
-    "GLSA": "top_traders_ls_acc",
+    "GLB_OI": "global_open_interest",
+    "GLSA": "global_long_short",
     "GLSP": "top_traders_ls_pos",
     "GLB_BT": "global_trade_bot",
     "GLB_TSTLMT": "global_limit_market_orders",
     "PL": "previous_levels",
     "GLB_TCPR": "global_transfer_of_contracts",
     "GLB_SLP": "global_slippage",
+    "FNG": "fear_greed",
+    "UBR": "user_bot_ratio",
+    "OKX_P2P": "p2p_premium",
+    "GLB_NLS": "global_net_long_short",
+    "BINANCE_RW": "retail_vs_whale",
+    "GLB_LIQ": "global_liquidations",
 }
 
 DATA_LIMIT_DAYS = {
