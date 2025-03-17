@@ -1,0 +1,103 @@
+{
+    "containerDefinitions": [
+        {
+            "name": "professional-api-v2",
+            "image": "109662977680.dkr.ecr.us-east-2.amazonaws.com/professional-api-v2:$BUILD_NUMBER",
+            "cpu": 0,
+            "portMappings": [
+                {
+                    "name": "professional-api-v2-5000-tcp",
+                    "containerPort": 5000,
+                    "hostPort": 5000,
+                    "protocol": "tcp",
+                    "appProtocol": "http"
+                }
+            ],
+            "essential": true,
+            "environment": [
+                {
+                    "name": "MONGO_URI",
+                    "value": "$MONGO_URI"
+                },
+                {
+                    "name": "REDIS_HOST",
+                    "value": "$REDIS_HOST"
+                },
+                {
+                    "name": "REDIS_PASS",
+                    "value": "$REDIS_PASS"
+                },
+                {
+                    "name": "REDIS_PORT",
+                    "value": "6379"
+                },
+                {
+                    "name": "AUTH_REDIS_HOST",
+                    "value": "$AUTH_REDIS_HOST"
+                },
+                {
+                    "name": "AUTH_REDIS_PASS",
+                    "value": "$AUTH_REDIS_PASS"
+                },
+                {
+                    "name": "AUTH_REDIS_PORT",
+                    "value": "6379"
+                },
+                {
+                    "name": "ENC_KEY",
+                    "value": "$ENC_KEY"
+                },
+                {
+                    "name": "REGION",
+                    "value": "us-east-2"
+                },
+                {
+                    "name": "USER_POOL_ID",
+                    "value": "$USER_POOL_ID"
+                },
+                {
+                    "name": "APP_CLIENT_ID",
+                    "value": "$APP_CLIENT_ID"
+                },
+                {
+                    "name": "COIN_LIST_URL",
+                    "value": "$COIN_LIST_URL"
+                },
+                {
+                    "name": "AUTH_TOKEN_URL",
+                    "value": "$AUTH_TOKEN_URL"
+                }
+            ],
+            "environmentFiles": [],
+            "mountPoints": [],
+            "volumesFrom": [],
+            "ulimits": [],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ecs/professional-api-v2-$ENV",
+                    "awslogs-create-group": "true",
+                    "awslogs-region": "us-east-2",
+                    "awslogs-stream-prefix": "ecs"
+                },
+                "secretOptions": []
+            },
+            "systemControls": []
+        }
+    ],
+    "family": "$ENV-professional-api-v2",
+    "taskRoleArn": "arn:aws:iam::$ACCOUNT_ID:role/ECS-SQSTaskRole",
+    "executionRoleArn": "arn:aws:iam::$ACCOUNT_ID:role/ecsTaskExecutionRole",
+    "networkMode": "awsvpc",
+    "volumes": [],
+    "placementConstraints": [],
+    "requiresCompatibilities": [
+        "FARGATE"
+    ],
+    "cpu": "512",
+    "memory": "1024",
+    "runtimePlatform": {
+        "cpuArchitecture": "ARM64",
+        "operatingSystemFamily": "LINUX"
+    }
+}
