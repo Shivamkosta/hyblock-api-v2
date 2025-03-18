@@ -47,5 +47,5 @@ async def auth_redis():
     global cached_auth_redis
     async with auth_redis_lock:
         if not cached_auth_redis:
-            cached_auth_redis = await create_redis_connection(settings.auth_redis_host, settings.auth_redis_pass)
+            cached_auth_redis = await create_redis_connection(settings.tools_redis_host, settings.tools_redis_pass)
         return cached_auth_redis

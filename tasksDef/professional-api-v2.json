@@ -32,15 +32,15 @@
                     "value": "6379"
                 },
                 {
-                    "name": "AUTH_REDIS_HOST",
-                    "value": "$AUTH_REDIS_HOST"
+                    "name": "TOOLS_REDIS_HOST",
+                    "value": "$TOOLS_REDIS_HOST"
                 },
                 {
-                    "name": "AUTH_REDIS_PASS",
-                    "value": "$AUTH_REDIS_PASS"
+                    "name": "TOOLS_REDIS_PASS",
+                    "value": "$TOOLS_REDIS_PASS"
                 },
                 {
-                    "name": "AUTH_REDIS_PORT",
+                    "name": "TOOLS_REDIS_PORT",
                     "value": "6379"
                 },
                 {
