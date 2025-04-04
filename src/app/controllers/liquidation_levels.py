@@ -128,7 +128,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             redis_datas = await asyncio.gather(*redis_promise)
             db_data_promise = []
             i = 0
-            for meta_type in META_TYPES:
+            for i, meta_type in enumerate(META_TYPES):
                 for indicator in INDICATORS:
                     redis_data = redis_datas[i]
                     args["exchange"] = ",".join(params.exchange)
@@ -138,7 +138,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                     args["collection_name"] = f"liquidation_levels_{COLLECTION_NAME[indicator]}"
                     db_start_date = find_first_missing_date(redis_data, args)
                     db_data_promise.append(get_db_data({**args}, db_start_date))
-                i += 1
             db_datas = await asyncio.gather(*db_data_promise)
 
             # updating redis with new db data
@@ -164,10 +163,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         if request.scope["path"] in {"/v2/anchoredLLC", "/v2/anchoredLLS"}:
             level_type = params.level
-            if level_type == "long":
-                indicator = Indicators.LIQ_LLLA.value
-            else:
-                indicator = Indicators.LIQ_LLSA.value
+            indicator = Indicators.LIQ_LLLA.value if level_type == "long" else Indicators.LIQ_LLSA.value
             args = construct_args(params, field_mapper, indicator) | {"aggregation_fields": aggregation_fields}
             redis_promise = [
                 get_redis_data(

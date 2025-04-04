@@ -39,7 +39,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args = construct_args(params, field_mapper, Indicators.TRADE.value)
         # args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["symbol"] = get_symbol(args["exchange"], params.get("coin") if isinstance(params, dict) else getattr(params, "coin", None))
-
         return await trade_data(args, background_tasks)
 
     except HTTPException:

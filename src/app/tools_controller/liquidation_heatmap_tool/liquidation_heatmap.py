@@ -33,12 +33,14 @@ def get_expiry_duration_sec(args):
 
 
 async def fetch_config():
-    async with ClientSession() as session:
-        async with session.get(
+    async with (
+        ClientSession() as session,
+        session.get(
             # f"{getenv('COIN_LIST_URL')}?toolId=liquidationHeatmaptool"
             "https://data.dev.hyblockcapital.com/coin-list-v1?toolId=liquidationHeatmaptool"
-        ) as response:
-            return await response.json()
+        ) as response,
+    ):
+        return await response.json()
 
 
 async def get_from_cache(args, event):

@@ -66,17 +66,20 @@ class DotDict(dict):
         self[key] = value
 
 
+temp_timeframe = {"1h", "4h", "1d"}
+
+
 def construct_args(params, field_mapper, indicator, outer_keys=None):
     outer_keys = outer_keys or ["d"]
     # Convert dict params to DotDict (if needed)
     if isinstance(params, dict):
         params = DotDict(params)
-
+    timeframe = params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value
     return {
         "exchanges": params.exchange,
         "exchange": params.exchange[0],
         "symbol": params.coin,
-        "timeframe": params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value,
+        "timeframe": timeframe,
         "limit": params.limit if isinstance(params.limit, str) else params.limit.value,
         "startTime": round_down_timestamp(params.startTime, params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value),
         "endTime": round_down_timestamp(params.endTime, params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value),
@@ -84,7 +87,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "interval": INTERVALS[params.timeframe],
         "is_snapshot": False,
         "collection_interval_in_min": 1,
-        "collection_name": COLLECTION[indicator],
+        "collection_name": f"{COLLECTION[indicator]}_1h" if timeframe in temp_timeframe else COLLECTION[indicator],
         "field_mapper": field_mapper,
         "outer_keys": outer_keys,
         "timelist": get_time_list({"startTime": params.startTime, "endTime": params.endTime, "interval": INTERVALS[params.timeframe]}),
@@ -187,7 +190,7 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
 
 def get_symbol(exchange, coin):
     coin = coin
-    if exchange in ["binance", "phemex", "binancespot"]:
+    if exchange in ["binance", "phemex", "binancespot", "arkham", "arkhamspot"]:
         return f"{coin}usdt"
     elif exchange == "bitfinex":
         return f"t{coin}usd"
