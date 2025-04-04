@@ -55,6 +55,24 @@ def validate_exchange_and_coin(
     return {"exchange": exchange_list, "coin": params.coin}
 
 
+def validate_wbtc_req(member: str):
+    if member not in CatalogLoader.get_wbtc_members():
+        raise_http_exception(
+            status_code=422,
+            error_code="INVALID_INPUT",
+            message=f"Invalid wbtc member: '{member}'.",
+        )
+
+
+def validate_leaderboard_req(user: str):
+    if user not in CatalogLoader.get_leaderboard_users():
+        raise_http_exception(
+            status_code=422,
+            error_code="INVALID_INPUT",
+            message=f"Invalid leaderboard user: '{user}'.",
+        )
+
+
 def validate_date_range(params: BaseModel, interval_name: str) -> None:
     allowed_days = DATA_LIMIT_DAYS[interval_name][params.timeframe]
     allowed_date_upto = get_utc_date() - timedelta(days=allowed_days)
@@ -84,7 +102,12 @@ def validate_market_types(params: BaseModel, exchange_list: list[str]) -> None:
 def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:
     """Validate the request parameters, including exchange, coin, and date range."""
     interval_name = request.state.user["plan_details"]["interval"]
-    validate_date_range(params, interval_name)
+    if hasattr(params, "timeframe"):
+        validate_date_range(params, interval_name)
+    if hasattr(params, "member"):
+        validate_wbtc_req(params.member)
+    if hasattr(params, "user"):
+        validate_leaderboard_req(params.user)
 
     api_name = request.url.path.strip("/").split("/")[1]
     exchange_coin_info = CatalogLoader.get_catalog(api_name)

@@ -1,8 +1,8 @@
-import asyncio
-import logging
 import os
 from contextlib import asynccontextmanager
-
+import asyncio
+import logging
+from src.app.core.enums import Dbs
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -11,7 +11,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.app.api.v2.routers import router as v2_router
 from src.app.core.database import get_collection_instance
 from src.app.core.doc import description
-from src.app.core.enums import Dbs
 from src.app.core.middleware.auth import AuthMiddleware
 from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.security import custom_openapi

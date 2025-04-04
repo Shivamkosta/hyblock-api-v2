@@ -28,7 +28,11 @@ def str_to_datetime(str_date: str) -> datetime:
 
 def get_utc_timestamp(date=None) -> int:
     if date:
+        if isinstance(date, str):
+            date = datetime.strptime(date, "%Y-%m-%d %H:%M:%S")
+            date = date.replace(tzinfo=timezone.utc)
         return int(date.timestamp())
+
     return int(datetime.now(timezone.utc).timestamp())
 
 

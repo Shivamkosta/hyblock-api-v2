@@ -1,0 +1,22 @@
+from fastapi import Query
+from pydantic import BaseModel
+
+from src.app.schemas.common.base_request import BaseRequestModel
+
+
+class LeaderBoardRequest(BaseRequestModel):
+    user: str = Query(
+        "all",
+        description="You can enter leaderboard notional profit user, By default: all",
+    )
+
+    class Config:
+        json_schema_extra = {"example": {"exchange": "bitmex", "timeframe": "1m", "limit": 50}}
+
+
+class LeaderboardNotionalRoe(BaseModel):
+    openDate: int
+    total: float
+
+    class Config:
+        json_schema_extra = {"example": {"openDate": 1665047820, "total": 5951677969310}}

@@ -35,9 +35,9 @@ top_trader_pos_router = APIRouter()
     description="This measures the total number of top trader positions that are long (or short). The key difference here is that instead of looking at accounts, it instead looks at positions.",
     response_description="Request was successful",
 )
-async def top_trader_pos_handler(request: Request, background_tasks: BackgroundTasks, params: TTRequest = Depends(get_validator(TTRequest, is_multi_exchange=True))):
+async def top_trader_pos_handler(request: Request, background_tasks: BackgroundTasks, params: TTRequest = Depends(get_validator(TTRequest, is_multi_exchange=False))):
     try:
-        params = params or Depends(get_validator(TTRequest, is_multi_exchange=True))
+        params = params or Depends(get_validator(TTRequest, is_multi_exchange=False))
         return await get_data(request, params, background_tasks)
     except HTTPException:
         raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

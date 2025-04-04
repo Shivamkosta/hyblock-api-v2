@@ -1,8 +1,7 @@
+from datetime import timezone
+
 from src.app.core.constants import COLLECTION, INTERVALS
-from src.app.core.utilities.time_helper import (
-    get_time_list,
-    round_down_timestamp,
-)
+from src.app.core.utilities.time_helper import get_time_list, round_down_timestamp
 
 
 def find_first_missing_date(redisdata, args):
@@ -22,7 +21,6 @@ def merge_db_redis_data(redis_data, db_data):
     db_index = 0
     redis_index = 0
     resultant = []
-
     while redis_index < len(redis_data) or db_index < len(db_data):
         # If db_data is exhausted, take from redis_data
         if db_index >= len(db_data):
@@ -43,27 +41,45 @@ def merge_db_redis_data(redis_data, db_data):
         else:
             resultant.append(db_data[db_index])
             db_index += 1
-
     return resultant
 
 
 def normalize_response(response):
     for data in response:
+        if data["_id"].tzinfo is None:
+            data["_id"] = data["_id"].replace(tzinfo=timezone.utc)
         data["openDate"] = int(data["_id"].timestamp())
         del data["_id"]
     return response
 
 
+class DotDict(dict):
+    """Allows both dot and dict-style access"""
+
+    def __getattr__(self, item):
+        try:
+            return self[item]
+        except KeyError:
+            raise AttributeError(f"Attribute {item} not found")
+
+    def __setattr__(self, key, value):
+        self[key] = value
+
+
 def construct_args(params, field_mapper, indicator, outer_keys=None):
     outer_keys = outer_keys or ["d"]
+    # Convert dict params to DotDict (if needed)
+    if isinstance(params, dict):
+        params = DotDict(params)
+
     return {
         "exchanges": params.exchange,
         "exchange": params.exchange[0],
         "symbol": params.coin,
-        "timeframe": params.timeframe.value,
-        "limit": params.limit.value,
-        "startTime": round_down_timestamp(params.startTime, params.timeframe.value),
-        "endTime": round_down_timestamp(params.endTime, params.timeframe.value),
+        "timeframe": params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value,
+        "limit": params.limit if isinstance(params.limit, str) else params.limit.value,
+        "startTime": round_down_timestamp(params.startTime, params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value),
+        "endTime": round_down_timestamp(params.endTime, params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value),
         "indicator": indicator,
         "interval": INTERVALS[params.timeframe],
         "is_snapshot": False,
@@ -170,11 +186,12 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
 
 
 def get_symbol(exchange, coin):
+    coin = coin
     if exchange in ["binance", "phemex", "binancespot"]:
         return f"{coin}usdt"
-    elif exchange in ["bitfinex"]:
+    elif exchange == "bitfinex":
         return f"t{coin}usd"
-    elif exchange in ["bitmex"] and coin == "btc":
+    elif exchange == "bitmex" and coin == "btc":
         return "xbtusd"
     else:
         return f"{coin}usd"

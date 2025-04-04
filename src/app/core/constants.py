@@ -22,6 +22,7 @@ DEPTH = {
     "20": "depth20",
     "full": "fullbook",
 }
+
 INTERVALS = {
     "1m": 1 * 60,
     "5m": 5 * 60,
@@ -32,6 +33,8 @@ INTERVALS = {
     "1w": 10080 * 60,
     "1mt": 43200 * 60,
 }
+
+INTERVAL = {"1m": 1 * 60000, "5m": 5 * 60000, "15m": 15 * 60000, "1h": 60 * 60000, "4h": 240 * 60000, "1d": 1440 * 60000}
 
 BINSIZE = {
     "1m": (1, "minute"),
@@ -55,10 +58,15 @@ COLLECTION = {
     "OKX_MLR": "margin_lending_ratio",
     "GLB_OI": "global_open_interest",
     "GLSA": "global_long_short",
-    "GLSP": "top_traders_ls_pos",
+    "TOPLSP": "top_traders_ls_pos",
+    "TOPLSA": "top_traders_ls_acc",
     "GLB_BT": "global_trade_bot",
     "GLB_TSTLMT": "global_limit_market_orders",
-    "PL": "previous_levels",
+    "GLB_LOC": "global_limit_market_orders",
+    "GLB_MOC": "global_limit_market_orders",
+    "PDL": "previous_levels",
+    "PWL": "previous_levels",
+    "PML": "previous_levels",
     "GLB_TCPR": "global_transfer_of_contracts",
     "GLB_SLP": "global_slippage",
     "FNG": "fear_greed",
@@ -67,6 +75,11 @@ COLLECTION = {
     "GLB_NLS": "global_net_long_short",
     "BINANCE_RW": "retail_vs_whale",
     "GLB_LIQ": "global_liquidations",
+    "BINANCE_RALS": "true_retail",
+    "LIQ_LLLA": "liquidation_levels_long",
+    "LIQ_LLSA": "liquidation_levels_short",
+    "OKX_TTALD": "top_traders_avg_leverage_used",
+    "OKX_TTALU": "top_traders_avg_leverage_used",
 }
 
 DATA_LIMIT_DAYS = {
@@ -110,3 +123,17 @@ MARKET_TYPE = {
         "gemini",
     },
 }
+
+LEVERAGE = ["L1", "L2", "L3", "L4", "L5"]
+
+LOOKBACK_MAPPER = {"1m": "15m", "3m": "1h", "6m": "4h", "1y": "1d", "2y": "1d", "1mth": "15m", "3mth": "1h", "6mth": "4h", "7d": "5m", "12h": "1m", "1yr": "1d", "2yr": "1d"}
+
+TIMEFRAME_MAPPING = {"12h": "1", "7d": "5", "1mth": "15", "3mth": "1h", "6mth": "4h", "1m": "15", "3m": "1h", "6m": "4h", "1yr": "1d", "2yr": "1d", "1y": "1d", "2y": "1d"}
+
+RELATIVE_SCALING_FACTOR = {"bitmex": 30000, "binance": 30000, "bybit": 50000}
+
+POSITION = ["long", "short"]
+
+LIQ_LEVERAGE = ["25", "50", "100"]
+
+SCALING = ["relativemax"]

@@ -1,7 +1,7 @@
 import logging
 import traceback
 
-from src.app.core.constants import BINSIZE
+from src.app.core.constants import BINSIZE, INTERVAL
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Dbs, Indicators
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -108,7 +108,7 @@ def get_condition(args, db_start_date: int):
             },
         }
     }
-    if args["indicator"] == Indicators.PL.value:
+    if args["indicator"] in [Indicators.PDL.value, Indicators.PWL.value, Indicators.PML.value, Indicators.LIQ_LLLA.value, Indicators.LIQ_LLSA.value]:
         pipeline["$match"]["metaData.type"] = args["type"]
 
     if args["indicator"] in [Indicators.FNG.value, Indicators.UBR.value, Indicators.OKX_P2P]:
@@ -133,3 +133,97 @@ async def get_db_data(args, db_start_date: int | None):
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
         raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+
+
+async def fetch_leaderboard_db_data(args, params):
+    collection = await get_collection_instance(Dbs.BITMEX.value, args["collection_name"])
+    interval = INTERVAL[args["timeframe"]]
+    if params.user != "all":
+        match_query = {
+            "_id": {
+                "$gte": get_utc_date(args["startTime"]),
+                "$lte": get_utc_date(args["endTime"]),
+            }
+        }
+        cursor = collection.aggregate(
+            [
+                {"$match": match_query},
+                {"$addFields": {"timestamp": {"$toDate": "$_id"}}},
+                {"$addFields": {"intervalTimestamp": {"$subtract": [{"$toLong": "$timestamp"}, {"$mod": [{"$toLong": "$timestamp"}, interval]}]}}},
+                {"$unwind": "$board"},
+                {"$match": {"board.name": params.user}},
+                {
+                    "$group": {
+                        "_id": {"intervalTimestamp": "$intervalTimestamp", "name": "$board.name"},
+                        "profit": {"$first": {"$toDouble": {"$trim": {"input": {"$toString": "$board.profit"}, "chars": "NumberLong()"}}}},
+                    }
+                },
+                {"$project": {"_id": 0, "timestamp": {"$toDate": "$_id.intervalTimestamp"}, "name": "$_id.name", "profit": 1}},
+                {"$addFields": {"timestamp": {"$toLong": "$timestamp"}}},
+                {"$sort": {"timestamp": 1}},
+            ]
+        )
+    else:
+        match_query = {
+            "_id": {
+                "$gte": get_utc_date(args["startTime"]),
+                "$lte": get_utc_date(args["endTime"]),
+            }
+        }
+        cursor = collection.aggregate(
+            [
+                {"$match": match_query},
+                {"$addFields": {"intervalTimestamp": {"$subtract": [{"$toLong": "$_id"}, {"$mod": [{"$toLong": "$_id"}, interval]}]}}},
+                {"$group": {"_id": "$intervalTimestamp", "total": {"$sum": "$total"}}},
+                {"$project": {"_id": 1, "total": 1}},
+                {"$sort": {"_id": 1}},
+            ]
+        )
+    total_members = []
+    while await cursor.fetch_next:
+        document = cursor.next_object()
+        total_members.append(document)
+    return total_members
+
+
+async def fetch_wbtc_db_data(args, params):
+    collection = await get_collection_instance(Dbs.WBTC.value, args["collection_name"])
+    interval = INTERVAL[args["timeframe"]]
+    if params.member != "all":
+        match_query = {
+            "_id": {
+                "$gte": get_utc_date(args["startTime"]),
+                "$lte": get_utc_date(args["endTime"]),
+            },
+            "status": "completed",
+            "merchantName": params.member,
+        }
+    else:
+        match_query = {
+            "_id": {
+                "$gte": get_utc_date(args["startTime"]),
+                "$lte": get_utc_date(args["endTime"]),
+            },
+            "status": "completed",
+        }
+    cursor = collection.aggregate(
+        [
+            {"$match": match_query},
+            {"$addFields": {"timestamp": {"$toLong": "$_id"}}},
+            {"$project": {"_id": 1, "timestamp": 1, "totalAmount": {"$cond": {"if": {"$eq": ["$status", "completed"]}, "then": {"$toDouble": "$amount"}, "else": 0}}, "merchantName": 1, "type": 1}},
+            {
+                "$group": {
+                    "_id": {"timestamp": {"$subtract": ["$timestamp", {"$mod": ["$timestamp", interval]}]}, "type": "$type"},
+                    "totalAmount": {"$sum": "$totalAmount"},
+                    "merchantName": {"$first": "$merchantName"},
+                }
+            },
+            {"$project": {"_id": 0, "timestamp": "$_id.timestamp", "totalAmount": 1, "merchantName": 1, "type": "$_id.type"}},
+            {"$sort": {"timestamp": 1}},
+        ]
+    )
+    total_members = []
+    while await cursor.fetch_next:
+        document = cursor.next_object()
+        total_members.append(document)
+    return total_members

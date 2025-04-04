@@ -20,7 +20,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
     path_to_type = {"/v2/pdLevels": "day", "/v2/pmLevels": "month", "/v2/pwLevels": "week"}
     type = path_to_type.get(request.scope["path"])
-    args = construct_args(params, field_mapper, Indicators.PL.value) | {"aggregation_fields": aggregation_fields, "type": type}
+
+    args = construct_args(
+        params, field_mapper, Indicators.PDL.value if request.scope["path"] == "/v2/pdLevels" else Indicators.PWL.value if request.scope["path"] == "/v2/pwLevels" else Indicators.PML.value
+    ) | {"aggregation_fields": aggregation_fields, "type": type}
 
     # Fetch from Redis
     redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]

@@ -28,7 +28,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         "sellLimitSizeUSD": ("$sum", 7),
     }
     outer_keys = params.bucket
-    args = construct_args(params, field_mapper, Indicators.GLB_TSTLMT.value, outer_keys) | {"aggregation_fields": aggregation_fields}
+    args = (
+        construct_args(params, field_mapper, Indicators.GLB_MOC.value, outer_keys) | {"aggregation_fields": aggregation_fields}
+        if request.scope["path"] in ["/v2/marketOrderCount", "/v2/marketOrderAverageSize"]
+        else construct_args(params, field_mapper, Indicators.GLB_LOC.value, outer_keys) | {"aggregation_fields": aggregation_fields}
+    )
 
     # Fetch from Redis
     redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(exchange, params.coin)}) for exchange in args["exchanges"]]

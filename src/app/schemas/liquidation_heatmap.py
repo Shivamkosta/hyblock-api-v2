@@ -1,0 +1,91 @@
+from datetime import datetime, timezone
+
+from fastapi import Query
+from pydantic import BaseModel, field_validator
+from pydantic_core.core_schema import ValidationInfo
+
+from src.app.core.constants import INTERVALS, LEVERAGE, LOOKBACK_MAPPER
+from src.app.core.enums import Lookback, Scaling
+from src.app.core.utilities.exception_helper import raise_http_exception
+
+
+class LiquidationHeatmapRequest(BaseModel):
+    exchange: str = Query(
+        ...,
+        description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>",
+    )
+    coin: str = Query(
+        ...,
+        description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.",
+    )
+    lookback: Lookback = Query("12h", description="Please select the valid lookback.")
+    leverage: str = Query("all", description="Please enter the valid leverage (e.g. L1, L2, L3, L4, L5).")
+    ohlcgraph: str = Query("", description="Please select the valid OHLCGrapph.")
+    scaling: Scaling = Query("relative", description="Please enter valid scale, (e.g. relative, max)")
+    timestamp: int | None = Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp the default will be the current time (e.g. 1661236020).")
+
+    @field_validator("leverage")
+    def check_leverage(cls, value: str):
+        if value == "all":
+            return LEVERAGE
+        leverage_list = [l.upper().strip() for l in value.split(",")]
+        for idx, lev in enumerate(leverage_list):
+            if lev not in LEVERAGE:
+                raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{lev} is not a valid leverage. It should be one of {LEVERAGE}.")
+            else:
+                leverage_list[idx] = lev
+        return leverage_list
+
+    @field_validator("timestamp", mode="before")
+    @classmethod
+    def check_timestamp(cls, value: int | None, values: ValidationInfo):
+        # Convert empty value to the current timestamp
+        if value in (None, ""):
+            current_date = datetime.now(timezone.utc)
+            lookback = values.data.get("lookback", "12h")
+            mapped_lookback = LOOKBACK_MAPPER.get(lookback, lookback)
+            lookback_seconds = INTERVALS.get(mapped_lookback)
+            rounded_timestamp = int(current_date.timestamp() - (current_date.timestamp() % lookback_seconds))
+            timestamp = rounded_timestamp - 120
+            return timestamp
+
+        # Get lookback value and map it
+        lookback = values.data.get("lookback", "12h")
+        mapped_lookback = LOOKBACK_MAPPER.get(lookback, lookback)
+        lookback_seconds = INTERVALS.get(mapped_lookback)
+
+        if not lookback_seconds:
+            raise_http_exception(status_code=422, error_code="INVALID_LOOKBACK", message=f"Lookback period '{lookback}' is not valid.")
+
+        current_time = int(datetime.now(timezone.utc).timestamp())
+
+        # Ensure timestamp is within valid range
+        if value > current_time:
+            raise_http_exception(status_code=422, error_code="INVALID_TIMESTAMP", message=f"Timestamp {value} is out of range. It should be within the last {lookback} from the current time.")
+
+        return value
+
+    @field_validator("ohlcgraph")
+    def check_ohlcgraph(cls, value: str, values):
+        exchanges = values.data["exchange"].lower().split(",")
+        if value in (None, ""):
+            return exchanges[0]
+        elif value not in exchanges:
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"'ohlcgraph' must be in provided exchange '{exchanges}'.")
+        return value
+
+    class Config:
+        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+
+    pass
+
+
+class LiquidationHeatmap(BaseModel):
+    timestamp: int
+    size: float
+    startingPrice: float
+    endingPrice: float
+    side: str
+
+    class Config:
+        json_schema_extra = {"example": {"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}}

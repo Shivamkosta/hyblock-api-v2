@@ -21,9 +21,9 @@ def create_router(name: str, summary: str, response_model: PreviousLevel, aggreg
     router = APIRouter()
 
     @router.get("", status_code=status.HTTP_200_OK, response_model=list[response_model], summary=summary, response_description="Request was successful")
-    async def previous_level_handler(request: Request, background_tasks: BackgroundTasks, params: PreviousLevelRequest = Depends(get_validator(PreviousLevelRequest, is_multi_exchange=True))):
+    async def previous_level_handler(request: Request, background_tasks: BackgroundTasks, params: PreviousLevelRequest = Depends(get_validator(PreviousLevelRequest, is_multi_exchange=False))):
         try:
-            params = params or Depends(get_validator(PreviousLevelRequest, is_multi_exchange=True))
+            params = params or Depends(get_validator(PreviousLevelRequest, is_multi_exchange=False))
             return await get_data(request, params, background_tasks, aggregation_fields)
         except HTTPException:
             raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")

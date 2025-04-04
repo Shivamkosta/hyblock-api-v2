@@ -10,9 +10,9 @@ class TTRequest(BaseRequestModel):
 
 class TopTrader(BaseModel):
     openDate: int
-    longAccountPct: float
-    shortAccountPct: float
-    longShortRatio: float
+    longPct: float
+    shortPct: float
+    lsRatio: float
 
     class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "longAccountPct": 56.599999999999994, "shortAccountPct": 43.4, "longShortRatio": 1.304147465437788}}
+        json_schema_extra = {"example": {"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}}
