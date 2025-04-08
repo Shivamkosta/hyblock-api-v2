@@ -1,5 +1,5 @@
 from fastapi import BackgroundTasks, HTTPException, Request
-
+from src.app.core.utilities.logger import logger
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -28,7 +28,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             else:
                 data["total"] = data["total"]
                 data["openDate"] = int(data["_id"] / 1000)
-
+        await logger(request, params, 200)
         return result
 
     except HTTPException:

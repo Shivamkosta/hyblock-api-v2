@@ -1,7 +1,7 @@
 import asyncio
 import json
 from datetime import datetime, timezone
-
+from src.app.core.utilities.logger import logger
 from aiohttp import ClientSession
 from fastapi import BackgroundTasks, HTTPException, Request
 
@@ -236,6 +236,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         }
 
         result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config)
+
+        await logger(request, params, 200)
         return result
 
     except HTTPException:

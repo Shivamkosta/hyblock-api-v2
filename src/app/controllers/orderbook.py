@@ -2,7 +2,7 @@ import asyncio
 import copy
 
 from fastapi import BackgroundTasks, Request
-
+from src.app.core.utilities.logger import logger
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -130,6 +130,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     if agg_data and agg_data[0]["openDate"] < params.startTime:
         agg_data.pop(0)
 
+    await logger(request, params, 200)
     return agg_data
 
 

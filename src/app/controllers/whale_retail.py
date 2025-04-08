@@ -1,7 +1,7 @@
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
-
+from src.app.core.utilities.logger import logger
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -73,6 +73,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
             sorted_data = accumulate_whale_retail_delta(sorted_data, params.anchor)
 
+        await logger(request, params, 200)
         return sorted_data
 
     except HTTPException:

@@ -13,6 +13,16 @@ BUCKET = {
     "6": "1MTo10M",
     "7": "10MPlus",
 }
+REVERSE_BUCKET = {
+    'all': 'all',
+    '0To100': '1',
+    '100To1k': '2',
+    '1kTo10k': '3',
+    '10kTo100k': '4',
+    '100kTo1M': '5',
+    '1MTo10M': '6',
+    '10MPlus': '7'
+}
 DEPTH = {
     "quote": "quoteLevel",
     "1": "depth1",
@@ -21,6 +31,15 @@ DEPTH = {
     "10": "depth10",
     "20": "depth20",
     "full": "fullbook",
+}
+REVERSE_DEPTH = {
+    'quoteLevel': 'quote',
+    'depth1': '1',
+    'depth2': '2',
+    'depth5': '5',
+    'depth10': '10',
+    'depth20': '20',
+    'fullbook': 'full'
 }
 
 INTERVALS = {

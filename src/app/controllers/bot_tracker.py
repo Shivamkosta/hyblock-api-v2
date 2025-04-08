@@ -1,7 +1,8 @@
 import asyncio
 import copy
+from src.app.core.utilities.logger import logger
 
-from fastapi import BackgroundTasks
+from fastapi import BackgroundTasks, Request
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -16,7 +17,7 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(params, background_tasks: BackgroundTasks):
+async def get_data(request:Request ,params, background_tasks: BackgroundTasks):
     outer_keys = ["totalBotTrade", "buy", "sell", "delta"]
     field_mapper = {"totalBotTrade": ("$sum", 0), "buy": ("$sum", 1), "sell": ("$sum", 2), "delta": ("$sum", 3)}
     args = construct_args(params, field_mapper, Indicators.GLB_BT.value)
@@ -48,4 +49,5 @@ async def get_data(params, background_tasks: BackgroundTasks):
     agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
     for data in agg_data:
         data["total"] = data["totalBotTrade"]
+    await logger(request, params, 200)
     return agg_data

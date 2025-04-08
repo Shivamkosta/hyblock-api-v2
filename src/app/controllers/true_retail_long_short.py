@@ -1,7 +1,7 @@
 import copy
 
-from fastapi import BackgroundTasks, HTTPException
-
+from fastapi import BackgroundTasks, HTTPException, Request
+from src.app.core.utilities.logger import logger
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -15,7 +15,7 @@ from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(request, params, background_tasks: BackgroundTasks):
+async def get_data(request:Request, params, background_tasks: BackgroundTasks):
     try:
         field_mapper = {
             "longAccountPct": ("$last", 0),
@@ -44,6 +44,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
             data["longPct"] = data["longAccountPct"]
             data["shortPct"] = data["shortAccountPct"]
 
+        await logger(request, params, 200)
         return sorted_data
 
     except HTTPException:

@@ -1,7 +1,7 @@
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
-
+from src.app.core.utilities.logger import logger
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -47,6 +47,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             for data in sorted_data:
                 data["avgLevDelta"] = data["longLeverage"] - data["shortLeverage"]
 
+        await logger(request, params, 200)
         return sorted_data
 
     except HTTPException:

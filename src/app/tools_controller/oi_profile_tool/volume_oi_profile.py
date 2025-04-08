@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from fastapi import BackgroundTasks, HTTPException, Request
-
+from src.app.core.utilities.logger import logger
 from src.app.core.constants import INTERVAL
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -83,6 +83,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             if cached_data
             else {"_id": cached_key, **addData(combined_data_list, None), "currentPrice": trade_data[-1]["close"], "lastUpdated": combined_data_list[-1]["openDate"]}
         )
+
+        await logger(request, params, 200)
 
         # Format and return final output
         return format_response(args, request.scope["path"], return_obj, precise, return_obj["currentPrice"], return_obj["lastUpdated"], cached_data["startDate"] if cached_data else start_date)

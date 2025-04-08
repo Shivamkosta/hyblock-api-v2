@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from fastapi import BackgroundTasks, HTTPException, Request
-
+from src.app.core.utilities.logger import logger
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -35,6 +35,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             aggregated_data[open_date]["burn"] += entry["burn"]
 
         final_result = [{"openDate": key, **values} for key, values in aggregated_data.items()]
+
+        await logger(request, params, 200)
         return final_result
 
     except HTTPException:

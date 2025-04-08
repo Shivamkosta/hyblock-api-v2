@@ -2,7 +2,7 @@ import asyncio
 
 from dateutil.relativedelta import relativedelta
 from fastapi import BackgroundTasks, HTTPException, Request
-
+from src.app.core.utilities.logger import logger
 from src.app.controllers.klines import trade_data as get_trade_data
 from src.app.core.constants import INTERVALS
 from src.app.core.utilities.data_helper import get_symbol
@@ -102,6 +102,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             "position": position,
         }
         result = await fetch_data(args, background_tasks, request)
+
+        await logger(request, params, 200)
         return result
 
     except HTTPException:

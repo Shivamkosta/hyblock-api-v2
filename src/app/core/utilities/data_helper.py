@@ -1,6 +1,6 @@
 from datetime import timezone
-
-from src.app.core.constants import COLLECTION, INTERVALS
+from enum import Enum
+from src.app.core.constants import COLLECTION, INTERVALS, BUCKET, REVERSE_BUCKET, REVERSE_DEPTH
 from src.app.core.utilities.time_helper import get_time_list, round_down_timestamp
 
 
@@ -198,3 +198,25 @@ def get_symbol(exchange, coin):
         return "xbtusd"
     else:
         return f"{coin}usd"
+
+
+def to_str(v, key):
+    if isinstance(v, Enum):
+        return v.value
+    if key == "bucket":
+        return REVERSE_BUCKET[v]
+    if key == "depth":
+        return REVERSE_DEPTH[v]
+    return str(v)
+
+def class_to_dict(obj):
+    result = {}
+    for key, value in vars(obj).items():
+        if isinstance(value, Enum):
+            result[key] = value.value
+        elif isinstance(value, list):
+            result[key] = ",".join(to_str(v, key) for v in value)
+        else:
+            result[key] = value
+    return result
+

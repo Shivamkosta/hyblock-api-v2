@@ -3,7 +3,7 @@ import copy
 from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Any
-
+from src.app.core.utilities.logger import logger
 from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.core.constants import INTERVALS
@@ -204,6 +204,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             result_of_data = calculate_differences(result)
             final_result = accumulate_liquidation_levels(result_of_data, params.anchor, aggregation_fields)
             final_result.pop(0)
+
+        await logger(request, params, 200)
         return final_result
 
     except HTTPException:

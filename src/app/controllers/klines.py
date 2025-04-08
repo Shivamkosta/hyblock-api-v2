@@ -3,6 +3,7 @@ import copy
 from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.core.enums import Indicators
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.data_helper import (
     construct_args,
     find_first_missing_date,
@@ -39,6 +40,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args = construct_args(params, field_mapper, Indicators.TRADE.value)
         # args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["symbol"] = get_symbol(args["exchange"], params.get("coin") if isinstance(params, dict) else getattr(params, "coin", None))
+        await logger(request, params, 200)
         return await trade_data(args, background_tasks)
 
     except HTTPException:

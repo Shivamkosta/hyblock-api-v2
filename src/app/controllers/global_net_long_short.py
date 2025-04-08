@@ -2,7 +2,7 @@ import asyncio
 import copy
 
 from fastapi import BackgroundTasks, Request
-
+from src.app.core.utilities.logger import logger
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     aggregate_non_nested_data,
@@ -109,5 +109,5 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
     if request.scope["path"] == "/v2/anchoredCLS":
         agg_data = accumulate_net_positions(agg_data, params.anchor)
-
+    await logger(request, params, 200)
     return agg_data

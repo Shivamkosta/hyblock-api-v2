@@ -1,7 +1,7 @@
 import copy
 
 from fastapi import BackgroundTasks, HTTPException
-
+from src.app.core.utilities.logger import logger
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -49,6 +49,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
             data["shortPct"] = data["shortAccountPct"]
             data["lsRatio"] = data["longShortRatio"]
 
+        await logger(request, params, 200)
         return sorted_data
 
     except HTTPException:

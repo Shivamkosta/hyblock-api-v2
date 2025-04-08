@@ -1,8 +1,8 @@
 import asyncio
 import copy
 
-from fastapi import BackgroundTasks
-
+from fastapi import BackgroundTasks, Request
+from src.app.core.utilities.logger import logger
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     aggregate_non_nested_data,
@@ -16,7 +16,7 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(params, background_tasks: BackgroundTasks):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     outer_keys = ["fundingRate", "indicativeFundingRate"]
     field_mapper = {
         "fundingRate": ("$sum", 0),
@@ -54,4 +54,5 @@ async def get_data(params, background_tasks: BackgroundTasks):
         for data in agg_data:
             data["fundingRate"] = data["fundingRate"] / len(params.exchange)
             data["indicativeFundingRate"] = data["indicativeFundingRate"] / len(params.exchange)
+    await logger(request, params, 200)
     return agg_data
