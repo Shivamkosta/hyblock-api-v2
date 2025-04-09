@@ -39,7 +39,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return sorted_data
 
     except HTTPException:

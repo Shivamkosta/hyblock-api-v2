@@ -29,7 +29,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             else:
                 data["total"] = data["total"]
                 data["openDate"] = int(data["_id"] / 1000)
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return result
 
     except HTTPException:

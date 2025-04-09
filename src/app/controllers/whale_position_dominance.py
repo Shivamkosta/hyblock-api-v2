@@ -40,7 +40,7 @@ async def get_result(request: Request, params, background_tasks: BackgroundTasks
             result.append({**tta[j], "whale_position_dominance": 0.0})
             j += 1
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return result
     except HTTPException:
         raise_http_exception(

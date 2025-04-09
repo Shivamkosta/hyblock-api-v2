@@ -22,7 +22,7 @@ from src.app.tools_controller.oi_profile_tool.utils.util import (
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
-        trade_map = {}
+        background_tasks.add_task(logger, request, params, 200)
         profile_db, collection_name = "toolsGraphs", "OIProfile"
         args = {
             "exchange": ",".join(params.exchange),
@@ -84,8 +84,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             if cached_data
             else {"_id": cached_key, **addData(combined_data_list, None), "currentPrice": trade_data[-1]["close"], "lastUpdated": combined_data_list[-1]["openDate"]}
         )
-
-        await logger(request, params, 200)
 
         # Format and return final output
         return format_response(args, request.scope["path"], return_obj, precise, return_obj["currentPrice"], return_obj["lastUpdated"], cached_data["startDate"] if cached_data else start_date)

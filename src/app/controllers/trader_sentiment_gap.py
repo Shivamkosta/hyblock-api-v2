@@ -40,7 +40,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             result.append({**trls[j], "trader_sentiment_gap": 0.0})
             j += 1
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return result
 
     except HTTPException:

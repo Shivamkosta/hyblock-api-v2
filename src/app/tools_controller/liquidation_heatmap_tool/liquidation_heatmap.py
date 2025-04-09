@@ -210,6 +210,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config):
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
+        background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
         resp = await network_calls()
         LIQ_CONFIG = resp[0]["backend_config"]["liq_config"]
@@ -238,7 +239,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config)
 
-        await logger(request, params, 200)
         return result
 
     except HTTPException:

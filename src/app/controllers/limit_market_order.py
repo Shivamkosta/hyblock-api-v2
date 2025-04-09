@@ -97,7 +97,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                     item["total"] = (item["buySizeUSD"] + item["sellSizeUSD"]) / totalLimitCount
                 item["delta"] = item["buy"] - item["sell"]
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return agg_data
 
     except HTTPException:

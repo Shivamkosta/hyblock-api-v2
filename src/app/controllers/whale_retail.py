@@ -74,7 +74,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
             sorted_data = accumulate_whale_retail_delta(sorted_data, params.anchor)
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return sorted_data
 
     except HTTPException:

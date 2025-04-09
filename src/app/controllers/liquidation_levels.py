@@ -206,7 +206,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             final_result = accumulate_liquidation_levels(result_of_data, params.anchor, aggregation_fields)
             final_result.pop(0)
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return final_result
 
     except HTTPException:

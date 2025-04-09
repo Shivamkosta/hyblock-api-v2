@@ -132,7 +132,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     if agg_data and agg_data[0]["openDate"] < params.startTime:
         agg_data.pop(0)
 
-    await logger(request, params, 200)
+    background_tasks.add_task(logger, request, params, 200)
     return agg_data
 
 

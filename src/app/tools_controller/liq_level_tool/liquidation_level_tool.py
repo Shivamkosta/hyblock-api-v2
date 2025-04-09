@@ -78,6 +78,7 @@ async def fetch_data(args, background_tasks, request):
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
+        background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3), "buyVolume": ("$sum", 5), "sellVolume": ("$sum", 6)}
         exchange = ",".join(params["exchange"]).lower()
@@ -102,9 +103,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             "end_time": params["end_time"],
             "position": position,
         }
+        background_tasks.add_task(logger, request, params, 200)
         result = await fetch_data(args, background_tasks, request)
-
-        await logger(request, params, 200)
         return result
 
     except HTTPException:

@@ -37,7 +37,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         final_result = [{"openDate": key, **values} for key, values in aggregated_data.items()]
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return final_result
 
     except HTTPException:

@@ -45,7 +45,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             data["longPct"] = data["longAccountPct"]
             data["shortPct"] = data["shortAccountPct"]
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return sorted_data
 
     except HTTPException:

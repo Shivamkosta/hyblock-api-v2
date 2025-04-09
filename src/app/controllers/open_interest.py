@@ -81,7 +81,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         if request.scope["path"] == "/v2/anchoredOIDelta":
             agg_data = accumulate_oi_delta(agg_data, params.anchor)
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return agg_data
 
     except HTTPException:

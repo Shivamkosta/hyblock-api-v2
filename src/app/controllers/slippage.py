@@ -59,7 +59,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
                 item["max"] = item["high"]
                 item["total"] = item["total"]
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return agg_data
 
     except HTTPException:

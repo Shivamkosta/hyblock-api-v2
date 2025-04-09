@@ -58,7 +58,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
                     participation_ratio = item["oiDelta"] / item["volume"]
                     item["participation_ratio"] = participation_ratio if -1 <= participation_ratio <= 1 else 0
 
-        await logger(request, params, 200)
+        background_tasks.add_task(logger, request, params, 200)
         return agg_data
 
     except HTTPException:
