@@ -14,6 +14,7 @@ from src.app.core.utilities.data_helper import (
     normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
@@ -44,6 +45,7 @@ def accumulate_volume_delta(data, anchor_period="1d"):
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
     field_mapper = {"buyVolume": ("$sum", 0), "sellVolume": ("$sum", 1)}
     outer_keys = params.bucket
+
     args = construct_args(params, field_mapper, Indicators.GLB_CVD.value, outer_keys) | {"aggregation_fields": aggregation_fields}
 
     # Fetch from Redis
@@ -58,14 +60,15 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         db_start_date = find_first_missing_date(redis_data, args)
         db_data_promise.append(get_db_data({**args}, db_start_date))
     db_datas = await asyncio.gather(*db_data_promise)
+
     # updating redis with new db data
     for db_data in db_datas:
         background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
 
     # Merge and aggregate data
     merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
-
     agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
+
     if request.scope["path"] == "/v2/volumeDelta":
         for idx, data in enumerate(agg_data):
             agg_data[idx]["volumeDelta"] = data["buyVolume"] - data["sellVolume"]
@@ -73,4 +76,5 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
     if request.scope["path"] == "/v2/anchoredCVD":
         agg_data = accumulate_volume_delta(agg_data, params.anchor)
+    background_tasks.add_task(logger, request, params, 200)
     return agg_data

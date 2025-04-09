@@ -57,14 +57,10 @@ class LiquidationLevelRequest(BaseModel):
     @field_validator("timestamp", mode="before")
     @classmethod
     def check_timestamp(cls, value: int | None, values: ValidationInfo):
-        FIFTEEN = 15
-
         # Convert empty value to the current timestamp
         if value in (None, ""):
-            if datetime.now().second <= FIFTEEN:
-                value = int(date_floor(datetime.now().timestamp(), 2).timestamp()) - 60
-            else:
-                value = int(date_floor(datetime.now().timestamp(), 2).timestamp()) - 60
+            value = int(date_floor(datetime.now().timestamp(), 2).timestamp()) - 60
+
         current_time = int(datetime.now(timezone.utc).timestamp())
 
         if validate_timestamp(value):

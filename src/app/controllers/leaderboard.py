@@ -7,6 +7,7 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import fetch_leaderboard_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
@@ -28,7 +29,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             else:
                 data["total"] = data["total"]
                 data["openDate"] = int(data["_id"] / 1000)
-
+        background_tasks.add_task(logger, request, params, 200)
         return result
 
     except HTTPException:

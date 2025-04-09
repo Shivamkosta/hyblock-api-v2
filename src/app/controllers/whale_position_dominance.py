@@ -4,9 +4,10 @@ from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.controllers.toptrader import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 
 
-async def get_result(params, background_tasks: BackgroundTasks):
+async def get_result(request: Request, params, background_tasks: BackgroundTasks):
     try:
         request_1 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderPositions", "headers": []})
         request_2 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderAccounts", "headers": []})
@@ -39,6 +40,7 @@ async def get_result(params, background_tasks: BackgroundTasks):
             result.append({**tta[j], "whale_position_dominance": 0.0})
             j += 1
 
+        background_tasks.add_task(logger, request, params, 200)
         return result
     except HTTPException:
         raise_http_exception(

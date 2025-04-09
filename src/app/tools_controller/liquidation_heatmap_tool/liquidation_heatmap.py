@@ -10,6 +10,7 @@ from src.app.core.constants import INTERVALS, LOOKBACK_MAPPER
 from src.app.core.redis import connect_redis
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.time_helper import get_time_list
 from src.app.tools_controller.liquidation_heatmap_tool.utils.util import (
     add_liquidation_values,
@@ -33,12 +34,14 @@ def get_expiry_duration_sec(args):
 
 
 async def fetch_config():
-    async with ClientSession() as session:
-        async with session.get(
+    async with (
+        ClientSession() as session,
+        session.get(
             # f"{getenv('COIN_LIST_URL')}?toolId=liquidationHeatmaptool"
             "https://data.dev.hyblockcapital.com/coin-list-v1?toolId=liquidationHeatmaptool"
-        ) as response:
-            return await response.json()
+        ) as response,
+    ):
+        return await response.json()
 
 
 async def get_from_cache(args, event):
@@ -207,6 +210,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config):
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
+        background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
         resp = await network_calls()
         LIQ_CONFIG = resp[0]["backend_config"]["liq_config"]
@@ -234,6 +238,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         }
 
         result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config)
+
         return result
 
     except HTTPException:

@@ -6,7 +6,7 @@ from src.app.core.enums import MarketType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import BaseRequestModel
 
-min_depth = 1
+min_depth = 2
 
 
 class OBRequest(BaseRequestModel):
@@ -28,8 +28,11 @@ class OBRequest(BaseRequestModel):
         for idx, dep in enumerate(depth_list):
             if dep not in DEPTH:
                 raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{dep} is not a valid depth. It should be one of {list(DEPTH.keys())}.")
-            else:
-                depth_list[idx] = DEPTH[dep]
+            depth_list[idx] = DEPTH[dep]
+
+        # ✅ Check if the list is sorted
+        if depth_list != sorted(depth_list):
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid depth sequence. Depth values must be in sorted order.")
         return depth_list
 
     class Config:

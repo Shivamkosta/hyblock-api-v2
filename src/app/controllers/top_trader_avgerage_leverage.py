@@ -12,6 +12,7 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
@@ -47,6 +48,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             for data in sorted_data:
                 data["avgLevDelta"] = data["longLeverage"] - data["shortLeverage"]
 
+        background_tasks.add_task(logger, request, params, 200)
         return sorted_data
 
     except HTTPException:

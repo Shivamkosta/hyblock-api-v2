@@ -1,7 +1,7 @@
 import asyncio
 import copy
 
-from fastapi import BackgroundTasks, Request
+from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -13,6 +13,8 @@ from src.app.core.utilities.data_helper import (
     normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
+from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
@@ -41,41 +43,50 @@ def accumulate_oi_delta(data, anchor_period="1h"):
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
-    outer_keys = ["open", "high", "low", "close"]
-    field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3)}
-    args = construct_args(params, field_mapper, Indicators.GLB_OI.value)
+    try:
+        outer_keys = ["open", "high", "low", "close"]
+        field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3)}
+        args = construct_args(params, field_mapper, Indicators.GLB_OI.value)
 
-    # Fetch from Redis
-    redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
-    redis_datas = await asyncio.gather(*redis_promise)
+        # Fetch from Redis
+        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
+        redis_datas = await asyncio.gather(*redis_promise)
 
-    # fetching the missing data from db
-    db_data_promise = []
-    for index, redis_data in enumerate(redis_datas):
-        args["exchange"] = params.exchange[index]
-        args["symbol"] = get_symbol(params.exchange[index], params.coin)
-        db_start_date = find_first_missing_date(redis_data, args)
-        db_data_promise.append(get_db_data({**args}, db_start_date))
-    db_datas = await asyncio.gather(*db_data_promise)
+        # fetching the missing data from db
+        db_data_promise = []
+        for index, redis_data in enumerate(redis_datas):
+            args["exchange"] = params.exchange[index]
+            args["symbol"] = get_symbol(params.exchange[index], params.coin)
+            db_start_date = find_first_missing_date(redis_data, args)
+            db_data_promise.append(get_db_data({**args}, db_start_date))
+        db_datas = await asyncio.gather(*db_data_promise)
 
-    # updating redis with new db data
-    for index, db_data in enumerate(db_datas):
-        args["exchange"] = params.exchange[index]
-        background_tasks.add_task(
-            populate_redis,
-            {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)},
-            copy.deepcopy(db_data),
+        # updating redis with new db data
+        for index, db_data in enumerate(db_datas):
+            args["exchange"] = params.exchange[index]
+            background_tasks.add_task(
+                populate_redis,
+                {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)},
+                copy.deepcopy(db_data),
+            )
+
+        # Merge and aggregate data
+        merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
+        agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
+
+        if request.scope["path"] == "/v2/openInterestDelta":
+            for data in agg_data:
+                data["openInterestDelta"] = data["close"] - data["open"]
+
+        if request.scope["path"] == "/v2/anchoredOIDelta":
+            agg_data = accumulate_oi_delta(agg_data, params.anchor)
+
+        background_tasks.add_task(logger, request, params, 200)
+        return agg_data
+
+    except HTTPException:
+        raise_http_exception(
+            status_code=400,
+            error_code="INTERNAL_SERVER_ERROR",
+            message="Interval Server Error",
         )
-
-    # Merge and aggregate data
-    merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
-    agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
-
-    if request.scope["path"] == "/v2/openInterestDelta":
-        for data in agg_data:
-            data["openInterestDelta"] = data["close"] - data["open"]
-
-    if request.scope["path"] == "/v2/anchoredOIDelta":
-        agg_data = accumulate_oi_delta(agg_data, params.anchor)
-
-    return agg_data

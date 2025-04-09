@@ -9,6 +9,7 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import fetch_wbtc_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
@@ -35,6 +36,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             aggregated_data[open_date]["burn"] += entry["burn"]
 
         final_result = [{"openDate": key, **values} for key, values in aggregated_data.items()]
+
+        background_tasks.add_task(logger, request, params, 200)
         return final_result
 
     except HTTPException:

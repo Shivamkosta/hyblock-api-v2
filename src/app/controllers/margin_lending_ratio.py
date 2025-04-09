@@ -1,6 +1,6 @@
 import copy
 
-from fastapi import BackgroundTasks, HTTPException
+from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -12,10 +12,11 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(params, background_tasks: BackgroundTasks):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
         field_mapper = {"marginLendingRatio": ("$last", 0)}
         args = construct_args(params, field_mapper, Indicators.OKX_MLR.value)
@@ -38,6 +39,7 @@ async def get_data(params, background_tasks: BackgroundTasks):
 
         sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
 
+        background_tasks.add_task(logger, request, params, 200)
         return sorted_data
 
     except HTTPException:

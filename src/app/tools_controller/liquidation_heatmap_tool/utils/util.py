@@ -37,23 +37,16 @@ def prepare_bucket_list(startBucket, endBucket, args):
             bucketList.append(startBucket)
             break
         bucketList.append(endBucket)
-        if coin in ["btc", "eth"]:
-            endBucket = endBucket - args["bucketSize"]
-        else:
-            endBucket = round(endBucket - args["bucketSize"], args["roundCnt2"])
+        endBucket = endBucket - args["bucketSize"] if coin in ["btc", "eth"] else round(endBucket - args["bucketSize"], args["roundCnt2"])
+
     return bucketList
 
 
 def calculate_alt_bucket_sizes(args):
     timeframe = TIMEFRAME_MAPPING[args["lookback"]]
-    if timeframe == "1":
-        temp_bucket = (args["highest_y"] - args["lowest_y"]) * 0.04
-    else:
-        temp_bucket = (args["highest_y"] - args["lowest_y"]) * 0.02
+    temp_bucket = (args["highest_y"] - args["lowest_y"]) * 0.04 if timeframe == "1" else (args["highest_y"] - args["lowest_y"]) * 0.02
     rounded_val = round(temp_bucket, args["roundCnt"])
-    if rounded_val == 0:
-        return round((args["highest_y"] - args["lowest_y"]) * 0.1, args["roundCnt"])
-    return rounded_val
+    return round((args["highest_y"] - args["lowest_y"]) * 0.1, args["roundCnt"]) if rounded_val == 0 else rounded_val
 
 
 async def update_bucket_size_db(args, bucket_config, LIQ_CONFIG):

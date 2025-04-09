@@ -5,6 +5,7 @@ from fastapi import BackgroundTasks, HTTPException, Request
 from src.app.core.constants import INTERVAL
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.tools_controller.oi_profile_tool.utils.util import (
     addData,
     cached_cofficient,
@@ -21,7 +22,7 @@ from src.app.tools_controller.oi_profile_tool.utils.util import (
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
-        trade_map = {}
+        background_tasks.add_task(logger, request, params, 200)
         profile_db, collection_name = "toolsGraphs", "OIProfile"
         args = {
             "exchange": ",".join(params.exchange),

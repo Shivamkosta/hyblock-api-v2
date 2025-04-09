@@ -5,9 +5,10 @@ from fastapi import BackgroundTasks, HTTPException, Request
 from src.app.controllers.toptrader import get_data as top_trader_acc_data
 from src.app.controllers.true_retail_long_short import get_data as true_retail_data
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 
 
-async def get_data(params, background_tasks: BackgroundTasks):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
         request_1 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderAccounts", "headers": []})
         request_2 = Request({"type": "http", "method": "GET", "path": "/v2/trueRetailLongShort", "headers": []})
@@ -39,6 +40,7 @@ async def get_data(params, background_tasks: BackgroundTasks):
             result.append({**trls[j], "trader_sentiment_gap": 0.0})
             j += 1
 
+        background_tasks.add_task(logger, request, params, 200)
         return result
 
     except HTTPException:

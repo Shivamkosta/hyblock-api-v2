@@ -22,9 +22,9 @@ def validate_exchange_and_coin(
 ) -> dict[str, Any]:
     exchange_list = params.exchange.split(",") if params.exchange else []
     if not exchange_list:
-        if hasattr(params, "markettypes"):
-            market_type = MARKET_TYPE.get(params.markettypes.value, {})
-            exchange_list = [exchange for exchange in exchange_coin_info if exchange in market_type]
+        if hasattr(params, "marketTypes"):
+            market_type = MARKET_TYPE.get(params.marketTypes.value, {})
+            exchange_list = [exchange.strip() for exchange in exchange_coin_info if exchange in market_type]
             if not exchange_list:
                 raise_http_exception(
                     status_code=422,
@@ -39,8 +39,8 @@ def validate_exchange_and_coin(
             error_code="INVALID_INPUT",
             message="Multiple exchanges or coins are not allowed. Please provide only one exchange and one coin.",
         )
-
     for idx, exchange in enumerate(exchange_list):
+        exchange = exchange.strip()
         normalized_exchange = exchange.replace("_", "") if exchange == "okx_qtrly" else exchange
         if normalized_exchange not in exchange_coin_info:
             raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{exchange}' for this API.")
@@ -88,15 +88,15 @@ def validate_date_range(params: BaseModel, interval_name: str) -> None:
 
 
 def validate_market_types(params: BaseModel, exchange_list: list[str]) -> None:
-    if hasattr(params, "markettypes"):
+    if hasattr(params, "marketTypes"):
         for exchange in exchange_list:
-            if exchange not in MARKET_TYPE[params.markettypes.value]:
+            if exchange not in MARKET_TYPE[params.marketTypes.value]:
                 raise_http_exception(
                     status_code=422,
                     error_code="INVALID_INPUT",
-                    message=f"{exchange} is not a valid exchange in the {params.markettypes.value} market.",
+                    message=f"{exchange} is not a valid exchange in the {params.marketTypes.value} market.",
                 )
-        params.markettypes = params.markettypes.value
+        params.marketTypes = params.marketTypes.value
 
 
 def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:

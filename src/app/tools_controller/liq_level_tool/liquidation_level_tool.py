@@ -7,6 +7,7 @@ from src.app.controllers.klines import trade_data as get_trade_data
 from src.app.core.constants import INTERVALS
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.time_helper import get_time_list
 from src.app.tools_controller.liq_level_tool.utils.util import (
     calculate,
@@ -77,6 +78,7 @@ async def fetch_data(args, background_tasks, request):
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
+        background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3), "buyVolume": ("$sum", 5), "sellVolume": ("$sum", 6)}
         exchange = ",".join(params["exchange"]).lower()
@@ -101,6 +103,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             "end_time": params["end_time"],
             "position": position,
         }
+        background_tasks.add_task(logger, request, params, 200)
         result = await fetch_data(args, background_tasks, request)
         return result
 

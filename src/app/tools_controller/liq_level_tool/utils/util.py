@@ -162,13 +162,9 @@ async def get_coefficient():
     global coefficient_data_store
     if coefficient_data_store:
         return coefficient_data_store
-    async with ClientSession() as session:
-        async with session.get(
-            # f"{getenv('COIN_LIST_URL')}?toolId=liquidationleveltool&reqExchanges=bitmex,bybit,binance,phemex"
-            "https://data.dev.hyblockcapital.com/coin-list-v1?toolId=liquidationleveltool&reqExchanges=bitmex,bybit,binance,phemex"
-            # f"{getenv('COIN_LIST_URL')}?toolId=liquidationHeatmaptool"
-        ) as response:
-            return await response.json()
+
+    async with ClientSession() as session, session.get("https://data.dev.hyblockcapital.com/coin-list-v1?toolId=liquidationleveltool&reqExchanges=bitmex,bybit,binance,phemex") as response:
+        return await response.json()
 
 
 def calculate(trade_data, args, result, path):
@@ -204,8 +200,7 @@ def find_level_intersecting_candle_index(trade_data, next_greater_index, level_t
     trade_data[f"{level_type}Size"] = 0
     for index in range(len(trade_data[level_type])):
         traversed_index = trade_data[level_type][index]["i"] + 1
-        i = 0
-        for value in trade_data[level_type][index]["l"]:
+        for i, value in enumerate(trade_data[level_type][index]["l"]):
             while traversed_index < trade_len:
                 if comparator(value, traversed_index):
                     traversed_index = next_greater_index[traversed_index]
@@ -231,7 +226,6 @@ def find_level_intersecting_candle_index(trade_data, next_greater_index, level_t
                         break
                 else:
                     break
-            i += 1
 
 
 def find_candle_intersecting_candle_index(trade_data, next_greater_index, candle_type):

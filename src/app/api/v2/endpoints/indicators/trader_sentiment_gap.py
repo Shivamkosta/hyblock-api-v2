@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
 from src.app.controllers.trader_sentiment_gap import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -16,9 +16,11 @@ trader_sentiment_gap_router = APIRouter()
     description="Highlights the sentiment divergence between larger, more influential accounts and smaller retail accounts. Provides a measure of how positioning sentiment differs between these two groups, offering insights into whether they are aligned or moving in opposite directions. Helps identify potential behavioral patterns across different trader segments, revealing shifts in market sentiment that may not be immediately apparent from broader metrics.",
     response_description="Request was successful",
 )
-async def trader_sentiment_gap_handler(background_tasks: BackgroundTasks, params: TraderSentimentGapRequest = Depends(get_validator(TraderSentimentGapRequest, is_multi_exchange=False))):
+async def trader_sentiment_gap_handler(
+    request: Request, background_tasks: BackgroundTasks, params: TraderSentimentGapRequest = Depends(get_validator(TraderSentimentGapRequest, is_multi_exchange=False))
+):
     try:
         params = params or Depends(get_validator(TraderSentimentGapRequest, is_multi_exchange=False))
-        return await get_data(params, background_tasks)
+        return await get_data(request, params, background_tasks)
     except HTTPException:
         raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
