@@ -1,6 +1,7 @@
 from datetime import timezone
 from enum import Enum
-from src.app.core.constants import COLLECTION, INTERVALS, BUCKET, REVERSE_BUCKET, REVERSE_DEPTH
+
+from src.app.core.constants import COLLECTION, INTERVALS, REVERSE_BUCKET, REVERSE_DEPTH
 from src.app.core.utilities.time_helper import get_time_list, round_down_timestamp
 
 
@@ -209,6 +210,7 @@ def to_str(v, key):
         return REVERSE_DEPTH[v]
     return str(v)
 
+
 def class_to_dict(obj):
     result = {}
     for key, value in vars(obj).items():
@@ -219,4 +221,3 @@ def class_to_dict(obj):
         else:
             result[key] = value
     return result
-

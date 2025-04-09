@@ -1,7 +1,7 @@
 import asyncio
 import json
 from datetime import datetime, timezone
-from src.app.core.utilities.logger import logger
+
 from aiohttp import ClientSession
 from fastapi import BackgroundTasks, HTTPException, Request
 
@@ -10,6 +10,7 @@ from src.app.core.constants import INTERVALS, LOOKBACK_MAPPER
 from src.app.core.redis import connect_redis
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.time_helper import get_time_list
 from src.app.tools_controller.liquidation_heatmap_tool.utils.util import (
     add_liquidation_values,

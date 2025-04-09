@@ -2,7 +2,7 @@ import asyncio
 import copy
 
 from fastapi import BackgroundTasks, Request
-from src.app.core.utilities.logger import logger
+
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -12,6 +12,7 @@ from src.app.core.utilities.data_helper import (
     normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 exceptions = {"/v2/bidAskRatioDiff", "/v2/asksIncreaseDecrease", "/v2/bidIncreaseDecrease"}
@@ -68,7 +69,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
     # Merge redis and db data
     merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
-    agg_data = aggregate_orderbook(request, merged_data, outer_keys, args)
+    sorted_data = [sorted(exchange_data, key=lambda x: x["openDate"]) for exchange_data in merged_data]
+    agg_data = aggregate_orderbook(request, sorted_data, outer_keys, args)
 
     if request.scope["path"] == "/v2/bidAskRatio":
         for idx, data in enumerate(agg_data):
@@ -135,43 +137,38 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
 
 def aggregate_orderbook(request, exchanges_data, outer_keys, args):
-    start_time, end_time, interval = (args["startTime"], args["endTime"], args["interval"])
+    start_time, end_time, interval = args["startTime"], args["endTime"], args["interval"]
+    depth_keys = args["depth_inner_field_mapper"]
+    is_spread_mode = request.scope["path"] == "/v2/bidsAskSpread"
+
     result = []
-    pointers = [0] * len(exchanges_data)  # Track current position for each exchange
+    pointers = [0] * len(exchanges_data)
 
     while start_time <= end_time:
-        # Initialize result data for the current timestamp
-        result_data = {"openDate": start_time, **{key: 0 for key in args["depth_inner_field_mapper"]}}
+        result_data = {"openDate": start_time, **{key: 0 for key in depth_keys}}
 
-        for exchange_idx, exchange_data in enumerate(exchanges_data):
-            ptr = pointers[exchange_idx]
-
-            # Skip if pointer is out of bounds
-            if ptr >= len(exchange_data):
+        for i, exchange_data in enumerate(exchanges_data):
+            if pointers[i] >= len(exchange_data):
                 continue
 
-            entry = exchange_data[ptr]
+            entry = exchange_data[pointers[i]]
+            if entry["openDate"] != start_time:
+                continue
 
-            # Process entry if timestamp matches
-            if entry["openDate"] == start_time:
-                if request.scope["path"] == "/v2/bidsAskSpread":
-                    result_data["max"] = max(result_data.get("max", 0), entry["quoteLevel"].get("max", 0))
-                    result_data["count"] += entry["quoteLevel"].get("count", 0)
-                    result_data["total"] += entry["quoteLevel"].get("totalSpread", 0)
-                else:
-                    first_data = entry.get(outer_keys[0], {})
-                    second_data = entry.get(outer_keys[1], {}) if len(outer_keys) > 1 else {}
+            quote = entry.get("quoteLevel", {})
+            if is_spread_mode:
+                result_data["max"] = max(result_data.get("max", 0), quote.get("max", 0))
+                result_data["count"] += quote.get("count", 0)
+                result_data["total"] += quote.get("totalSpread", 0)
+            else:
+                for side in ("bid", "ask"):
+                    first_val = entry.get(outer_keys[0], {}).get(side, 0)
+                    second_val = entry.get(outer_keys[1], {}).get(side, 0) if len(outer_keys) > 1 else 0
+                    result_data[side] += abs(first_val - second_val)
 
-                    bid_1 = first_data.get("bid", 0)
-                    bid_2 = second_data.get("bid", 0)
-                    ask_1 = first_data.get("ask", 0)
-                    ask_2 = second_data.get("ask", 0)
+            pointers[i] += 1  # Move pointer forward if entry matched
 
-                    result_data["bid"] += abs(bid_1 - bid_2)
-                    result_data["ask"] += abs(ask_1 - ask_2)
-
-                # Move pointer forward
-                pointers[exchange_idx] += 1
         result.append(result_data)
         start_time += interval
+
     return result

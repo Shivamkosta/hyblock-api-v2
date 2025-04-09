@@ -1,9 +1,10 @@
 import asyncio
 
 from fastapi import BackgroundTasks, HTTPException, Request
-from src.app.core.utilities.logger import logger
+
 from src.app.controllers.toptrader import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 
 
 async def get_result(request: Request, params, background_tasks: BackgroundTasks):

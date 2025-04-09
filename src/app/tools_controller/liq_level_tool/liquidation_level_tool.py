@@ -2,11 +2,12 @@ import asyncio
 
 from dateutil.relativedelta import relativedelta
 from fastapi import BackgroundTasks, HTTPException, Request
-from src.app.core.utilities.logger import logger
+
 from src.app.controllers.klines import trade_data as get_trade_data
 from src.app.core.constants import INTERVALS
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.time_helper import get_time_list
 from src.app.tools_controller.liq_level_tool.utils.util import (
     calculate,

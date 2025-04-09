@@ -3,7 +3,7 @@ import copy
 from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Any
-from src.app.core.utilities.logger import logger
+
 from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.core.constants import INTERVALS
@@ -17,6 +17,7 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 

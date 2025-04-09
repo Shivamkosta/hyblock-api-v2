@@ -2,7 +2,7 @@ import asyncio
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
-from src.app.core.utilities.logger import logger
+
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     aggregate_exchange_nested_data,
@@ -13,8 +13,9 @@ from src.app.core.utilities.data_helper import (
     normalize_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
-from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
+from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):

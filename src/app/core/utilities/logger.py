@@ -1,21 +1,25 @@
 import json
+import logging
 import time
-from fastapi import Request
+
 from aiobotocore.session import get_session
+from fastapi import Request
+
 from src.app.core.config import settings
 from src.app.core.utilities.data_helper import class_to_dict
-
+from src.app.core.utilities.exception_helper import raise_http_exception
 
 # SQS client config
 session = get_session()
 SQS_URL = settings.sqs_url
 _sqs_client = None
 
+
 # Reusable client creator
 async def get_sqs_client():
     global _sqs_client
     if _sqs_client is None:
-        _sqs_client = await session.create_client('sqs', region_name=settings.region).__aenter__()
+        _sqs_client = await session.create_client("sqs", region_name=settings.region).__aenter__()
     return _sqs_client
 
 
@@ -26,19 +30,17 @@ async def logger(request: Request, params, status: int):
         latency_ms = current_time - request.state.timestamp
 
         message = {
-            'api_key': request.headers.get("x-api-key"),
-            'response_status': status,
-            'path': request.scope['path'],
-            'ip': request.client.host,
-            'params': class_to_dict(params),
-            'timestamp': current_time,
-            'latency': latency_ms
+            "api_key": request.headers.get("x-api-key"),
+            "response_status": status,
+            "path": request.scope["path"],
+            "ip": request.client.host,
+            "params": class_to_dict(params),
+            "timestamp": current_time,
+            "latency": latency_ms,
         }
         client = await get_sqs_client()
-        await client.send_message(
-            QueueUrl=SQS_URL,
-            MessageBody=json.dumps(message)
-        )
+        await client.send_message(QueueUrl=SQS_URL, MessageBody=json.dumps(message))
 
     except Exception as e:
-        print("Logger error:", e)
+        logging.error(f"Logger Error: {e}")
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

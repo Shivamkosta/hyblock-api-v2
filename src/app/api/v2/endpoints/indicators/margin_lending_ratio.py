@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
 from src.app.controllers.margin_lending_ratio import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -16,7 +16,9 @@ margin_lending_ratio_router = APIRouter()
     description="This indicator shows the ratio of cumulative data value between BTC/USDT leverage quote currency (USDT) and underlying asset (BTC) over a given period of time.",
     response_description="Request was successful",
 )
-async def margin_lending_ratio_handler(request: Request, background_tasks: BackgroundTasks, params: MarginLendingRatioRequest = Depends(get_validator(MarginLendingRatioRequest, is_multi_exchange=False))):
+async def margin_lending_ratio_handler(
+    request: Request, background_tasks: BackgroundTasks, params: MarginLendingRatioRequest = Depends(get_validator(MarginLendingRatioRequest, is_multi_exchange=False))
+):
     try:
         params = params or Depends(get_validator(MarginLendingRatioRequest, is_multi_exchange=False))
         return await get_data(request, params, background_tasks)
