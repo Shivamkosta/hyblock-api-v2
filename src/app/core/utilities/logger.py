@@ -1,12 +1,12 @@
 import json
 import time
+import traceback
 
 from aiobotocore.session import get_session
-from fastapi import HTTPException, Request
+from fastapi import Request
 
 from src.app.core.config import settings
 from src.app.core.utilities.data_helper import class_to_dict
-from src.app.core.utilities.exception_helper import raise_http_exception
 
 # SQS client config
 session = get_session()
@@ -40,9 +40,5 @@ async def logger(request: Request, params, status: int):
         client = await get_sqs_client()
         await client.send_message(QueueUrl=SQS_URL, MessageBody=json.dumps(message))
 
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+    except Exception:
+        traceback.print_exc()
