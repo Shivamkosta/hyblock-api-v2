@@ -30,6 +30,7 @@ async def logger(request: Request, params, status: int):
 
         message = {
             "api_key": request.headers.get("x-api-key"),
+            "request_id": request.scope["request_id"],
             "response_status": status,
             "path": request.scope["path"],
             "ip": request.client.host,

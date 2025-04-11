@@ -1,8 +1,10 @@
-import os
-from contextlib import asynccontextmanager
 import asyncio
 import logging
-from src.app.core.enums import Dbs
+import os
+import time
+import uuid
+from contextlib import asynccontextmanager
+
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -11,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.app.api.v2.routers import router as v2_router
 from src.app.core.database import get_collection_instance
 from src.app.core.doc import description
+from src.app.core.enums import Dbs
 from src.app.core.middleware.auth import AuthMiddleware
 from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.security import custom_openapi
@@ -39,6 +42,18 @@ app = FastAPI(
     redoc_url="/v2/api-explorer",
     openapi_url="/v2/openapi.json",
 )
+
+
+@app.middleware("http")
+async def attach_timestamp(request: Request, call_next):
+    request.state.timestamp = int(time.time() * 1000)  # Attach timestamp to request object
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def add_request_id(request: Request, call_next):
+    request.scope["request_id"] = request.headers.get("X-Request-ID", str(uuid.uuid4()))
+    return await call_next(request)
 
 
 @app.exception_handler(RequestValidationError)

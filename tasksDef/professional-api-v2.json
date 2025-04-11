@@ -66,6 +66,14 @@
                 {
                     "name": "AUTH_TOKEN_URL",
                     "value": "$AUTH_TOKEN_URL"
+                },
+                {
+                    "name": "ACCOUNT_ID",
+                    "value": "$ACCOUNT_ID"
+                },
+                {
+                    "name": "QUEUE_NAME",
+                    "value": "$QUEUE_NAME"
                 }
             ],
             "environmentFiles": [],
