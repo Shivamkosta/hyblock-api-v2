@@ -30,7 +30,7 @@ async def logger(request: Request, params, status: int):
 
         message = {
             "api_key": request.headers.get("x-api-key"),
-            "request_id": request.scope["request_id"],
+            # "request_id": request.scope["request_id"],
             "response_status": status,
             "path": request.scope["path"],
             "ip": request.client.host,
@@ -39,7 +39,11 @@ async def logger(request: Request, params, status: int):
             "latency": latency_ms,
         }
         client = await get_sqs_client()
-        await client.send_message(QueueUrl=SQS_URL, MessageBody=json.dumps(message))
-
+        # await client.send_message(QueueUrl=SQS_URL, MessageBody=json.dumps(message))
+        await client.send_message(
+            QueueUrl=SQS_URL,
+            MessageBody=json.dumps(message),
+            MessageGroupId="professional-api-logs",  # random group ID
+        )
     except Exception:
         traceback.print_exc()
