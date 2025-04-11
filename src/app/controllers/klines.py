@@ -31,7 +31,8 @@ async def trade_data(args, background_tasks):
         merged_data = normalize_response(merge_db_redis_data(redis_data, db_data))
     else:
         merged_data = normalize_response(redis_data)
-    return merged_data
+    sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
+    return sorted_data
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
