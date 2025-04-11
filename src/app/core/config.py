@@ -18,14 +18,14 @@ class Settings(BaseSettings):
     sqs_url: str = ""
     auth_token_url: str
     account_id: int
-    queue_name: str
+    professional_api_queue_name: str
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", case_sensitive=False)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.jwks_url = f"https://cognito-idp.{self.region}.amazonaws.com/{self.user_pool_id}/.well-known/jwks.json"
-        self.sqs_url = f"https://sqs.{self.region}.amazonaws.com/{self.account_id}/{self.queue_name}"
+        self.sqs_url = f"https://sqs.{self.region}.amazonaws.com/{self.account_id}/{self.professional_api_queue_name}"
 
 
 settings = Settings()
