@@ -1,7 +1,7 @@
-import json
 import time
 import traceback
 
+import orjson
 from aiobotocore.session import get_session
 from fastapi import Request
 
@@ -39,10 +39,6 @@ async def logger(request: Request, params, status: int):
             "latency": latency_ms,
         }
         client = await get_sqs_client()
-        await client.send_message(
-            QueueUrl=SQS_URL,
-            MessageBody=json.dumps(message),
-            MessageGroupId="professional-api-logs",  # random group ID
-        )
+        await client.send_message(QueueUrl=SQS_URL, MessageBody=orjson.dumps(message))
     except Exception:
         traceback.print_exc()

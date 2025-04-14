@@ -72,8 +72,8 @@
                     "value": "$ACCOUNT_ID"
                 },
                 {
-                    "name": "QUEUE_NAME",
-                    "value": "$QUEUE_NAME"
+                    "name": "PROFESSIONAL_API_QUEUE_NAME",
+                    "value": "$PROFESSIONAL_API_QUEUE_NAME"
                 }
             ],
             "environmentFiles": [],
