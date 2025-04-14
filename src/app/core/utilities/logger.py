@@ -39,6 +39,6 @@ async def logger(request: Request, params, status: int):
             "latency": latency_ms,
         }
         client = await get_sqs_client()
-        await client.send_message(QueueUrl=SQS_URL, MessageBody=orjson.dumps(message))
+        await client.send_message(QueueUrl=SQS_URL, MessageBody=orjson.dumps(message).decode("utf-8"))
     except Exception:
         traceback.print_exc()
