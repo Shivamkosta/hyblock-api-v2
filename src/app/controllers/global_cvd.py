@@ -3,7 +3,7 @@ import copy
 
 from fastapi import BackgroundTasks, Request
 
-from src.app.core.constants import ANCHORED_SECONDS
+from src.app.core.constants import ANCHORED_SECONDS, INTERVALS
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     aggregate_exchange_nested_data,
@@ -76,6 +76,5 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
     if request.scope["path"] == "/v2/anchoredCVD":
         agg_data = accumulate_volume_delta(agg_data, params.anchor)
-    # background_tasks.add_task(logger, request, params, 200)
-    await logger(request, params, 200)
+    background_tasks.add_task(logger, request, params, 200)
     return agg_data

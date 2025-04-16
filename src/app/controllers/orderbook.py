@@ -75,7 +75,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     if request.scope["path"] == "/v2/bidAskRatio":
         for idx, data in enumerate(agg_data):
             if data["bid"] + data["ask"] != 0:
-                agg_data[idx]["bidAskRatio"] = data["bid"] - data["ask"] / data["bid"] + data["ask"]
+                agg_data[idx]["bidAskRatio"] = (data["bid"] - data["ask"]) / (data["bid"] + data["ask"])
             else:
                 agg_data[idx]["bidAskRatio"] = 0
             del data["bid"], data["ask"]

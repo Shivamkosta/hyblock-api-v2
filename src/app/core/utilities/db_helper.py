@@ -50,7 +50,6 @@ def get_orderbook_pipeline(args, db_start_date):
     """Constructs the MongoDB aggregation pipeline for order book data."""
     bin_size, unit = BINSIZE[args["timeframe"]]
     condition = get_condition(args, db_start_date)
-
     quote_inner_field_mapper = args["quote_inner_field_mapper"]  # { "bid": ("$last", 0), "ask": ("$last", 1), ... }
     depth_outer_fields_mapper = args["depth_outer_fields_mapper"]  # {'depth1': ('$last', 0), 'depth2': ('$last', 1),...}
     depth_inner_field_mapper = args["depth_inner_field_mapper"]  # ['bid', 'ask']
@@ -97,14 +96,21 @@ def get_orderbook_pipeline(args, db_start_date):
     return pipeline
 
 
+def round_up_timestamp(endtime, timeframe):
+    endtime_ms = endtime * 1000
+    new_endtime_ms = endtime_ms + INTERVAL[timeframe]
+    new_endtime = new_endtime_ms // 1000
+    return new_endtime
+
 def get_condition(args, db_start_date: int):
+    end_time = round_up_timestamp(args['endTime'], args['timeframe'])
     pipeline = {
         "$match": {
             "metaData.exchange": args["exchange"],
             "metaData.symbol": args["symbol"],
             "ts": {
                 "$gte": get_utc_date(db_start_date),
-                "$lte": get_utc_date(args["endTime"]),
+                "$lte": get_utc_date(end_time),
             },
         }
     }
@@ -120,6 +126,8 @@ def get_condition(args, db_start_date: int):
                 },
             }
         }
+
+    print("pipeline:-------->>", pipeline)
     return pipeline
 
 
