@@ -102,8 +102,9 @@ def round_up_timestamp(endtime, timeframe):
     new_endtime = new_endtime_ms // 1000
     return new_endtime
 
+
 def get_condition(args, db_start_date: int):
-    end_time = round_up_timestamp(args['endTime'], args['timeframe'])
+    end_time = round_up_timestamp(args["endTime"], args["timeframe"])
     pipeline = {
         "$match": {
             "metaData.exchange": args["exchange"],
@@ -127,7 +128,6 @@ def get_condition(args, db_start_date: int):
             }
         }
 
-    print("pipeline:-------->>", pipeline)
     return pipeline
 
 

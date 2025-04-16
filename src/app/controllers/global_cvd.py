@@ -3,7 +3,7 @@ import copy
 
 from fastapi import BackgroundTasks, Request
 
-from src.app.core.constants import ANCHORED_SECONDS, INTERVALS
+from src.app.core.constants import ANCHORED_SECONDS
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     aggregate_exchange_nested_data,
