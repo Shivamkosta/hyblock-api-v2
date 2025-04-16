@@ -19,7 +19,7 @@ from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     outer_keys = ["totalBotTrade", "buy", "sell", "delta"]
-    field_mapper = {"totalBotTrade": ("$last", 0), "buy": ("$last", 1), "sell": ("$last", 2), "delta": ("$last", 3)}
+    field_mapper = {"totalBotTrade": ("$sum", 0), "buy": ("$sum", 1), "sell": ("$sum", 2), "delta": ("$sum", 3)}
     args = construct_args(params, field_mapper, Indicators.GLB_BT.value)
 
     # Fetch from Redis
