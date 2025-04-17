@@ -13,7 +13,7 @@ anchored_liq_levels_count_router = APIRouter()
     status_code=status.HTTP_200_OK,
     response_model=list[AnchoredLiquidationLevelsCount],
     summary="Get Anchored Liquidation Levels Count data",
-    description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
+    description="Measures liquidation level count, anchored daily, 4-hourly, or hourly (UTC timezone), providing the count of predicted liquidation levels for open long liquidation levels and short liquidation levels. The endpoint outputs the number of long liquidation levels, short liquidation levels, and the delta between them. This endpoint helps users understand the imbalance between the number of open long and short liquidations levels.",
     response_description="Request was successful",
 )
 async def anchored_liq_levels_count_handler(
@@ -34,7 +34,7 @@ anchored_liq_levels_size_router = APIRouter()
     status_code=status.HTTP_200_OK,
     response_model=list[AnchoredLiquidationLevelsSize],
     summary="Get Anchored Liquidation Levels Size data",
-    description="Tracks the cumulative sum of size with a daily, 4-hourly, or hourly anchor (UTC timezone), facilitating historical comparison of trading activity.",
+    description=" Measures liquidation level size, anchored daily, 4-hourly, or hourly (UTC timezone), providing the count of predicted liquidation size for open long liquidation levels and short liquidation levels. The endpoint total size of long liquidation levels, short liquidation levels, and the delta between them. This endpoint helps users understand the imbalance between the size of open long and short liquidations levels.",
     response_description="Request was successful",
 )
 async def anchored_liq_levels_size_handler(

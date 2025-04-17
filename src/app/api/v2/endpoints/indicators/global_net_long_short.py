@@ -53,7 +53,7 @@ anchored_clsd_router = APIRouter()
     status_code=status.HTTP_200_OK,
     response_model=list[AnchoredCLSD],
     summary="Get Anchored CLSD data",
-    description="Provides the Cumulative Long Short Delta (CLSD), resetting at specified intervals (UTC timezone), allowing clearer insights into net long versus short positioning trends over time.",
+    description="Tracks the cumulative sum of net longs and shorts delta (CLSD) with a daily, 4-hourly, or hourly anchor (UTC timezone), allowing clearer insights into net long versus short positioning trends over time.",
     response_description="Request was successful",
 )
 async def anchored_clsd_handler(
@@ -74,7 +74,7 @@ anchored_cls_router = APIRouter()
     status_code=status.HTTP_200_OK,
     response_model=list[AnchoredCLS],
     summary="Get Anchored CLS data",
-    description="Tracks the cumulative sum of net longs and shorts (CLS) with a daily, 4-hourly, or hourly anchor (UTC timezone), facilitating historical comparison of trading activity.",
+    description="Tracks the cumulative sum of net longs and shorts (CLS) with a daily, 4-hourly, or hourly anchor (UTC timezone), allowing clearer insights into net long versus short positioning trends over time.",
     response_description="Request was successful",
 )
 async def anchored_cls_handler(

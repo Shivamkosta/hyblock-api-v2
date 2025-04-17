@@ -24,13 +24,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
         background_tasks.add_task(logger, request, params, 200)
         profile_db, collection_name = "toolsGraphs", "OIProfile"
-        args = {
-            "exchange": ",".join(params.exchange),
-            "coin": params.coin,
-            "lookback": params.lookback.value,
-            "profileType": params.profileType.value,
-            "precision": params.precision.value,
-        }
+        args = {"exchange": ",".join(params.exchange), "coin": params.coin, "lookback": params.lookback.value, "profileType": params.profileType.value, "precision": params.precision.value}
         args["symbol"] = get_symbol(args["exchange"], args["coin"])
 
         # Fetch precision data
@@ -60,15 +54,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         # Fetch trade and OI data
         trade_data, oi_data = await get_db_query(args["exchange"], start_date, end_date, args["symbol"], new_lookback)
-        trade_map = {
-            str(record["_id"].timestamp()): {
-                "volume": record["volume"],
-                "buyVolume": record["buyVolume"],
-                "close": record["close"],
-                "openDate": record["_id"],
-            }
-            for record in trade_data
-        }
+        trade_map = {str(record["_id"].timestamp()): {"volume": record["volume"], "buyVolume": record["buyVolume"], "close": record["close"], "openDate": record["_id"]} for record in trade_data}
 
         # Combine trade and OI data
         open_interest_data = fill_OI_gaps(oi_data)

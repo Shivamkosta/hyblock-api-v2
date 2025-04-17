@@ -6,6 +6,7 @@ from aiohttp import ClientSession
 from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.controllers.klines import trade_data as get_trade_data
+from src.app.core.config import settings
 from src.app.core.constants import INTERVALS, LOOKBACK_MAPPER
 from src.app.core.redis import connect_redis
 from src.app.core.utilities.data_helper import get_symbol
@@ -36,10 +37,7 @@ def get_expiry_duration_sec(args):
 async def fetch_config():
     async with (
         ClientSession() as session,
-        session.get(
-            # f"{getenv('COIN_LIST_URL')}?toolId=liquidationHeatmaptool"
-            "https://data.dev.hyblockcapital.com/coin-list-v1?toolId=liquidationHeatmaptool"
-        ) as response,
+        session.get(f"{settings.coin_list_url}?toolId=liquidationHeatmaptool") as response,
     ):
         return await response.json()
 
@@ -162,36 +160,29 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config):
 
     # First loop to find highest_high_index_in_bucket
     for i, current_value in enumerate(args["resultant_y"]):
-        if highest_y > current_value and highest_y <= (current_value + args["bucketSize"]):
+        if current_value < highest_y <= (current_value + args["bucketSize"]):
             highest_high_index_in_bucket = i
             break
 
     for _, current_value in enumerate(args["resultant_y"]):  # `_` replaces `i` since it's unused
-        if args["ohlcgraph_trade_data"]["data"]["high"][-1] > current_value and args["ohlcgraph_trade_data"]["data"]["high"][-1] <= (current_value + args["bucketSize"]):
+        if current_value < args["ohlcgraph_trade_data"]["data"]["high"][-1] <= (current_value + args["bucketSize"]):
             break
 
     for i in range(highest_high_index_in_bucket, len(args["resultant_y"])):
         current_value = args["resultant_y"][i]
-        if lowest_y > current_value and lowest_y <= (current_value + args["bucketSize"]):
+        if current_value < lowest_y <= (current_value + args["bucketSize"]):
             break
 
     for i in range(highest_high_index_in_bucket, len(args["resultant_y"])):
         current_value = args["resultant_y"][i]
-        if args["ohlcgraph_trade_data"]["data"]["low"][-1] > current_value and args["ohlcgraph_trade_data"]["data"]["low"][-1] <= (current_value + args["bucketSize"]):
+        if current_value < args["ohlcgraph_trade_data"]["data"]["low"][-1] <= (current_value + args["bucketSize"]):
             last_candle_low_index = i
             break
 
-    result = []
     timestamp = args["resultant_x"][-1]
     decimal_place = find_precision(args) + 1
     result = [
-        {
-            "timestamp": timestamp,
-            "startingPrice": price,
-            "endingPrice": round(price + args["bucketSize"], decimal_place),
-            "size": 0,
-            "side": "short" if i <= last_candle_low_index else "long",
-        }
+        {"timestamp": timestamp, "startingPrice": price, "endingPrice": round(price + args["bucketSize"], decimal_place), "size": 0, "side": "short" if i <= last_candle_low_index else "long"}
         for i, price in enumerate(args["resultant_y"])
     ]
     next_greater_index = [len(args["ohlcgraph_trade_data"]["data"]["high"]) - 1] * len(args["ohlcgraph_trade_data"]["data"]["high"])
@@ -242,8 +233,4 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         return result
 
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

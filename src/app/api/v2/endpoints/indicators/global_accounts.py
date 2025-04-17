@@ -32,7 +32,7 @@ anchored_global_accounts_router = APIRouter()
     status_code=status.HTTP_200_OK,
     response_model=list[AnchoredGlobalAccounts],
     summary="Get Anchored Global Accounts data",
-    description="This measures the total number of accounts that are long or short on Binance in respect of an anchored period (i.e. daily/4hourly/hourly). It resets at the start of the anchor period. and then take the cumulative sum from there. so if long% at the start of the day is 67% and goes to 73% end of day, then goes to 65% the next day. the anchor on day 1 would go from 0 to 13 and on day2 would go from 0 to -8.",
+    description="Measures global accounts, anchored daily, 4-hourly, or hourly (UTC timezone), capturing the total number of Binance accounts holding long or short positions. Each account is counted as a single 'vote' to determine the percentage of accounts that are net long or net short. For example, if Binance has 1,000,000 active accounts and 600,000 are net long, the global accounts long percentage is 60%, and the short percentage is 40%. This endpoint provides insights into market sentiment and directional bias among Binance users.",
     response_description="Request was successful",
 )
 async def anchored_global_accounts_handler(

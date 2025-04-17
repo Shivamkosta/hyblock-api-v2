@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from aiohttp import ClientSession
 
+from src.app.core.config import settings
 from src.app.core.database import get_collection_instance
 
 coefficient_data_store = None
@@ -163,7 +164,7 @@ async def get_coefficient():
     if coefficient_data_store:
         return coefficient_data_store
 
-    async with ClientSession() as session, session.get("https://data.dev.hyblockcapital.com/coin-list-v1?toolId=liquidationleveltool&reqExchanges=bitmex,bybit,binance,phemex") as response:
+    async with ClientSession() as session, session.get(f"{settings.coin_list_url}?toolId=liquidationleveltool&reqExchanges=bitmex,bybit,binance,phemex") as response:
         return await response.json()
 
 
