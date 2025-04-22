@@ -19,6 +19,7 @@ class CatalogLoader:
         if not hasattr(self, "exchange_info"):  # Prevent re-initialization
             self.cache_members = []
             self.cache_users = []
+            self.cache_endpoint_name = []
             self.exchange_info_store = exchange_info_store
 
     async def wbtc_members_list(self):
@@ -34,6 +35,13 @@ class CatalogLoader:
 
         self.cache_members = list(set(members_data))  # Remove duplicates
         return self.cache_members
+
+    async def endpoint_name_list(self):
+        collection = await get_collection_instance("SETTINGS", "professional_apis")
+        cursor = collection.aggregate([{"$project": {"_id": 0, "endpoint_name": "$_id"}}])
+        data = await cursor.to_list(length=None)
+        self.cache_endpoint_name = [endpoint.get("endpoint_name") for endpoint in data]
+        return self.cache_endpoint_name
 
     async def leaderboard_users_list(self):
         collection = await get_collection_instance("BITMEX", "leaderboard_notional")
@@ -92,7 +100,6 @@ class CatalogLoader:
         await self.leaderboard_users_list()
         exchange_info = self.exchange_info_store.get(request_type)
         coin_map_key = exchange_info.get("map_key")
-
         db_client_coin_config = await db_client_coin_info.find_one({"_id": coin_map_key})
 
         supported_exchanges = exchange_info.get("supported_exchange", [])
@@ -119,6 +126,10 @@ class CatalogLoader:
     @classmethod
     def get_leaderboard_users(cls):
         return cls._instance.cache_users if cls._instance else []
+
+    @classmethod
+    def get_endpoint_names(cls):
+        return cls._instance.cache_endpoint_name if cls._instance else []
 
     @classmethod
     def get_catalog(cls, request_type: str):

@@ -17,7 +17,6 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
@@ -99,7 +98,26 @@ def calculate_delta(long, short):
     return list(map(lambda l, s: {"openDate": l["openDate"], "totalSize": l["totalSize"] - s["totalSize"], "totalCount": l["totalCount"] - s["totalCount"]}, long, short))
 
 
-PATHS = {"/v2/anchoredCLLCD", "/v2/anchoredCLLSD"}
+def compute_liq_levels(long, short, path):
+    result = []
+    for l, s in zip(long, short):
+        entry = {"openDate": l["_id"]}
+
+        if path == "/v2/anchoredLiqLevelsCount":
+            entry["longLiqLevelCount"] = l["totalCount"]
+            entry["shortLiqLevelCount"] = s["totalCount"]
+            entry["liqLevelCountDelta"] = l["totalCount"] - s["totalCount"]
+
+        elif path == "/v2/anchoredLiqLevelsSize":
+            entry["longLiqLevelSize"] = l["totalSize"]
+            entry["shortLiqLevelSize"] = s["totalSize"]
+            entry["liqLevelCountDelta"] = l["totalSize"] - s["totalSize"]
+
+        result.append(entry)
+    return result
+
+
+PATHS = {"/v2/anchoredLiqLevelsCount", "/v2/anchoredLiqLevelsSize"}
 META_TYPES = ["high", "medium", "low"]
 INDICATORS = [Indicators.LIQ_LLLA.value, Indicators.LIQ_LLSA.value]
 COLLECTION_NAME = {Indicators.LIQ_LLLA.value: "long", Indicators.LIQ_LLSA.value: "short"}
@@ -160,8 +178,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
             final_result = calculate_delta(long_diff, short_diff)
             # final_result = accumulate_liquidation_levels(delta_result, params.anchor, aggregation_fields)
-            final_result.pop(0)
-
+            final_result = compute_liq_levels(long_diff, short_diff, request.scope["path"])
+            # final_result.pop(0)
         if request.scope["path"] in {"/v2/anchoredLLC", "/v2/anchoredLLS"}:
             level_type = params.level
             indicator = Indicators.LIQ_LLLA.value if level_type == "long" else Indicators.LIQ_LLSA.value
@@ -206,8 +224,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             final_result = accumulate_liquidation_levels(result_of_data, params.anchor, aggregation_fields)
             final_result.pop(0)
 
-        background_tasks.add_task(logger, request, params, 200)
-        return final_result
+        # background_tasks.add_task(logger, request, params, 200)
+        return []
 
     except HTTPException:
         raise_http_exception(

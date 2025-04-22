@@ -1,0 +1,30 @@
+from fastapi import Query
+from pydantic import BaseModel
+
+
+class DataAvailabilityRequest(BaseModel):
+    endpoint_name: str = Query(..., description="Please enter valid endpoint-name.")
+    coin: str = Query(
+        ...,
+        description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.",
+    )
+
+    class Config:
+        json_schema_extra = {"example": {"endpoint_name": "slippage", "coin": "BTC"}}
+
+    pass
+
+
+class DataAvailability(BaseModel):
+    availability_from: str
+    exchange: str
+    symbol: str
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "exchange": "binance",
+                "symbol": "btcusdt",
+                "availability_from": 1695892500,
+            }
+        }

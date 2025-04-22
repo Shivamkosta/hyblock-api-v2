@@ -73,6 +73,15 @@ def validate_leaderboard_req(user: str):
         )
 
 
+# def validate_endpoint_req(endpoint_name: str):
+#     if endpoint_name not in CatalogLoader.get_endpoint_names():
+#         raise_http_exception(
+#             status_code=422,
+#             error_code="INVALID_INPUT",
+#             message=f"Invalid endpoint name: '{endpoint_name}'.",
+#         )
+
+
 def validate_date_range(params: BaseModel, interval_name: str) -> None:
     allowed_days = DATA_LIMIT_DAYS[interval_name][params.timeframe]
     allowed_date_upto = get_utc_date() - timedelta(days=allowed_days)
@@ -108,6 +117,8 @@ def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:
         validate_wbtc_req(params.member)
     if hasattr(params, "user"):
         validate_leaderboard_req(params.user)
+    # if hasattr(params, "endpoint_name"):
+    #     validate_endpoint_req(params.endpoint_name)
 
     api_name = request.url.path.strip("/").split("/")[1]
     exchange_coin_info = CatalogLoader.get_catalog(api_name)
