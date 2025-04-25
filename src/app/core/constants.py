@@ -129,6 +129,7 @@ API_COLLECTION = {
     "leaderboardNotionalProfit": "leaderboard",
     "leaderboardROEProfit": "leaderboard",
     "wbtcMintBurn": "orders",
+    "liquidationHeatmap": "trade",
 }
 
 

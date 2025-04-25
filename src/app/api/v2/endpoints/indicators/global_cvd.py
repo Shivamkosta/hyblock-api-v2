@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from src.app.controllers.global_cvd import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.cvd import AnchoredCVD, AnchoredCvdRequest, BuyVolume, SellVolume, VolumeDelta, VolumeRequest
+from src.app.schemas.cvd import AnchoredCvdRequest, AnchoredCVDResponse, BuyVolumeResponse, SellVolumeResponse, VolumeDeltaResponse, VolumeRequest
 
 buy_volume_router = APIRouter()
 
@@ -11,7 +11,7 @@ buy_volume_router = APIRouter()
 @buy_volume_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list[BuyVolume],
+    response_model=BuyVolumeResponse,
     summary="Get Buy volume data",
     description="Aggregates the volume from market buy orders, summing the size of every market order on the buy side to reflect buying pressure.",
     response_description="Request was successful",
@@ -30,7 +30,7 @@ sell_volume_router = APIRouter()
 @sell_volume_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list[SellVolume],
+    response_model=SellVolumeResponse,
     summary="Get Sell volume data",
     description="Aggregates the volume from market sell orders, summing the size of every market order on the sell side to reflect sell ing pressure.",
     response_description="Request was successful",
@@ -49,7 +49,7 @@ volume_delta_router = APIRouter()
 @volume_delta_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list[VolumeDelta],
+    response_model=VolumeDeltaResponse,
     summary="Get volume delta data",
     description="Calculates the difference between buy and sell volume, revealing which side (buy or sell) holds dominance in the market.",
     response_description="Request was successful",
@@ -68,7 +68,7 @@ anchored_cvd_router = APIRouter()
 @anchored_cvd_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list[AnchoredCVD],
+    response_model=AnchoredCVDResponse,
     summary="Get anchored cvd data",
     description="Calculates the Cumulative Volume Delta (CVD), anchored daily, 4-hourly, or hourly (UTC timezone), enabling users to easily track volume shifts relative to previous periods for trend analysis.",
     response_description="Request was successful",

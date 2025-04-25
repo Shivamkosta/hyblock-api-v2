@@ -66,12 +66,20 @@ class BuyVolume(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "buyVolume": 39101.67570000001}}
 
 
+class BuyVolumeResponse(BaseModel):
+    data: list[BuyVolume]
+
+
 class SellVolume(BaseModel):
     openDate: int
     sellVolume: float
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1665047820, "sellVolume": 1798220.5481000019}}
+
+
+class SellVolumeResponse(BaseModel):
+    data: list[SellVolume]
 
 
 class VolumeDelta(BaseModel):
@@ -82,9 +90,17 @@ class VolumeDelta(BaseModel):
         json_schema_extra = {"example": {"openDate": 1682269200, "volumeDelta": 512487.5497999983}}
 
 
+class VolumeDeltaResponse(BaseModel):
+    data: list[VolumeDelta]
+
+
 class AnchoredCVD(BaseModel):
     openDate: int
     cumulativeDelta: float
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}}
+
+
+class AnchoredCVDResponse(BaseModel):
+    data: list[AnchoredCVD]
