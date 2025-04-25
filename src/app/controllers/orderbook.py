@@ -145,7 +145,7 @@ def aggregate_orderbook(request, exchanges_data, outer_keys, args):
     pointers = [0] * len(exchanges_data)
 
     while start_time <= end_time:
-        result_data = {"openDate": start_time, **{key: 0 for key in depth_keys}}
+        result_data = None
 
         for i, exchange_data in enumerate(exchanges_data):
             if pointers[i] >= len(exchange_data):
@@ -157,18 +157,22 @@ def aggregate_orderbook(request, exchanges_data, outer_keys, args):
 
             quote = entry.get("quoteLevel", {})
             if is_spread_mode:
+                if result_data is None:
+                    result_data = {"openDate": start_time, **{key: 0 for key in depth_keys}}
                 result_data["max"] = max(result_data.get("max", 0), quote.get("max", 0))
                 result_data["count"] += quote.get("count", 0)
                 result_data["total"] += quote.get("totalSpread", 0)
             else:
+                if result_data is None:
+                    result_data = {"openDate": start_time, **{key: 0 for key in depth_keys}}
                 for side in ("bid", "ask"):
                     first_val = entry.get(outer_keys[0], {}).get(side, 0)
                     second_val = entry.get(outer_keys[1], {}).get(side, 0) if len(outer_keys) > 1 else 0
                     result_data[side] += abs(first_val - second_val)
 
             pointers[i] += 1  # Move pointer forward if entry matched
-
-        result.append(result_data)
+        if result_data:
+            result.append(result_data)
         start_time += interval
 
     return result

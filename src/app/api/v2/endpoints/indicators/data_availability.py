@@ -5,6 +5,7 @@ from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.data_availability import DataAvailability, DataAvailabilityRequest
 
 data_availability = APIRouter()
+HTTP_STATUS_UNPROCESSABLE_ENTITY = 422
 
 
 @data_availability.get(
@@ -18,5 +19,8 @@ data_availability = APIRouter()
 async def data_availability_handler(background_tasks: BackgroundTasks, params: DataAvailabilityRequest = Depends(DataAvailabilityRequest)):
     try:
         return await get_data(params, background_tasks)
-    except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+    except HTTPException as e:
+        if e.status_code == HTTP_STATUS_UNPROCESSABLE_ENTITY:
+            raise_http_exception(status_code=HTTP_STATUS_UNPROCESSABLE_ENTITY, error_code="INVALID_INPUT", message="Invalid Endpoint Name")
+        else:
+            raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

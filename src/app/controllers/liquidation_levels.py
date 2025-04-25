@@ -175,11 +175,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             short = get_total_size_and_count(short_data)
             long_diff = calculate_differences(long)
             short_diff = calculate_differences(short)
-
             final_result = calculate_delta(long_diff, short_diff)
             # final_result = accumulate_liquidation_levels(delta_result, params.anchor, aggregation_fields)
             final_result = compute_liq_levels(long_diff, short_diff, request.scope["path"])
-            # final_result.pop(0)
+            final_result.pop(0)
         if request.scope["path"] in {"/v2/anchoredLLC", "/v2/anchoredLLS"}:
             level_type = params.level
             indicator = Indicators.LIQ_LLLA.value if level_type == "long" else Indicators.LIQ_LLSA.value
@@ -229,7 +228,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
     except HTTPException:
         raise_http_exception(
-            status_code=400,
+            status_code=500,
             error_code="INTERNAL_SERVER_ERROR",
             message="Internal Server Error",
         )

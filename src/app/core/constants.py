@@ -126,6 +126,9 @@ API_COLLECTION = {
     "liquidation": "global_liquidations",
     "averageLeverageUsed": "top_traders_avg_leverage_used",
     "averageLeverageDelta": "top_traders_avg_leverage_used",
+    "leaderboardNotionalProfit": "leaderboard",
+    "leaderboardROEProfit": "leaderboard",
+    "wbtcMintBurn": "orders",
 }
 
 

@@ -118,8 +118,7 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
 
     while start_time <= end_time:
         # Initialize result data for the current timestamp
-        result_data = {"openDate": start_time, **{field: 0 for field in inner_fields}}
-
+        result_data = None
         for exchange_idx, exchange_data in enumerate(exchanges_data):
             ptr = pointers[exchange_idx]
 
@@ -131,6 +130,8 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
 
             # Process entry if timestamp matches
             if entry["openDate"] == start_time:
+                if result_data is None:
+                    result_data = {"openDate": start_time, **{field: 0 for field in inner_fields}}
                 for outer_key in outer_keys:
                     outer_data = entry.get(outer_key, {})
                     for inner_key in inner_fields:
@@ -138,7 +139,8 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
 
                 # Move pointer forward
                 pointers[exchange_idx] += 1
-        result.append(result_data)
+        if result_data:
+            result.append(result_data)
         start_time += interval
     return result
 

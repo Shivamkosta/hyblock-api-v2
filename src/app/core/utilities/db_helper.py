@@ -1,7 +1,8 @@
 import logging
 import traceback
+from datetime import datetime
 
-from src.app.core.constants import BINSIZE, INTERVAL
+from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Dbs, Indicators
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -13,7 +14,6 @@ def get_pipeline(args, db_start_date: int):
     bin_size, unit = BINSIZE[args["timeframe"]]
     condition = get_condition(args, db_start_date)
 
-    # Group stage: Transform field names while avoiding dot notation issues
     group_stage = {
         "_id": {
             "$dateTrunc": {
@@ -25,23 +25,27 @@ def get_pipeline(args, db_start_date: int):
         **{f"{key}_{field}" if key != "d" else field: {op: {"$arrayElemAt": [f"${key}", idx]}} for key in args["outer_keys"] for field, (op, idx) in field_ops.items()},
     }
 
-    # Project stage: Exclude cases where key == 'd'
-    project_stage = {
-        f"{key}.{field}": f"${key}_{field}"
-        for key in args["outer_keys"]
-        if key != "d"  # 🔹 Exclude 'd'
-        for field in field_ops
-    }
+    # Build project stage
+    project_stage = {f"{key}.{field}": f"${key}_{field}" for key in args["outer_keys"] if key != "d" for field in field_ops}
+
+    # Dynamically construct the data pipeline
+    data_pipeline = [{"$group": group_stage}, {"$sort": {"ts": 1}}]
+    if project_stage:
+        data_pipeline.append({"$project": project_stage})  # Add only if not empty
 
     pipeline = [
         condition,
         {"$sort": {"ts": 1}},
-        # {'$limit': limit},
-        {"$group": group_stage},
+        {
+            "$facet": {
+                "data": data_pipeline,
+                "last_item": [
+                    {"$sort": {"ts": -1}},
+                    {"$limit": 1},
+                ],
+            }
+        },
     ]
-
-    if project_stage:
-        pipeline.append({"$project": project_stage})
 
     return pipeline
 
@@ -90,17 +94,27 @@ def get_orderbook_pipeline(args, db_start_date):
     pipeline = [
         condition,
         {"$sort": {"ts": 1}},
-        {"$group": group_stage},
-        {"$project": project_stage},
+        # {"$group": group_stage},
+        {
+            "$facet": {
+                "data": [{"$group": group_stage}, {"$sort": {"_id": 1}}, {"$project": project_stage}],
+                "last_item": [
+                    {"$sort": {"ts": -1}},
+                    {"$limit": 1},
+                ],
+            }
+        },
     ]
     return pipeline
 
 
 def round_up_timestamp(endtime, timeframe):
-    endtime_ms = endtime * 1000
-    new_endtime_ms = endtime_ms + INTERVAL[timeframe]
-    new_endtime = new_endtime_ms // 1000
-    return new_endtime
+    return endtime + INTERVALS[timeframe]
+
+
+def round_down_timeframe(timeframe: str):
+    now = int(datetime.now().timestamp())
+    return get_utc_date(now - (now % INTERVALS[timeframe]))
 
 
 def get_condition(args, db_start_date: int):
@@ -123,7 +137,7 @@ def get_condition(args, db_start_date: int):
             "$match": {
                 "ts": {
                     "$gte": get_utc_date(db_start_date),
-                    "$lte": get_utc_date(args["endTime"]),
+                    "$lte": get_utc_date(end_time),
                 },
             }
         }
@@ -137,7 +151,19 @@ async def get_db_data(args, db_start_date: int | None):
             return []
         db_collection = await get_collection_instance(Dbs.ANALYTICS_DATA.value, args["collection_name"])
         pipeline = get_orderbook_pipeline(args, db_start_date) if args["indicator"] == Indicators.BID_ASK.value else get_pipeline(args, db_start_date)
-        return await db_collection.aggregate(pipeline).to_list(None)
+        response = await db_collection.aggregate(pipeline).to_list(None)
+        sorted_data = sorted(response[0]["data"], key=lambda x: x["_id"])
+        if not sorted_data:
+            return []
+        if args["timeframe"].value not in {"1m", "1h"}:
+            last_item = response[0]["last_item"][0]["ts"]
+            curr_time = round_down_timeframe(args["timeframe"].value)
+            cutoff_offset = 60 if "m" in args["timeframe"].value else 3600
+            cutoff_time = int(curr_time.timestamp()) - cutoff_offset
+            if int(last_item.timestamp()) != cutoff_time:
+                sorted_data.pop()
+
+        return sorted_data
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
         raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

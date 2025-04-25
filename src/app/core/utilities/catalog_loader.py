@@ -135,5 +135,5 @@ class CatalogLoader:
     def get_catalog(cls, request_type: str):
         return cls.cache.get(
             request_type,
-            {"binance": {"btc", "eth"}, "bitmex": {"btc", "eth"}, "bybit": {"btc", "eth"}, "okxqtrly": {"btc", "eth"}},
+            {"binance": {"btc", "eth"}, "bitmex": {"btc", "eth"}, "bybit": {"btc", "eth"}, "okxqtrly": {"btc", "eth"}, "not_found": True},
         )
