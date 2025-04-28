@@ -32,7 +32,7 @@ class LiquidationLevelsDeltaCountAndSizeRequest(BaseRequestModel):
     pass
 
 
-class AnchoredLiquidationLevelsCount(BaseModel):
+class LiquidationLevelsCount(BaseModel):
     openDate: int
     totalCount: float
 
@@ -40,7 +40,7 @@ class AnchoredLiquidationLevelsCount(BaseModel):
         json_schema_extra = {"example": {"openDate": 1698326940, "totalCount": 84}}
 
 
-class AnchoredLiquidationLevelsSize(BaseModel):
+class LiquidationLevelsSize(BaseModel):
     openDate: int
     totalSize: float
 
