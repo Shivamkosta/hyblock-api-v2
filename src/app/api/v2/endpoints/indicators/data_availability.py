@@ -21,6 +21,6 @@ async def data_availability_handler(background_tasks: BackgroundTasks, params: D
         return await get_data(params, background_tasks)
     except HTTPException as e:
         if e.status_code == HTTP_STATUS_UNPROCESSABLE_ENTITY:
-            raise_http_exception(status_code=HTTP_STATUS_UNPROCESSABLE_ENTITY, error_code="INVALID_INPUT", message="Invalid Endpoint Name")
+            raise raise_http_exception(status_code=HTTP_STATUS_UNPROCESSABLE_ENTITY, error_code="INVALID_INPUT", message=e.detail.get("message"))
         else:
-            raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+            raise raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

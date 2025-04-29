@@ -18,10 +18,9 @@ buy_volume_router = APIRouter()
 )
 async def buy_volume_handler(request: Request, background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
     try:
-        params = params or Depends(get_validator(VolumeRequest, is_multi_exchange=True))
         return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume"])
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
 sell_volume_router = APIRouter()
@@ -37,10 +36,9 @@ sell_volume_router = APIRouter()
 )
 async def sell_volume_handler(request: Request, background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
     try:
-        params = params or Depends(get_validator(VolumeRequest, is_multi_exchange=True))
         return await get_data(request, params, background_tasks, aggregation_fields=["sellVolume"])
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
 volume_delta_router = APIRouter()
@@ -56,10 +54,9 @@ volume_delta_router = APIRouter()
 )
 async def volume_delta_handler(request: Request, background_tasks: BackgroundTasks, params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True))):
     try:
-        params = params or Depends(get_validator(VolumeRequest, is_multi_exchange=True))
         return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"])
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
 anchored_cvd_router = APIRouter()
@@ -75,7 +72,6 @@ anchored_cvd_router = APIRouter()
 )
 async def anchored_cvd_handler(request: Request, background_tasks: BackgroundTasks, params: AnchoredCvdRequest = Depends(get_validator(AnchoredCvdRequest, is_multi_exchange=True))):
     try:
-        params = params or Depends(get_validator(AnchoredCvdRequest, is_multi_exchange=True))
         return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"])
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

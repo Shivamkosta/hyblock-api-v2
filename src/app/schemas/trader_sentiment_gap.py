@@ -14,3 +14,7 @@ class TraderSentimentGap(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1736161800, "trader_sentiment_gap": 4.175000000000004}}
+
+
+class TraderSentimentGapResponse(BaseModel):
+    data: list[TraderSentimentGap]

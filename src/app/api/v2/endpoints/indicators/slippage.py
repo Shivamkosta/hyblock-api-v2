@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from src.app.controllers.slippage import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.slippage import Slippage, SlippageRequest
+from src.app.schemas.slippage import SlippageRequest, SlippageResponse
 
 slippage_router = APIRouter()
 
@@ -11,14 +11,13 @@ slippage_router = APIRouter()
 @slippage_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list[Slippage],
+    response_model=SlippageResponse,
     summary="Get Slippage data",
     description="Slippage is the difference between the expected price of a trade and the actual price at which the trade is executed, which can occur due to delays or insufficient liquidity in the market.",
     response_description="Request was successful",
 )
 async def slippage_handler(request: Request, background_tasks: BackgroundTasks, params: SlippageRequest = Depends(get_validator(SlippageRequest, is_multi_exchange=True))):
     try:
-        params = params or Depends(get_validator(SlippageRequest, is_multi_exchange=True))
         return await get_data(request, params, background_tasks)
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

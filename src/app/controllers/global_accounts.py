@@ -74,21 +74,19 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         else:
             merged_data = normalize_response(redis_data)
 
-        sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
-
         if request.scope["path"] == "/v2/globalAccounts":
-            for data in sorted_data:
+            for data in merged_data:
                 data["longPct"] = data["longAccountPct"]
                 data["shortPct"] = data["shortAccountPct"]
                 data["lsRatio"] = data["longShortRatio"]
 
         if request.scope["path"] == "/v2/anchoredGlobalAccounts":
-            sorted_data = accumulate_global_account(sorted_data, params.anchor)
+            merged_data = accumulate_global_account(merged_data, params.anchor)
         background_tasks.add_task(logger, request, params, 200)
-        return sorted_data
+        return {"data": merged_data}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

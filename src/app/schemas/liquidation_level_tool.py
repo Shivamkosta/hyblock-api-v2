@@ -91,6 +91,10 @@ class LiquidationLevel(BaseModel):
         json_schema_extra = {"example": {"timestamp": 1665047820, "creationDate": 1664972100, "size": 5377000, "price": 20705.260499999997, "leverage": "25x", "side": "short", "openDuration": 81600}}
 
 
+class LiquidationLevelResponse(BaseModel):
+    data: list[LiquidationLevel]
+
+
 class CumulativeLiqLevel(BaseModel):
     timestamp: int
     totalLongLiquidationSize: float
@@ -112,3 +116,7 @@ class CumulativeLiqLevel(BaseModel):
                 "totalCountLiquidationDelta": 2,
             }
         }
+
+
+class CumulativeLiqLevelResponse(BaseModel):
+    data: list[CumulativeLiqLevel]

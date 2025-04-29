@@ -19,3 +19,7 @@ class BvolDvol(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1695892500, "open": 39.83476124, "low": 39.88290896, "high": 39.83478107, "close": 39.88290896}}
+
+
+class BvolDvolResponse(BaseModel):
+    data: list[BvolDvol]

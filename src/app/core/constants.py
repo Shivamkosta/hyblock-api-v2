@@ -64,7 +64,7 @@ COLLECTION = {
     "GLB_SLP": "global_slippage",
     "FNG": "fear_greed",
     "UBR": "user_bot_ratio",
-    "OKX_P2P": "p2p_premium",
+    "P2P_PREMIUM": "p2p_premium",
     "GLB_NLS": "global_net_long_short",
     "BINANCE_RW": "retail_vs_whale",
     "GLB_LIQ": "global_liquidations",

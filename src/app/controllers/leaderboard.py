@@ -20,7 +20,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             args["collection_name"] = "leaderboard_roe"
 
         args["symbol"] = get_symbol(args["exchange"], params.coin)
-
         result = await fetch_leaderboard_db_data(args, params)
         for data in result:
             if params.user != "all":
@@ -30,10 +29,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
                 data["total"] = data["total"]
                 data["openDate"] = int(data["_id"] / 1000)
         background_tasks.add_task(logger, request, params, 200)
-        return result
+        return {"data": result}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from src.app.controllers.global_accounts import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.global_accounts import AnchoredGlobalAccounts, AnchoredGlobalAccountsRequest, GlobalAccountRequest, GlobalAccounts
+from src.app.schemas.global_accounts import AnchoredGlobalAccountsRequest, AnchoredGlobalAccountsResponse, GlobalAccountRequest, GlobalAccountsResponse
 
 global_accounts_router = APIRouter()
 
@@ -11,17 +11,16 @@ global_accounts_router = APIRouter()
 @global_accounts_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list[GlobalAccounts],
+    response_model=GlobalAccountsResponse,
     summary="Get Global Accounts data",
     description="",
     response_description="Request was successful",
 )
 async def global_accounts_handler(request: Request, background_tasks: BackgroundTasks, params: GlobalAccountRequest = Depends(get_validator(GlobalAccountRequest, is_multi_exchange=False))):
     try:
-        params = params or Depends(get_validator(GlobalAccountRequest, is_multi_exchange=False))
         return await get_data(request, params, background_tasks)
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
 anchored_global_accounts_router = APIRouter()
@@ -30,7 +29,7 @@ anchored_global_accounts_router = APIRouter()
 @anchored_global_accounts_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=list[AnchoredGlobalAccounts],
+    response_model=AnchoredGlobalAccountsResponse,
     summary="Get Anchored Global Accounts data",
     description="Measures global accounts, anchored daily, 4-hourly, or hourly (UTC timezone), capturing the total number of Binance accounts holding long or short positions. Each account is counted as a single 'vote' to determine the percentage of accounts that are net long or net short. For example, if Binance has 1,000,000 active accounts and 600,000 are net long, the global accounts long percentage is 60%, and the short percentage is 40%. This endpoint provides insights into market sentiment and directional bias among Binance users.",
     response_description="Request was successful",
@@ -39,7 +38,6 @@ async def anchored_global_accounts_handler(
     request: Request, background_tasks: BackgroundTasks, params: AnchoredGlobalAccountsRequest = Depends(get_validator(AnchoredGlobalAccountsRequest, is_multi_exchange=False))
 ):
     try:
-        params = params or Depends(get_validator(AnchoredGlobalAccountsRequest, is_multi_exchange=False))
         return await get_data(request, params, background_tasks)
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

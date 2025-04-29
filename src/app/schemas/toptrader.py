@@ -29,6 +29,10 @@ class TopTrader(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}}
 
 
+class TopTraderResponse(BaseModel):
+    data: list[TopTrader]
+
+
 class AnchoredTopTraderAccountsPositions(BaseModel):
     openDate: int
     cumulativeLongPct: float
@@ -36,3 +40,7 @@ class AnchoredTopTraderAccountsPositions(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}}
+
+
+class AnchoredTopTraderAccountsPositionsResponse(BaseModel):
+    data: list[AnchoredTopTraderAccountsPositions]

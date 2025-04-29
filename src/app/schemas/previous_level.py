@@ -19,3 +19,7 @@ class PreviousLevel(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1691366700, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4}}
+
+
+class PreviousLevelResponse(BaseModel):
+    data: list[PreviousLevel]

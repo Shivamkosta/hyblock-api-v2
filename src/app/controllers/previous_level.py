@@ -53,10 +53,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         # Merge and aggregate data
         merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
         background_tasks.add_task(logger, request, params, 200)
-        return merged_data[0]
+        return {"data": merged_data[0]}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

@@ -1,8 +1,9 @@
 import asyncio
 import logging
 import traceback
+from typing import Any
 
-from fastapi import BackgroundTasks, HTTPException
+from fastapi import BackgroundTasks
 
 from src.app.core.constants import API_COLLECTION
 from src.app.core.database import get_collection_instance
@@ -73,49 +74,54 @@ async def get_api_data_availability(endpoint_name, exchanges, symbols, collectio
 
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
+        return raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
 
-def get_coinlist(exchange, coin):
+def get_coinlist(exchanges, coin):
     coinlist = []
-    for exch in exchange:
-        if exch in ["binance", "phemex", "binancespot", "arkham", "arkhamspot"]:
-            coinlist.append(f"{coin}usdt")
+    for exch in exchanges:
+        if exch in {"binance", "phemex", "binancespot", "arkham", "arkhamspot"}:
+            symbol = f"{coin}usdt"
         elif exch == "bitfinex":
-            coinlist.append(f"t{coin}usd")
+            symbol = f"t{coin}usd"
         elif exch == "bitmex" and coin == "btc":
-            coinlist.append("xbtusd")
+            symbol = "xbtusd"
         else:
-            coinlist.append(f"{coin}usd")
+            symbol = f"{coin}usd"
+        coinlist.append(symbol)
     return coinlist
 
 
-async def get_data(params, background_tasks: BackgroundTasks):
-    try:
-        res = CatalogLoader.get_catalog(request_type=params.endpoint_name)
-        if "not_found" in res:
-            raise_http_exception(
-                status_code=422,
-                error_code="INVALID_INPUT",
-                message="Invalid Endpoint Name",
-            )
-        collection = API_COLLECTION[params.endpoint_name] if params.endpoint_name not in {"whalePositionDominance", "traderSentimentGap"} else None
-        exchange_list = list(res.keys())
-        symbol = get_coinlist(exchange_list, params.coin)
-        data = await get_api_data_availability(params.endpoint_name, exchange_list, symbol, collection)
-        for idx, item in enumerate(data):
-            meta = item.get("metaData", {})
-            data[idx]["availability_from"] = item.get("ts").strftime("%Y-%m-%d %H:%M:%S") if item.get("ts") else item.get("_id").strftime("%Y-%m-%d %H:%M:%S")
-            data[idx]["exchange"] = meta.get("exchange", "NA")
-            data[idx]["symbol"] = meta.get("symbol", "NA")
-            item.pop("ts", None)
-            item.pop("metaData", None)
-        return data
+def validate_exchange_and_coin(params, exchange_coin_info) -> Any | None:
+    exchange_list = exchange_coin_info.keys()
+    is_available = False
+    for idx, exchange in enumerate(exchange_list):
+        exchange = exchange.strip()
+        normalized_exchange = exchange.replace("_", "") if exchange == "okx_qtrly" else exchange
+        if normalized_exchange not in exchange_coin_info:
+            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{exchange}' for this API.")
+        if params.coin in exchange_coin_info[normalized_exchange]:
+            is_available = True
+            break
+    if not is_available:
+        return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid coin: '{params.coin}'.")
+    return None
 
-    except HTTPException:
-        traceback.print_exc()
-        raise_http_exception(
-            status_code=500,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+
+async def get_data(params, background_tasks: BackgroundTasks):
+    res = CatalogLoader.get_catalog(request_type=params.endpoint_name)
+    if "not_found" in res:
+        raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid Endpoint Name")
+    collection = API_COLLECTION[params.endpoint_name] if params.endpoint_name not in {"whalePositionDominance", "traderSentimentGap"} else None
+    exchange_list = list(res.keys())
+    validate_exchange_and_coin(params, res)
+    symbol = get_coinlist(res, params.coin)
+    data = await get_api_data_availability(params.endpoint_name, exchange_list, symbol, collection)
+    for idx, item in enumerate(data):
+        meta = item.get("metaData", {})
+        data[idx]["availability_from"] = item.get("ts").strftime("%Y-%m-%d %H:%M:%S") if item.get("ts") else item.get("_id").strftime("%Y-%m-%d %H:%M:%S")
+        data[idx]["exchange"] = meta.get("exchange", "NA")
+        data[idx]["symbol"] = meta.get("symbol", "NA")
+        item.pop("ts", None)
+        item.pop("metaData", None)
+    return data

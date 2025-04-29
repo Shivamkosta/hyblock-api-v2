@@ -17,8 +17,8 @@ class CatalogLoader:
 
     def __init__(self, exchange_info_store: dict):
         if not hasattr(self, "exchange_info"):  # Prevent re-initialization
-            self.cache_members = []
-            self.cache_users = []
+            self.cache_members = set()
+            self.cache_users = set()
             self.cache_endpoint_name = []
             self.exchange_info_store = exchange_info_store
 
@@ -78,14 +78,14 @@ class CatalogLoader:
             ]
         )
         total_users = []
-        users_list = []
+        users_list = set()
         while await cursor.fetch_next:
             document = cursor.next_object()
             total_users.append(document)
             # self.cache_users = list(set(document))
         for user in total_users:
             name = user.get("name")
-            users_list.append(name)
+            users_list.add(name)
         self.cache_users = users_list
         return self.cache_users
 
@@ -98,6 +98,7 @@ class CatalogLoader:
         db_client_coin_info = await get_collection_instance(Dbs.SETTINGS, "products_coin_list")
         await self.wbtc_members_list()
         await self.leaderboard_users_list()
+        await self.endpoint_name_list()
         exchange_info = self.exchange_info_store.get(request_type)
         coin_map_key = exchange_info.get("map_key")
         db_client_coin_config = await db_client_coin_info.find_one({"_id": coin_map_key})
@@ -121,11 +122,11 @@ class CatalogLoader:
     @classmethod
     def get_wbtc_members(cls):
         """Return cached WBTC members list."""
-        return cls._instance.cache_members if cls._instance else []
+        return cls._instance.cache_members if cls._instance else set()
 
     @classmethod
     def get_leaderboard_users(cls):
-        return cls._instance.cache_users if cls._instance else []
+        return cls._instance.cache_users if cls._instance else set()
 
     @classmethod
     def get_endpoint_names(cls):

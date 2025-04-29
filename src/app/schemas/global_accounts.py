@@ -33,6 +33,10 @@ class GlobalAccounts(BaseModel):
         json_schema_extra = {"example": {"openDate": 1691657100, "longPct": 54.87, "shortPct": 45.129, "lsRatio": 1.2158}}
 
 
+class GlobalAccountsResponse(BaseModel):
+    data: list[GlobalAccounts]
+
+
 class AnchoredGlobalAccounts(BaseModel):
     openDate: int
     cumulativeLongPct: float
@@ -40,3 +44,7 @@ class AnchoredGlobalAccounts(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1735603200, "cumulativeLongPct": 0, "cumulativeShortPct": 0}}
+
+
+class AnchoredGlobalAccountsResponse(BaseModel):
+    data: list[AnchoredGlobalAccounts]

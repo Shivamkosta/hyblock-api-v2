@@ -166,7 +166,7 @@ async def get_db_data(args, db_start_date: int | None):
         return sorted_data
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        return raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
 async def fetch_leaderboard_db_data(args, params):

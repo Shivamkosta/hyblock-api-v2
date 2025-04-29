@@ -37,3 +37,7 @@ class GlobalLiquidation(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}}
+
+
+class GlobalLiquidationResponse(BaseModel):
+    data: list[GlobalLiquidation]

@@ -31,8 +31,8 @@ async def trade_data(args, background_tasks):
         merged_data = normalize_response(merge_db_redis_data(redis_data, db_data))
     else:
         merged_data = normalize_response(redis_data)
-    sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
-    return sorted_data
+    # sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
+    return {"data": merged_data}
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
@@ -46,7 +46,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         return await trade_data(args, background_tasks)
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

@@ -36,12 +36,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             aggregated_data[open_date]["burn"] += entry["burn"]
 
         final_result = [{"openDate": key, **values} for key, values in aggregated_data.items()]
-
         background_tasks.add_task(logger, request, params, 200)
-        return final_result
+        return {"data": final_result}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

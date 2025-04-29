@@ -40,9 +40,17 @@ class LiquidationLevelsCount(BaseModel):
         json_schema_extra = {"example": {"openDate": 1698326940, "totalCount": 84}}
 
 
+class LiquidationLevelsCountResponse(BaseModel):
+    data: list[LiquidationLevelsCount]
+
+
 class LiquidationLevelsSize(BaseModel):
     openDate: int
     totalSize: float
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1698326940, "totalSize": 13639435230.2304}}
+
+
+class LiquidationLevelsSizeResponse(BaseModel):
+    data: list[LiquidationLevelsSize]

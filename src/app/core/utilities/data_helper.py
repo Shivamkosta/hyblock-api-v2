@@ -69,6 +69,29 @@ class DotDict(dict):
 
 temp_timeframe = {"1h", "4h", "1d"}
 
+valid_collections = {
+    "binance_oi",
+    "fear_greed",
+    "global_long_short",
+    "leaderboard",
+    "liquidation_levels_threshold",
+    "margin_lending_ratio",
+    "p2p_premium",
+    "previous_levels",
+    "retail_vs_whale",
+    "top_traders_avg_leverage_used",
+    "top_traders_ls_acc",
+    "top_traders_ls_pos",
+    "true_retail",
+    "twitter",
+}
+
+
+def get_one_hour_collection_name(coll_name: str) -> str:
+    if coll_name not in valid_collections:
+        return f"{coll_name}_1h"  # Use f-string for cleaner concatenation
+    return coll_name
+
 
 def construct_args(params, field_mapper, indicator, outer_keys=None):
     outer_keys = outer_keys or ["d"]
@@ -88,7 +111,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "interval": INTERVALS[params.timeframe],
         "is_snapshot": False,
         "collection_interval_in_min": 1,
-        "collection_name": f"{COLLECTION[indicator]}_1h" if timeframe in temp_timeframe else COLLECTION[indicator],
+        "collection_name": get_one_hour_collection_name(COLLECTION[indicator]) if timeframe in temp_timeframe else COLLECTION[indicator],
         "field_mapper": field_mapper,
         "outer_keys": outer_keys,
         "timelist": get_time_list({"startTime": params.startTime, "endTime": params.endTime, "interval": INTERVALS[params.timeframe]}),

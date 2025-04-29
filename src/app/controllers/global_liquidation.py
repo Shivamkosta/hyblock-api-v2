@@ -43,4 +43,4 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
     agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
     background_tasks.add_task(logger, request, params, 200)
-    return agg_data
+    return {"data": agg_data}

@@ -17,3 +17,7 @@ class PremiumP2P(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1691987220, "usdcPremium": 100.95, "usdtPremium": 100.6}}
+
+
+class PremiumP2PResponse(BaseModel):
+    data: list[PremiumP2P]

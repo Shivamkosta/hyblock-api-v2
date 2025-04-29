@@ -7,7 +7,7 @@ from src.app.schemas.common.base_request import BaseRequestModel
 class LeaderBoardRequest(BaseRequestModel):
     user: str = Query(
         "all",
-        description="You can enter leaderboard notional profit user, By default: all",
+        description="You can enter leaderboard notional roe profit user, By default: all",
     )
 
     class Config:
@@ -20,3 +20,7 @@ class LeaderboardNotionalRoe(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1665047820, "total": 5951677969310}}
+
+
+class LeaderboardNotionalRoeResponse(BaseModel):
+    data: list[LeaderboardNotionalRoe]

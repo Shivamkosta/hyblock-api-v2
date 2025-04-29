@@ -32,6 +32,10 @@ class OpenInterest(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "open": 3298101915.6755, "low": 3297517559.4792995, "high": 3297517559.4792995, "close": 3297517559.4792995}}
 
 
+class OpenInterestResponse(BaseModel):
+    data: list[OpenInterest]
+
+
 class OpenInterestDelta(BaseModel):
     openDate: int
     openInterestDelta: float
@@ -40,9 +44,17 @@ class OpenInterestDelta(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "openInterestDelta": -390976.8887000084}}
 
 
+class OpenInterestDeltaResponse(BaseModel):
+    data: list[OpenInterestDelta]
+
+
 class AnchoredOIDelta(BaseModel):
     openDate: int
     cumulativeOIDelta: float
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1731110400, "cumulativeOIDelta": -174231946.92699814}}
+
+
+class AnchoredOIDeltaResponse(BaseModel):
+    data: list[AnchoredOIDelta]

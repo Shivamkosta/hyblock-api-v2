@@ -69,8 +69,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
     # Merge redis and db data
     merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
-    sorted_data = [sorted(exchange_data, key=lambda x: x["openDate"]) for exchange_data in merged_data]
-    agg_data = aggregate_orderbook(request, sorted_data, outer_keys, args)
+    agg_data = aggregate_orderbook(request, merged_data, outer_keys, args)
 
     if request.scope["path"] == "/v2/bidAskRatio":
         for idx, data in enumerate(agg_data):
@@ -133,7 +132,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         agg_data.pop(0)
 
     background_tasks.add_task(logger, request, params, 200)
-    return agg_data
+    return {"data": agg_data}
 
 
 def aggregate_orderbook(request, exchanges_data, outer_keys, args):

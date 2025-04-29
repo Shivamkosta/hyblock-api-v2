@@ -89,3 +89,7 @@ class LiquidationHeatmap(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}}
+
+
+class LiquidationHeatmapResponse(BaseModel):
+    data: list[LiquidationHeatmap]

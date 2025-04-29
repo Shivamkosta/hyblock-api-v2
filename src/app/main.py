@@ -2,7 +2,6 @@ import asyncio
 import logging
 import os
 import time
-import uuid
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -47,12 +46,6 @@ app = FastAPI(
 @app.middleware("http")
 async def attach_timestamp(request: Request, call_next):
     request.state.timestamp = int(time.time() * 1000)  # Attach timestamp to request object
-    return await call_next(request)
-
-
-@app.middleware("http")
-async def add_request_id(request: Request, call_next):
-    request.scope["request_id"] = request.headers.get("X-Request-ID", str(uuid.uuid4()))
     return await call_next(request)
 
 

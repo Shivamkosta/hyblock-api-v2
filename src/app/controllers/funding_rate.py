@@ -56,4 +56,4 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             data["fundingRate"] = data["fundingRate"] / len(params.exchange)
             data["indicativeFundingRate"] = data["indicativeFundingRate"] / len(params.exchange)
     background_tasks.add_task(logger, request, params, 200)
-    return agg_data
+    return {"data": agg_data}

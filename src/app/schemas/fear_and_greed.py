@@ -16,3 +16,7 @@ class FearAndGreed(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1691657100, "value": 53}}
+
+
+class FearAndGreedResponse(BaseModel):
+    data: list[FearAndGreed]
