@@ -2,7 +2,7 @@
     "containerDefinitions": [
         {
             "name": "professional-api-v2",
-            "image": "109662977680.dkr.ecr.us-east-2.amazonaws.com/professional-api-v2:$BUILD_NUMBER-$ENV",
+            "image": "109662977680.dkr.ecr.us-east-2.amazonaws.com/professional-api-v2:$ENV-$BUILD_NUMBER",
             "cpu": 0,
             "portMappings": [
                 {
