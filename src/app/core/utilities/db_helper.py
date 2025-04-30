@@ -1,6 +1,6 @@
 import logging
 import traceback
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS
 from src.app.core.database import get_collection_instance
@@ -13,7 +13,6 @@ def get_pipeline(args, db_start_date: int):
     field_ops = args["field_mapper"]
     bin_size, unit = BINSIZE[args["timeframe"]]
     condition = get_condition(args, db_start_date)
-
     group_stage = {
         "_id": {
             "$dateTrunc": {
@@ -108,24 +107,16 @@ def get_orderbook_pipeline(args, db_start_date):
     return pipeline
 
 
-def round_up_timestamp(endtime, timeframe):
-    return endtime + INTERVALS[timeframe]
-
-
-def round_down_timeframe(timeframe: str):
-    now = int(datetime.now().timestamp())
-    return get_utc_date(now - (now % INTERVALS[timeframe]))
-
-
 def get_condition(args, db_start_date: int):
-    end_time = round_up_timestamp(args["endTime"], args["timeframe"])
+    effective_seconds = INTERVALS[args["timeframe"]] - (60 if "m" in args["timeframe"] else 3600)
+    end_time = datetime.fromtimestamp(args["endTime"]) + timedelta(seconds=effective_seconds)
     pipeline = {
         "$match": {
             "metaData.exchange": args["exchange"],
             "metaData.symbol": args["symbol"],
             "ts": {
                 "$gte": get_utc_date(db_start_date),
-                "$lte": get_utc_date(end_time),
+                "$lte": get_utc_date(int(end_time.timestamp())),
             },
         }
     }
@@ -137,7 +128,7 @@ def get_condition(args, db_start_date: int):
             "$match": {
                 "ts": {
                     "$gte": get_utc_date(db_start_date),
-                    "$lte": get_utc_date(end_time),
+                    "$lte": get_utc_date(int(end_time.timestamp())),
                 },
             }
         }
@@ -153,16 +144,13 @@ async def get_db_data(args, db_start_date: int | None):
         pipeline = get_orderbook_pipeline(args, db_start_date) if args["indicator"] == Indicators.BID_ASK.value else get_pipeline(args, db_start_date)
         response = await db_collection.aggregate(pipeline).to_list(None)
         sorted_data = sorted(response[0]["data"], key=lambda x: x["_id"])
+        effective_seconds = INTERVALS[args["timeframe"]] - (60 if "m" in args["timeframe"] else 3600)
         if not sorted_data:
             return []
-        if args["timeframe"].value not in {"1m", "1h"}:
+        if args["timeframe"].value not in {"1m", "1h"} and (args.get("path") not in {"/v2/liquidation"}):
             last_item = response[0]["last_item"][0]["ts"]
-            curr_time = round_down_timeframe(args["timeframe"].value)
-            cutoff_offset = 60 if "m" in args["timeframe"].value else 3600
-            cutoff_time = int(curr_time.timestamp()) - cutoff_offset
-            if int(last_item.timestamp()) != cutoff_time:
+            if int(last_item.timestamp()) - int(sorted_data[-1]["_id"].timestamp()) != effective_seconds:
                 sorted_data.pop()
-
         return sorted_data
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
