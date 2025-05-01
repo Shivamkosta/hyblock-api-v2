@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from src.app.controllers.liquidation_levels import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.liquidation_levels import LiquidationLevelsCountResponse, LiquidationLevelsRequest, LiquidationLevelsSizeResponse
+from src.app.schemas.liquidation_levels import LiquidationLevelsCountResponse, LiquidationLevelsDeltaCountAndSizeRequest, LiquidationLevelsRequest, LiquidationLevelsSizeResponse
 
 anchored_liq_levels_count_router = APIRouter()
 
@@ -45,43 +45,43 @@ async def anchored_liq_levels_size_handler(
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
-# anchored_liq_levels_count_delta_router = APIRouter()
+anchored_liq_levels_count_delta_router = APIRouter()
 
 
-# @anchored_liq_levels_count_delta_router.get(
-#     "",
-#     status_code=status.HTTP_200_OK,
-#     response_model=list[AnchoredLiquidationLevelsCount],
-#     summary="Get Anchored Cumulative Liquidation Levels Count Delta data",
-#     description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
-#     response_description="Request was successful",
-# )
-# async def anchored_liq_levels_count_delta_handler(
-#     request: Request, background_tasks: BackgroundTasks, params: LiquidationLevelsDeltaCountAndSizeRequest = Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
-# ):
-#     try:
-#         params = params or Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
-#         return await get_data(request, params, background_tasks, aggregation_fields=["totalCount", "totalSize"])
-#     except HTTPException:
-#         raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
-#
-#
-# anchored_liq_levels_size_delta_router = APIRouter()
+@anchored_liq_levels_count_delta_router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=LiquidationLevelsCountResponse,
+    summary="Get Anchored Cumulative Liquidation Levels Count Delta data",
+    description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
+    response_description="Request was successful",
+)
+async def anchored_liq_levels_count_delta_handler(
+    request: Request, background_tasks: BackgroundTasks, params: LiquidationLevelsDeltaCountAndSizeRequest = Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
+):
+    try:
+        params = params or Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
+        return await get_data(request, params, background_tasks, aggregation_fields=["totalCount", "totalSize"])
+    except HTTPException:
+        raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
-# @anchored_liq_levels_size_delta_router.get(
-#     "",
-#     status_code=status.HTTP_200_OK,
-#     response_model=list[AnchoredLiquidationLevelsSize],
-#     summary="Get Anchored Cumulative Liquidation Levels Size Delta data",
-#     description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
-#     response_description="Request was successful",
-# )
-# async def anchored_liq_levels_size_delta_handler(
-#     request: Request, background_tasks: BackgroundTasks, params: LiquidationLevelsDeltaCountAndSizeRequest = Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
-# ):
-#     try:
-#         params = params or Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
-#         return await get_data(request, params, background_tasks, aggregation_fields=["totalSize"])
-#     except HTTPException:
-#         raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+anchored_liq_levels_size_delta_router = APIRouter()
+
+
+@anchored_liq_levels_size_delta_router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=LiquidationLevelsSizeResponse,
+    summary="Get Anchored Cumulative Liquidation Levels Size Delta data",
+    description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
+    response_description="Request was successful",
+)
+async def anchored_liq_levels_size_delta_handler(
+    request: Request, background_tasks: BackgroundTasks, params: LiquidationLevelsDeltaCountAndSizeRequest = Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
+):
+    try:
+        params = params or Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
+        return await get_data(request, params, background_tasks, aggregation_fields=["totalSize"])
+    except HTTPException:
+        raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

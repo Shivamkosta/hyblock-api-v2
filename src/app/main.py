@@ -8,6 +8,7 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 
 from src.app.api.v2.routers import router as v2_router
 from src.app.core.database import get_collection_instance
@@ -37,10 +38,27 @@ app = FastAPI(
     title="Professional API",
     description=description,
     version="2.0.0",
-    docs_url="/v2/doc",
-    redoc_url="/v2/api-explorer",
     openapi_url="/v2/openapi.json",
 )
+
+
+# Custom docs route with favicon
+@app.get("/v2/api-explorer", include_in_schema=False)
+async def custom_redoc_ui_html():
+    return get_redoc_html(
+        openapi_url="/v2/openapi.json",
+        title="Hyblock API Documentation",
+        redoc_favicon_url="https://hyblockcapital.com/favicon.ico",
+    )
+
+
+@app.get("/v2/doc", include_in_schema=False)
+async def custom_swagger_ui_html():
+    return get_swagger_ui_html(
+        openapi_url="/v2/openapi.json",
+        title="Hyblock API Documentation",
+        swagger_favicon_url="https://hyblockcapital.com/favicon.ico",
+    )
 
 
 @app.middleware("http")

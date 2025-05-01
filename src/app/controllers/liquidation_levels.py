@@ -2,7 +2,6 @@ import asyncio
 import copy
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import Any
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
@@ -66,17 +65,16 @@ def accumulate_liquidation_levels(data, anchor_period="1h", keys=None):
     return data
 
 
-def get_total_size_and_count(data: list[list[dict[str, Any]]]):
-    result = defaultdict(lambda: {"totalSize": 0, "totalCount": 0})
+def get_total_size_and_count(data):
+    result = defaultdict(lambda: {"totalCount": 0, "totalSize": 0.0})
 
-    for sublist in data:
-        for item in sublist:
-            timestamp = item["openDate"]
-            result[timestamp]["totalSize"] += item["totalSize"]
-            result[timestamp]["totalCount"] += item["totalCount"]
+    for priority_group in data:  # high, medium, low
+        for entry in priority_group:
+            open_date = entry["openDate"]
+            result[open_date]["totalCount"] += entry["totalCount"]
+            result[open_date]["totalSize"] += entry["totalSize"]
 
-    # Convert to a sorted list
-    return sorted([{"_id": k, "totalSize": v["totalSize"], "totalCount": v["totalCount"]} for k, v in result.items()], key=lambda x: x["_id"])
+    return [{"openDate": open_date, "totalCount": values["totalCount"], "totalSize": values["totalSize"]} for open_date, values in sorted(result.items())]
 
 
 def calculate_differences(longs_data):
@@ -85,12 +83,11 @@ def calculate_differences(longs_data):
     for data in longs_data:
         temp_prev_total_size = data["totalSize"]
         temp_prev_total_count = data["totalCount"]
-        data["openDate"] = data["_id"]
+        data["openDate"] = data["openDate"]
         data["totalSize"] = data["totalSize"] - prev_total_size
         data["totalCount"] = data["totalCount"] - prev_total_count
         prev_total_size = temp_prev_total_size
         prev_total_count = temp_prev_total_count
-        del data["_id"]
 
     return longs_data
 
@@ -157,7 +154,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             short = get_total_size_and_count(short_data)
             long_diff = calculate_differences(long)
             short_diff = calculate_differences(short)
-
             final_result = calculate_delta(long_diff, short_diff)
             # final_result = accumulate_liquidation_levels(delta_result, params.anchor, aggregation_fields)
             final_result.pop(0)
