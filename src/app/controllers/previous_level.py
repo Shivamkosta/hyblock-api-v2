@@ -27,6 +27,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args = construct_args(
             params, field_mapper, Indicators.PDL.value if request.scope["path"] == "/v2/pdLevels" else Indicators.PWL.value if request.scope["path"] == "/v2/pwLevels" else Indicators.PML.value
         ) | {"aggregation_fields": aggregation_fields, "type": type}
+        args["collection_intervals"] = {"1m", "5m", "15m", "1h", "4h", "1d"}
+        args["path"] = request.scope["path"]
 
         # Fetch from Redis
         redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]

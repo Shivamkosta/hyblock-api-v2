@@ -178,3 +178,22 @@ POSITION = ["long", "short"]
 LIQ_LEVERAGE = ["25", "50", "100"]
 
 SCALING = ["relativemax"]
+
+SNAPSHOT_BASE_PATH = {
+    "/v2/globalAccounts",
+    "/v2/anchoredGlobalAccounts",
+    "/v2/fearAndGreed",
+    "/v2/stablecoinPremiumP2P",
+    "/v2/pdLevels",
+    "/v2/pmLevels",
+    "/v2/pwLevels",
+    "/v2/topTraderAccounts",
+    "/v2/topTraderPositions",
+    "/v2/anchoredTopTraderAccounts",
+    "/v2/anchoredTopTraderPositions",
+    "/v2/trueRetailLongShort",
+    "/v2/whaleRetailDelta",
+    "/v2/averageLeverageUsed",
+    "/v2/averageLeverageDelta",
+    "/v2/marginLendingRatio",
+}

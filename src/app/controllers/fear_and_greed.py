@@ -21,6 +21,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         field_mapper = {"value": ("$last", 0)}
         args = construct_args(params, field_mapper, Indicators.FNG.value)
         args["symbol"] = get_symbol(args["exchange"], params.coin)
+        args["collection_intervals"] = {"1m", "5m", "15m", "1h", "4h", "1d"}
+        args["path"] = request.scope["path"]
+
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)
 

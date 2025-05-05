@@ -2,7 +2,7 @@ import logging
 import traceback
 from datetime import datetime, timedelta
 
-from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS
+from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS, SNAPSHOT_BASE_PATH
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Dbs, Indicators
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -108,7 +108,20 @@ def get_orderbook_pipeline(args, db_start_date):
 
 
 def get_condition(args, db_start_date: int):
-    effective_seconds = INTERVALS[args["timeframe"]] - (60 if "m" in args["timeframe"] else 3600)
+    global effective_seconds
+    timeframe_seconds = INTERVALS[args["timeframe"]]
+    collection_intervals = args.get("collection_intervals", {"1m"})
+    offset = 60 if "m" in args["timeframe"] else 3600
+    if args.get("path") in SNAPSHOT_BASE_PATH:
+        if args["timeframe"] in collection_intervals:
+            effective_seconds = 0
+        elif args["timeframe"] == "1h":
+            effective_seconds = timeframe_seconds - offset
+        else:
+            effective_seconds = timeframe_seconds
+    else:
+        effective_seconds = INTERVALS[args["timeframe"]] - offset
+
     end_time = datetime.fromtimestamp(args["endTime"]) + timedelta(seconds=effective_seconds)
     pipeline = {
         "$match": {
@@ -137,6 +150,7 @@ def get_condition(args, db_start_date: int):
 
 
 async def get_db_data(args, db_start_date: int | None):
+    global effective_seconds
     try:
         if db_start_date is None:
             return []
@@ -144,10 +158,13 @@ async def get_db_data(args, db_start_date: int | None):
         pipeline = get_orderbook_pipeline(args, db_start_date) if args["indicator"] == Indicators.BID_ASK.value else get_pipeline(args, db_start_date)
         response = await db_collection.aggregate(pipeline).to_list(None)
         sorted_data = sorted(response[0]["data"], key=lambda x: x["_id"])
+        collection_intervals = args.get("collection_intervals", {"1m", "1h"})
         effective_seconds = INTERVALS[args["timeframe"]] - (60 if "m" in args["timeframe"] else 3600)
+
         if not sorted_data:
             return []
-        if args["timeframe"].value not in {"1m", "1h"} and (args.get("path") not in {"/v2/liquidation"}):
+
+        if args["timeframe"].value not in collection_intervals and (args.get("path") not in {"/v2/liquidation"}):
             last_item = response[0]["last_item"][0]["ts"]
             if int(last_item.timestamp()) - int(sorted_data[-1]["_id"].timestamp()) != effective_seconds:
                 sorted_data.pop()

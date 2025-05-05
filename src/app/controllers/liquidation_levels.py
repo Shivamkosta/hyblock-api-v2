@@ -154,6 +154,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             short = get_total_size_and_count(short_data)
             long_diff = calculate_differences(long)
             short_diff = calculate_differences(short)
+            # print(long_diff)
             final_result = calculate_delta(long_diff, short_diff)
             # final_result = accumulate_liquidation_levels(delta_result, params.anchor, aggregation_fields)
             final_result.pop(0)

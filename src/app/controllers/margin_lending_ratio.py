@@ -21,6 +21,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         field_mapper = {"marginLendingRatio": ("$last", 0)}
         args = construct_args(params, field_mapper, Indicators.OKX_MLR.value)
         args["symbol"] = get_symbol(args["exchange"], params.coin)
+        args["collection_intervals"] = {"5m"}
+        args["path"] = request.scope["path"]
+
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)
 

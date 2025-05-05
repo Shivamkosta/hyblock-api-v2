@@ -58,6 +58,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         args = construct_args(params, field_mapper, Indicators.GLSA.value)
         args["symbol"] = get_symbol(args["exchange"], params.coin)
+        args["collection_intervals"] = {"5m"}
+        args["path"] = request.scope["path"]
+
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)
 
