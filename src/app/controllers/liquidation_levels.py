@@ -96,16 +96,47 @@ def calculate_delta(long, short):
     return list(map(lambda l, s: {"openDate": l["openDate"], "totalSize": l["totalSize"] - s["totalSize"], "totalCount": l["totalCount"] - s["totalCount"]}, long, short))
 
 
-PATHS = {"/v2/anchoredCLLCD", "/v2/anchoredCLLSD"}
+def format_liquidation_data(path, long, short, delta):
+    key_map = {
+        "/v2/anchoredLiqLevelsCount": "totalCount",
+        "/v2/anchoredLiqLevelsSize": "totalSize"
+    }
+
+    if path not in key_map:
+        raise ValueError("Invalid path")
+
+    key = key_map[path]
+
+    # Create dictionaries for fast lookup by openDate
+    long_dict = {item['openDate']: item[key] for item in long}
+    short_dict = {item['openDate']: item[key] for item in short}
+    delta_dict = {item['openDate']: item[key] for item in delta}
+
+    # Get all unique openDates
+    all_dates = sorted(set(long_dict) | set(short_dict) | set(delta_dict))
+
+    # Build merged output
+    result = []
+    for date in all_dates:
+        result.append({
+            "openDate": date,
+            f"longLiqLevel{'Count' if key == 'totalCount' else 'Size'}": long_dict.get(date, 0),
+            f"shortLiqLevel{'Count' if key == 'totalCount' else 'Size'}": short_dict.get(date, 0),
+            f"liqLevel{'Count' if key == 'totalCount' else 'Size'}Delta": delta_dict.get(date, 0),
+        })
+
+    return result
+
+
+PATHS = {"/v2/anchoredLiqLevelsCount", "/v2/anchoredLiqLevelsSize"}
 META_TYPES = ["high", "medium", "low"]
 INDICATORS = [Indicators.LIQ_LLLA.value, Indicators.LIQ_LLSA.value]
 COLLECTION_NAME = {Indicators.LIQ_LLLA.value: "long", Indicators.LIQ_LLSA.value: "short"}
 
-
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
     global meta_type, final_result
     try:
-        field_mapper = {"totalSize": ("$last", 0), "totalCount": ("$last", 2)}
+        field_mapper = {"totalSize": ("$first", 0), "totalCount": ("$first", 2)}
         params.startTime = params.startTime - INTERVALS[params.timeframe]
         args = construct_args(params, field_mapper, Indicators.LIQ_LLLA.value) | {"aggregation_fields": aggregation_fields}
         if request.scope["path"] in PATHS:
@@ -142,10 +173,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             for db_data in db_datas:
                 background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
 
-            db_data = [sorted(inner_list, key=lambda x: x["_id"]) for inner_list in db_datas]
-
+            # db_data = [sorted(inner_list, key=lambda x: x["_id"]) for inner_list in db_datas]
             # Merge and aggregate data
-            merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_data)]
+            merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
 
             # Separate long_data and short_data based on index
             long_data = [merged_data[i] for i in [0, 2, 4]]
@@ -154,8 +184,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             short = get_total_size_and_count(short_data)
             long_diff = calculate_differences(long)
             short_diff = calculate_differences(short)
-            # print(long_diff)
-            final_result = calculate_delta(long_diff, short_diff)
+            delta = calculate_delta(long_diff, short_diff)
+            final_result = format_liquidation_data(request.scope['path'], long_diff, short_diff, delta)
             # final_result = accumulate_liquidation_levels(delta_result, params.anchor, aggregation_fields)
             final_result.pop(0)
 
@@ -190,7 +220,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 db_data_promise.append(get_db_data({**args}, db_start_date))
                 i += 1
             db_datas = await asyncio.gather(*db_data_promise)
-
             # updating redis with new db data
             for db_data in db_datas:
                 background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
