@@ -53,8 +53,7 @@ class LiquidationLevelsSize(BaseModel):
     liqLevelSizeDelta: float
 
     class Config:
-        json_schema_extra = {"example": {"openDate": 1698326940, "longLiqLevelSize": 2500000, "shortLiqLevelSize": 1000000,
-                                         "liqLevelSizeDelta": 1000000}}
+        json_schema_extra = {"example": {"openDate": 1698326940, "longLiqLevelSize": 2500000, "shortLiqLevelSize": 1000000, "liqLevelSizeDelta": 1000000}}
 
 
 class LiquidationLevelsSizeResponse(BaseModel):

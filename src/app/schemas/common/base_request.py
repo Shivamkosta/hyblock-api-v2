@@ -78,6 +78,7 @@ class BaseRequestModel(BaseModel):
             "coin": values["coin"].lower(),
         }
 
-    class Config:
-        min_ancestry_length = 1
-        ancestry_strip_whitespace = True
+    # class Config:
+    #     min_ancestry_length = 1
+    #     ancestry_strip_whitespace = True
+    model_config = {"str_strip_whitespace": True, "validate_default": True}

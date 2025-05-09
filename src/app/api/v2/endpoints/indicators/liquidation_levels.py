@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from src.app.controllers.liquidation_levels import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.liquidation_levels import LiquidationLevelsCountResponse, LiquidationLevelsDeltaCountAndSizeRequest, LiquidationLevelsRequest, LiquidationLevelsSizeResponse
+from src.app.schemas.liquidation_levels import LiquidationLevelsCountResponse, LiquidationLevelsDeltaCountAndSizeRequest, LiquidationLevelsSizeResponse
 
 # anchored_liq_levels_count_router = APIRouter()
 #
@@ -61,7 +61,7 @@ async def anchored_liq_levels_count_delta_handler(
 ):
     try:
         params = params or Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
-        return await get_data(request, params, background_tasks, aggregation_fields=["totalCount", "totalSize"])
+        return await get_data(request, params, background_tasks, aggregation_fields=["longLiqLevelCount", "shortLiqLevelCount", "liqLevelCountDelta"])
     except HTTPException:
         raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -82,6 +82,6 @@ async def anchored_liq_levels_size_delta_handler(
 ):
     try:
         params = params or Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
-        return await get_data(request, params, background_tasks, aggregation_fields=["totalSize"])
+        return await get_data(request, params, background_tasks, aggregation_fields=["longLiqLevelSize", "shortLiqLevelSize", "liqLevelSizeDelta"])
     except HTTPException:
         raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

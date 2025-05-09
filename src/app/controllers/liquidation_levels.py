@@ -29,8 +29,6 @@ def accumulate_liquidation_levels(data, anchor_period="1h", keys=None):
     :param keys: List of keys to accumulate (e.g., ['totalCount', 'totalSize']).
     :return: Modified list with accumulated values for specified keys.
     """
-    if keys is None:
-        keys = ["totalCount"]  # Default key if none provided
 
     anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
     period_seconds = anchor_seconds.get(anchor_period, 3600)  # Default to 1 hour if invalid
@@ -97,10 +95,7 @@ def calculate_delta(long, short):
 
 
 def format_liquidation_data(path, long, short, delta):
-    key_map = {
-        "/v2/anchoredLiqLevelsCount": "totalCount",
-        "/v2/anchoredLiqLevelsSize": "totalSize"
-    }
+    key_map = {"/v2/anchoredLiqLevelsCount": "totalCount", "/v2/anchoredLiqLevelsSize": "totalSize"}
 
     if path not in key_map:
         raise ValueError("Invalid path")
@@ -108,22 +103,23 @@ def format_liquidation_data(path, long, short, delta):
     key = key_map[path]
 
     # Create dictionaries for fast lookup by openDate
-    long_dict = {item['openDate']: item[key] for item in long}
-    short_dict = {item['openDate']: item[key] for item in short}
-    delta_dict = {item['openDate']: item[key] for item in delta}
+    long_dict = {item["openDate"]: item[key] for item in long}
+    short_dict = {item["openDate"]: item[key] for item in short}
+    delta_dict = {item["openDate"]: item[key] for item in delta}
 
     # Get all unique openDates
     all_dates = sorted(set(long_dict) | set(short_dict) | set(delta_dict))
 
     # Build merged output
-    result = []
-    for date in all_dates:
-        result.append({
+    result = [
+        {
             "openDate": date,
             f"longLiqLevel{'Count' if key == 'totalCount' else 'Size'}": long_dict.get(date, 0),
             f"shortLiqLevel{'Count' if key == 'totalCount' else 'Size'}": short_dict.get(date, 0),
             f"liqLevel{'Count' if key == 'totalCount' else 'Size'}Delta": delta_dict.get(date, 0),
-        })
+        }
+        for date in all_dates
+    ]
 
     return result
 
@@ -132,11 +128,13 @@ PATHS = {"/v2/anchoredLiqLevelsCount", "/v2/anchoredLiqLevelsSize"}
 META_TYPES = ["high", "medium", "low"]
 INDICATORS = [Indicators.LIQ_LLLA.value, Indicators.LIQ_LLSA.value]
 COLLECTION_NAME = {Indicators.LIQ_LLLA.value: "long", Indicators.LIQ_LLSA.value: "short"}
+temp_timeframe = {"1h", "4h", "1d"}
+
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
     global meta_type, final_result
     try:
-        field_mapper = {"totalSize": ("$first", 0), "totalCount": ("$first", 2)}
+        field_mapper = {"totalSize": ("$last", 0), "totalCount": ("$last", 2)}
         params.startTime = params.startTime - INTERVALS[params.timeframe]
         args = construct_args(params, field_mapper, Indicators.LIQ_LLLA.value) | {"aggregation_fields": aggregation_fields}
         if request.scope["path"] in PATHS:
@@ -147,7 +145,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                         "exchange": params.exchange,
                         "type": meta_type,
                         "indicator": indicator,
-                        "collection_name": f"liquidation_levels_{COLLECTION_NAME[indicator]}",
+                        "collection_name": f"liquidation_levels_{COLLECTION_NAME[indicator]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[indicator]}",
                         "symbol": get_symbol(params.exchange, params.coin),
                     }
                 )
@@ -164,7 +162,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                     args["symbol"] = get_symbol(",".join(params.exchange), params.coin)
                     args["type"] = meta_type
                     args["indicator"] = indicator
-                    args["collection_name"] = f"liquidation_levels_{COLLECTION_NAME[indicator]}"
+                    args["collection_name"] = f"liquidation_levels_{COLLECTION_NAME[indicator]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[indicator]}"
                     db_start_date = find_first_missing_date(redis_data, args)
                     db_data_promise.append(get_db_data({**args}, db_start_date))
             db_datas = await asyncio.gather(*db_data_promise)
@@ -185,8 +183,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             long_diff = calculate_differences(long)
             short_diff = calculate_differences(short)
             delta = calculate_delta(long_diff, short_diff)
-            final_result = format_liquidation_data(request.scope['path'], long_diff, short_diff, delta)
-            # final_result = accumulate_liquidation_levels(delta_result, params.anchor, aggregation_fields)
+            data = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)
+            final_result = accumulate_liquidation_levels(data, params.anchor, aggregation_fields)
             final_result.pop(0)
 
         if request.scope["path"] in {"/v2/anchoredLLC", "/v2/anchoredLLS"}:
