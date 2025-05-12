@@ -32,17 +32,29 @@ class LiquidationLevelsDeltaCountAndSizeRequest(BaseRequestModel):
     pass
 
 
-class AnchoredLiquidationLevelsCount(BaseModel):
+class LiquidationLevelsCount(BaseModel):
     openDate: int
-    totalCount: float
+    longLiqLevelCount: float
+    shortLiqLevelCount: float
+    liqLevelCountDelta: float
 
     class Config:
-        json_schema_extra = {"example": {"openDate": 1698326940, "totalCount": 84}}
+        json_schema_extra = {"example": {"openDate": 1698326940, "longLiqLevelCount": 44, "shortLiqLevelCount": 40, "liqLevelCountDelta": 4}}
 
 
-class AnchoredLiquidationLevelsSize(BaseModel):
+class LiquidationLevelsCountResponse(BaseModel):
+    data: list[LiquidationLevelsCount]
+
+
+class LiquidationLevelsSize(BaseModel):
     openDate: int
-    totalSize: float
+    longLiqLevelSize: float
+    shortLiqLevelSize: float
+    liqLevelSizeDelta: float
 
     class Config:
-        json_schema_extra = {"example": {"openDate": 1698326940, "totalSize": 13639435230.2304}}
+        json_schema_extra = {"example": {"openDate": 1698326940, "longLiqLevelSize": 2500000, "shortLiqLevelSize": 1000000, "liqLevelSizeDelta": 1000000}}
+
+
+class LiquidationLevelsSizeResponse(BaseModel):
+    data: list[LiquidationLevelsSize]

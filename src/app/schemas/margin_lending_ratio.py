@@ -16,3 +16,7 @@ class MarginLendingRatio(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1691659200, "marginLendingRatio": 13.7318}}
+
+
+class MarginLendingRatioResponse(BaseModel):
+    data: list[MarginLendingRatio]

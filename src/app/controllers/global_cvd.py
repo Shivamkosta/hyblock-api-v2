@@ -68,7 +68,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     # Merge and aggregate data
     merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
     agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
-
     if request.scope["path"] == "/v2/volumeDelta":
         for idx, data in enumerate(agg_data):
             agg_data[idx]["volumeDelta"] = data["buyVolume"] - data["sellVolume"]
@@ -77,4 +76,4 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     if request.scope["path"] == "/v2/anchoredCVD":
         agg_data = accumulate_volume_delta(agg_data, params.anchor)
     background_tasks.add_task(logger, request, params, 200)
-    return agg_data
+    return {"data": agg_data}

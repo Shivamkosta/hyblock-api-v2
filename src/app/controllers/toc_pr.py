@@ -59,10 +59,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
                     item["participation_ratio"] = participation_ratio if -1 <= participation_ratio <= 1 else 0
 
         background_tasks.add_task(logger, request, params, 200)
-        return agg_data
+        return {"data": agg_data}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

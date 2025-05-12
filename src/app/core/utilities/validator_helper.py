@@ -34,7 +34,7 @@ def validate_exchange_and_coin(
         else:
             exchange_list = list(exchange_coin_info.keys())
     if not is_multi_exchange and (len(exchange_list) > 1 or len(params.coin.split(",")) > 1):
-        raise_http_exception(
+        return raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
             message="Multiple exchanges or coins are not allowed. Please provide only one exchange and one coin.",
@@ -43,10 +43,10 @@ def validate_exchange_and_coin(
         exchange = exchange.strip()
         normalized_exchange = exchange.replace("_", "") if exchange == "okx_qtrly" else exchange
         if normalized_exchange not in exchange_coin_info:
-            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{exchange}' for this API.")
+            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{exchange}' for this API.")
 
         if params.coin not in exchange_coin_info[normalized_exchange]:
-            raise_http_exception(
+            return raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
                 message=f"Invalid coin: '{params.coin}' for exchange '{exchange}'.",
@@ -56,7 +56,7 @@ def validate_exchange_and_coin(
 
 
 def validate_wbtc_req(member: str):
-    if member not in CatalogLoader.get_wbtc_members():
+    if member not in CatalogLoader.get_wbtc_members() and member != "all":
         raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
@@ -65,11 +65,20 @@ def validate_wbtc_req(member: str):
 
 
 def validate_leaderboard_req(user: str):
-    if user not in CatalogLoader.get_leaderboard_users():
+    if user not in CatalogLoader.get_leaderboard_users() and user != "all":
         raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
             message=f"Invalid leaderboard user: '{user}'.",
+        )
+
+
+def validate_endpoint_req(endpoint_name: str):
+    if endpoint_name not in CatalogLoader.get_endpoint_names():
+        raise_http_exception(
+            status_code=422,
+            error_code="INVALID_INPUT",
+            message=f"Invalid endpoint name: '{endpoint_name}'.",
         )
 
 
@@ -108,6 +117,8 @@ def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:
         validate_wbtc_req(params.member)
     if hasattr(params, "user"):
         validate_leaderboard_req(params.user)
+    if hasattr(params, "endpoint_name"):
+        validate_endpoint_req(params.endpoint_name)
 
     api_name = request.url.path.strip("/").split("/")[1]
     exchange_coin_info = CatalogLoader.get_catalog(api_name)

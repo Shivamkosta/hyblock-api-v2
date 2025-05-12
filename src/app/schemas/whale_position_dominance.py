@@ -14,3 +14,7 @@ class WhalePositionDominance(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1736232600, "whale_position_dominance": 17.020000000000003}}
+
+
+class WhalePositionDominanceResponse(BaseModel):
+    data: list[WhalePositionDominance]

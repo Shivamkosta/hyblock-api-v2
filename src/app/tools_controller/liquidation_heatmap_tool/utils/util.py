@@ -191,19 +191,24 @@ def comparator(price, traversed_index, level_type, trade_data):
     return False
 
 
+lvg_mapper = {"l1": 0, "l2": 1, "l3": 2, "l4": 3, "l5": 4}
+
+
 def find_level_intersecting_candle_index(trade_data, next_greater_index, level_type, args, result):
     vol_type = "buyVolume"
     if level_type == "short":
         vol_type = "sellVolume"
     ohlc_trade = args["ohlcgraph_trade_data"]["data"]
     ohlc_len = len(ohlc_trade["x"])
-
+    lvg_set = {lvg_mapper[lvg] for lvg in args["leverage"]}
     for trade in trade_data:
         scaling_factor = RELATIVE_SCALING_FACTOR[trade["exchange"]]
         if args["scaling"] == "max":
             scaling_factor = 1
         for index, level_prices in enumerate(trade["data"][level_type]):
-            for liq_price in level_prices:
+            for liq_lvl_idx, liq_price in enumerate(level_prices):
+                if liq_lvl_idx not in lvg_set:
+                    continue
                 target_buckt_index = find_bucket_index(args["resultant_y"], liq_price, args["bucketSize"])
                 bucket_price = args["resultant_y"][target_buckt_index]
                 traversed_index = trade["data"]["ohlc_indexes"][index] + 1

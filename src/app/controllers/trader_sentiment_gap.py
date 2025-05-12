@@ -14,9 +14,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         request_2 = Request({"type": "http", "method": "GET", "path": "/v2/trueRetailLongShort", "headers": []})
 
         response = await asyncio.gather(top_trader_acc_data(request_1, params, background_tasks), true_retail_data(request_2, params, background_tasks))
-        tta = sorted(response[0], key=lambda x: x["openDate"])
-        trls = sorted(response[1], key=lambda x: x["openDate"])
-
+        tta = response[0]["data"]
+        trls = response[1]["data"]
         result = []
         i, j = 0, 0
 
@@ -28,23 +27,16 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
                 result.append({**trls[j], "trader_sentiment_gap": 0.0})
                 j += 1
             else:
-                merged_entry = {**tta[i], **trls[j], "trader_sentiment_gap": tta[i]["longAccountPct"] - trls[j]["longAccountPct"]}
+                merged_entry = {**tta[i], **trls[j], "trader_sentiment_gap": tta[i]["longPct"] - trls[j]["shortPct"]}
                 result.append(merged_entry)
                 i += 1
                 j += 1
 
-        while i < len(tta):
-            result.append({**tta[i], "trader_sentiment_gap": 0.0})
-            i += 1
-        while j < len(trls):
-            result.append({**trls[j], "trader_sentiment_gap": 0.0})
-            j += 1
-
         background_tasks.add_task(logger, request, params, 200)
-        return result
+        return {"data": result}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

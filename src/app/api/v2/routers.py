@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from src.app.api.v2.endpoints.indicators import bot_tracker, funding_rate, klines
 from src.app.api.v2.endpoints.indicators.bvol_dvol import bvol_router, dvol_router
+from src.app.api.v2.endpoints.indicators.data_availability import data_availability
 from src.app.api.v2.endpoints.indicators.fear_and_greed import fear_and_greed_router
 from src.app.api.v2.endpoints.indicators.global_accounts import anchored_global_accounts_router, global_accounts_router
 from src.app.api.v2.endpoints.indicators.global_cvd import anchored_cvd_router, buy_volume_router, sell_volume_router, volume_delta_router
@@ -13,9 +14,7 @@ from src.app.api.v2.endpoints.indicators.liquidation_heatmap import liquidation_
 from src.app.api.v2.endpoints.indicators.liquidation_level_tool import cumulative_liq_level_router, liquidation_levels_router
 from src.app.api.v2.endpoints.indicators.liquidation_levels import (
     anchored_liq_levels_count_delta_router,
-    anchored_liq_levels_count_router,
     anchored_liq_levels_size_delta_router,
-    anchored_liq_levels_size_router,
 )
 from src.app.api.v2.endpoints.indicators.margin_lending_ratio import margin_lending_ratio_router
 from src.app.api.v2.endpoints.indicators.open_interest import anchored_oi_delta_router, open_interest_delta_router, open_interest_router
@@ -25,7 +24,7 @@ from src.app.api.v2.endpoints.indicators.previous_level import previous_level_ro
 from src.app.api.v2.endpoints.indicators.slippage import slippage_router
 from src.app.api.v2.endpoints.indicators.toc_pr import participation_ratio_router, transfer_of_contracts_router
 from src.app.api.v2.endpoints.indicators.top_trader_avgerage_leverage import average_leverage_delta_router, average_leverage_used_router
-from src.app.api.v2.endpoints.indicators.toptrader import top_trader_acc_router, top_trader_pos_router
+from src.app.api.v2.endpoints.indicators.toptrader import anchored_top_trader_acc_router, anchored_top_trader_pos_router, top_trader_acc_router, top_trader_pos_router
 from src.app.api.v2.endpoints.indicators.trader_sentiment_gap import trader_sentiment_gap_router
 from src.app.api.v2.endpoints.indicators.true_retail_long_short import true_retail_long_short_router
 from src.app.api.v2.endpoints.indicators.user_bot_ratio import user_bot_ratio_router
@@ -49,6 +48,8 @@ router.include_router(funding_rate.router, prefix="/fundingRate", tags=["Funding
 
 router.include_router(top_trader_acc_router, prefix="/topTraderAccounts", tags=["Longs & Shorts"])
 router.include_router(top_trader_pos_router, prefix="/topTraderPositions", tags=["Longs & Shorts"])
+router.include_router(anchored_top_trader_acc_router, prefix="/anchoredTopTraderAccounts", tags=["Longs & Shorts"])
+router.include_router(anchored_top_trader_pos_router, prefix="/anchoredTopTraderPositions", tags=["Longs & Shorts"])
 
 
 router.include_router(routers["bid_ask"], prefix="/bidAsk", tags=["Orderbook"])
@@ -81,6 +82,7 @@ router.include_router(anchored_oi_delta_router, prefix="/anchoredOIDelta", tags=
 
 router.include_router(bvol_router, prefix="/bvol", tags=["Options"])
 router.include_router(dvol_router, prefix="/dvol", tags=["Options"])
+router.include_router(data_availability, prefix="/dataAvailability", tags=["Options"])
 
 
 router.include_router(margin_lending_ratio_router, prefix="/marginLendingRatio", tags=["Sentiment"])
@@ -106,10 +108,10 @@ router.include_router(trader_sentiment_gap_router, prefix="/traderSentimentGap",
 
 
 router.include_router(global_liquidation_router, prefix="/liquidation", tags=["Liquidity"])
-router.include_router(anchored_liq_levels_count_router, prefix="/anchoredLLC", tags=["Liquidity"])
-router.include_router(anchored_liq_levels_size_router, prefix="/anchoredLLS", tags=["Liquidity"])
-router.include_router(anchored_liq_levels_count_delta_router, prefix="/anchoredCLLCD", tags=["Liquidity"])
-router.include_router(anchored_liq_levels_size_delta_router, prefix="/anchoredCLLSD", tags=["Liquidity"])
+# router.include_router(anchored_liq_levels_count_router, prefix="/anchoredLLC", tags=["Liquidity"])
+# router.include_router(anchored_liq_levels_size_router, prefix="/anchoredLLS", tags=["Liquidity"])
+router.include_router(anchored_liq_levels_count_delta_router, prefix="/anchoredLiqLevelsCount", tags=["Liquidity"])
+router.include_router(anchored_liq_levels_size_delta_router, prefix="/anchoredLiqLevelsSize", tags=["Liquidity"])
 router.include_router(average_leverage_used_router, prefix="/averageLeverageUsed", tags=["Liquidity"])
 router.include_router(average_leverage_delta_router, prefix="/averageLeverageDelta", tags=["Liquidity"])
 router.include_router(liquidation_heatmap_router, prefix="/liquidationHeatmap", tags=["Liquidity"])

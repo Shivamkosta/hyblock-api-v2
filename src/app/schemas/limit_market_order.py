@@ -40,3 +40,7 @@ class LimitMarketOrder(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}}
+
+
+class LimitMarketOrderResponse(BaseModel):
+    data: list[LimitMarketOrder]

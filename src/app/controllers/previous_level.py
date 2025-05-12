@@ -27,6 +27,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args = construct_args(
             params, field_mapper, Indicators.PDL.value if request.scope["path"] == "/v2/pdLevels" else Indicators.PWL.value if request.scope["path"] == "/v2/pwLevels" else Indicators.PML.value
         ) | {"aggregation_fields": aggregation_fields, "type": type}
+        args["collection_intervals"] = {"1m", "5m", "15m", "1h", "4h", "1d"}
+        args["path"] = request.scope["path"]
 
         # Fetch from Redis
         redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
@@ -53,10 +55,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         # Merge and aggregate data
         merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
         background_tasks.add_task(logger, request, params, 200)
-        return merged_data[0]
+        return {"data": merged_data[0]}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

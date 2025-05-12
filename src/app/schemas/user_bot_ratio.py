@@ -18,3 +18,7 @@ class UserBotRatio(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1692180900, "users": 1916, "bots": 78022, "ubRatio": 0.9760314243538742}}
+
+
+class UserBotRatioResponse(BaseModel):
+    data: list[UserBotRatio]

@@ -21,3 +21,7 @@ class WBTCMintBurn(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1693540800, "mint": 9984000000, "burn": 0}}
+
+
+class WBTCMintBurnResponse(BaseModel):
+    data: list[WBTCMintBurn]

@@ -2,7 +2,6 @@ import asyncio
 import copy
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import Any
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
@@ -30,8 +29,6 @@ def accumulate_liquidation_levels(data, anchor_period="1h", keys=None):
     :param keys: List of keys to accumulate (e.g., ['totalCount', 'totalSize']).
     :return: Modified list with accumulated values for specified keys.
     """
-    if keys is None:
-        keys = ["totalCount"]  # Default key if none provided
 
     anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
     period_seconds = anchor_seconds.get(anchor_period, 3600)  # Default to 1 hour if invalid
@@ -66,17 +63,16 @@ def accumulate_liquidation_levels(data, anchor_period="1h", keys=None):
     return data
 
 
-def get_total_size_and_count(data: list[list[dict[str, Any]]]):
-    result = defaultdict(lambda: {"totalSize": 0, "totalCount": 0})
+def get_total_size_and_count(data):
+    result = defaultdict(lambda: {"totalCount": 0, "totalSize": 0.0})
 
-    for sublist in data:
-        for item in sublist:
-            timestamp = item["openDate"]
-            result[timestamp]["totalSize"] += item["totalSize"]
-            result[timestamp]["totalCount"] += item["totalCount"]
+    for priority_group in data:  # high, medium, low
+        for entry in priority_group:
+            open_date = entry["openDate"]
+            result[open_date]["totalCount"] += entry["totalCount"]
+            result[open_date]["totalSize"] += entry["totalSize"]
 
-    # Convert to a sorted list
-    return sorted([{"_id": k, "totalSize": v["totalSize"], "totalCount": v["totalCount"]} for k, v in result.items()], key=lambda x: x["_id"])
+    return [{"openDate": open_date, "totalCount": values["totalCount"], "totalSize": values["totalSize"]} for open_date, values in sorted(result.items())]
 
 
 def calculate_differences(longs_data):
@@ -85,12 +81,11 @@ def calculate_differences(longs_data):
     for data in longs_data:
         temp_prev_total_size = data["totalSize"]
         temp_prev_total_count = data["totalCount"]
-        data["openDate"] = data["_id"]
+        data["openDate"] = data["openDate"]
         data["totalSize"] = data["totalSize"] - prev_total_size
         data["totalCount"] = data["totalCount"] - prev_total_count
         prev_total_size = temp_prev_total_size
         prev_total_count = temp_prev_total_count
-        del data["_id"]
 
     return longs_data
 
@@ -99,10 +94,41 @@ def calculate_delta(long, short):
     return list(map(lambda l, s: {"openDate": l["openDate"], "totalSize": l["totalSize"] - s["totalSize"], "totalCount": l["totalCount"] - s["totalCount"]}, long, short))
 
 
-PATHS = {"/v2/anchoredCLLCD", "/v2/anchoredCLLSD"}
+def format_liquidation_data(path, long, short, delta):
+    key_map = {"/v2/anchoredLiqLevelsCount": "totalCount", "/v2/anchoredLiqLevelsSize": "totalSize"}
+
+    if path not in key_map:
+        raise ValueError("Invalid path")
+
+    key = key_map[path]
+
+    # Create dictionaries for fast lookup by openDate
+    long_dict = {item["openDate"]: item[key] for item in long}
+    short_dict = {item["openDate"]: item[key] for item in short}
+    delta_dict = {item["openDate"]: item[key] for item in delta}
+
+    # Get all unique openDates
+    all_dates = sorted(set(long_dict) | set(short_dict) | set(delta_dict))
+
+    # Build merged output
+    result = [
+        {
+            "openDate": date,
+            f"longLiqLevel{'Count' if key == 'totalCount' else 'Size'}": long_dict.get(date, 0),
+            f"shortLiqLevel{'Count' if key == 'totalCount' else 'Size'}": short_dict.get(date, 0),
+            f"liqLevel{'Count' if key == 'totalCount' else 'Size'}Delta": delta_dict.get(date, 0),
+        }
+        for date in all_dates
+    ]
+
+    return result
+
+
+PATHS = {"/v2/anchoredLiqLevelsCount", "/v2/anchoredLiqLevelsSize"}
 META_TYPES = ["high", "medium", "low"]
 INDICATORS = [Indicators.LIQ_LLLA.value, Indicators.LIQ_LLSA.value]
 COLLECTION_NAME = {Indicators.LIQ_LLLA.value: "long", Indicators.LIQ_LLSA.value: "short"}
+temp_timeframe = {"1h", "4h", "1d"}
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
@@ -119,7 +145,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                         "exchange": params.exchange,
                         "type": meta_type,
                         "indicator": indicator,
-                        "collection_name": f"liquidation_levels_{COLLECTION_NAME[indicator]}",
+                        "collection_name": f"liquidation_levels_{COLLECTION_NAME[indicator]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[indicator]}",
                         "symbol": get_symbol(params.exchange, params.coin),
                     }
                 )
@@ -136,7 +162,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                     args["symbol"] = get_symbol(",".join(params.exchange), params.coin)
                     args["type"] = meta_type
                     args["indicator"] = indicator
-                    args["collection_name"] = f"liquidation_levels_{COLLECTION_NAME[indicator]}"
+                    args["collection_name"] = f"liquidation_levels_{COLLECTION_NAME[indicator]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[indicator]}"
                     db_start_date = find_first_missing_date(redis_data, args)
                     db_data_promise.append(get_db_data({**args}, db_start_date))
             db_datas = await asyncio.gather(*db_data_promise)
@@ -145,10 +171,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             for db_data in db_datas:
                 background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
 
-            db_data = [sorted(inner_list, key=lambda x: x["_id"]) for inner_list in db_datas]
-
+            # db_data = [sorted(inner_list, key=lambda x: x["_id"]) for inner_list in db_datas]
             # Merge and aggregate data
-            merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_data)]
+            merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
 
             # Separate long_data and short_data based on index
             long_data = [merged_data[i] for i in [0, 2, 4]]
@@ -157,9 +182,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             short = get_total_size_and_count(short_data)
             long_diff = calculate_differences(long)
             short_diff = calculate_differences(short)
-
-            final_result = calculate_delta(long_diff, short_diff)
-            # final_result = accumulate_liquidation_levels(delta_result, params.anchor, aggregation_fields)
+            delta = calculate_delta(long_diff, short_diff)
+            data = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)
+            final_result = accumulate_liquidation_levels(data, params.anchor, aggregation_fields)
             final_result.pop(0)
 
         if request.scope["path"] in {"/v2/anchoredLLC", "/v2/anchoredLLS"}:
@@ -193,7 +218,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 db_data_promise.append(get_db_data({**args}, db_start_date))
                 i += 1
             db_datas = await asyncio.gather(*db_data_promise)
-
             # updating redis with new db data
             for db_data in db_datas:
                 background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
@@ -207,10 +231,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             final_result.pop(0)
 
         background_tasks.add_task(logger, request, params, 200)
-        return final_result
+        return {"data": final_result}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Internal Server Error",

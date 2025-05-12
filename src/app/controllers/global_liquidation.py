@@ -24,7 +24,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     # Fetch from Redis
     redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(exchange, params.coin)}) for exchange in args["exchanges"]]
     redis_datas = await asyncio.gather(*redis_promise)
-
+    args["path"] = request.scope["path"]
     # fetching the missing data from db
     db_data_promise = []
     for index, redis_data in enumerate(redis_datas):
@@ -43,4 +43,4 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
     agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
     background_tasks.add_task(logger, request, params, 200)
-    return agg_data
+    return {"data": agg_data}

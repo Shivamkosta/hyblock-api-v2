@@ -51,3 +51,7 @@ class VolumeOIProfile(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"startDate": 1678755600, "endDate": 1678842000, "currentPrice": 0.4039, "price": 0.3978, "size": -304510.68803635985}}
+
+
+class VolumeOIProfileResponse(BaseModel):
+    data: list[VolumeOIProfile]

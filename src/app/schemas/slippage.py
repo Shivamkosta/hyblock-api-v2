@@ -23,3 +23,7 @@ class Slippage(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1676286000, "max": 53, "averageMax": 123, "total": -56}}
+
+
+class SlippageResponse(BaseModel):
+    data: list[Slippage]

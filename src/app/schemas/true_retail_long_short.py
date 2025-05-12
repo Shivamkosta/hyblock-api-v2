@@ -15,3 +15,7 @@ class TrueRetailLongShort(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1724315400, "longPct": 54.99499999999999, "shortPct": 45.00500000000001}}
+
+
+class TrueRetailLongShortResponse(BaseModel):
+    data: list[TrueRetailLongShort]

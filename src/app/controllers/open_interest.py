@@ -47,7 +47,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         outer_keys = ["open", "high", "low", "close"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3)}
         args = construct_args(params, field_mapper, Indicators.GLB_OI.value)
-
         # Fetch from Redis
         redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
         redis_datas = await asyncio.gather(*redis_promise)
@@ -82,10 +81,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             agg_data = accumulate_oi_delta(agg_data, params.anchor)
 
         background_tasks.add_task(logger, request, params, 200)
-        return agg_data
+        return {"data": agg_data}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

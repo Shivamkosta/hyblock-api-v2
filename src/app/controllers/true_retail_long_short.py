@@ -24,6 +24,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         }
         args = construct_args(params, field_mapper, Indicators.BINANCE_RALS.value)
         args["symbol"] = get_symbol(args["exchange"], params.coin)
+        args["collection_intervals"] = {"5m"}
+        args["path"] = request.scope["path"]
+
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)
 
@@ -40,16 +43,16 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         else:
             merged_data = normalize_response(redis_data)
 
-        sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
-        for data in sorted_data:
+        for data in merged_data:
             data["longPct"] = data["longAccountPct"]
             data["shortPct"] = data["shortAccountPct"]
+            del data["longAccountPct"], data["shortAccountPct"]
 
         background_tasks.add_task(logger, request, params, 200)
-        return sorted_data
+        return {"data": merged_data}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

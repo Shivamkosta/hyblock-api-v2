@@ -21,6 +21,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         field_mapper = {"marginLendingRatio": ("$last", 0)}
         args = construct_args(params, field_mapper, Indicators.OKX_MLR.value)
         args["symbol"] = get_symbol(args["exchange"], params.coin)
+        args["collection_intervals"] = {"5m"}
+        args["path"] = request.scope["path"]
+
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)
 
@@ -37,13 +40,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         else:
             merged_data = normalize_response(redis_data)
 
-        sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
-
         background_tasks.add_task(logger, request, params, 200)
-        return sorted_data
+        return {"data": merged_data}
 
     except HTTPException:
-        raise_http_exception(
+        return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",

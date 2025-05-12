@@ -31,9 +31,17 @@ class WhaleRetailDelta(BaseModel):
         json_schema_extra = {"example": {"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}}
 
 
+class WhaleRetailDeltaResponse(BaseModel):
+    data: list[WhaleRetailDelta]
+
+
 class AnchoredWhaleRetailDelta(BaseModel):
     openDate: int
     cumulativeWhaleRetailDelta: float
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}}
+
+
+class AnchoredWhaleRetailDeltaResponse(BaseModel):
+    data: list[AnchoredWhaleRetailDelta]

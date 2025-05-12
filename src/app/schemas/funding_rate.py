@@ -24,3 +24,7 @@ class FundingRate(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1665047820, "fundingRate": 0.0001436, "indicativeFundingRate": 0.0007355}}
+
+
+class FundingRateResponse(BaseModel):
+    data: list[FundingRate]

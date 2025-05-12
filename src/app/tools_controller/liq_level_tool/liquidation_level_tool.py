@@ -64,11 +64,7 @@ async def fetch_data(args, background_tasks, request):
 
     mark_liquidation_candles(threshold_list, trade_data)
 
-    close_multiply_coefficient(
-        trade_data,
-        backend_config["backend_config"][args["coin"]][args["exchange"]],
-        args,
-    )
+    close_multiply_coefficient(trade_data, backend_config["backend_config"][args["coin"]][args["exchange"]], args)
     result = []
     calculate(trade_data, args, result, request.scope["path"])
     if request.scope["path"] == "/v2/cumulativeLiqLevel":
@@ -108,8 +104,4 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         return result
 
     except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

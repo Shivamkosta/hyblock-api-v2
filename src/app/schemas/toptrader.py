@@ -1,9 +1,20 @@
+from fastapi import Query
 from pydantic import BaseModel
 
 from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class TTRequest(BaseRequestModel):
+    class Config:
+        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+
+
+class AnchoredTopTraderRequest(BaseRequestModel):
+    anchor: str = Query(
+        default="1d",
+        description="Please enter the anchor period (e.g. 1d, 1h, 4h). If you do not enter any value the default will be '1d'.",
+    )
+
     class Config:
         json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
@@ -16,3 +27,20 @@ class TopTrader(BaseModel):
 
     class Config:
         json_schema_extra = {"example": {"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}}
+
+
+class TopTraderResponse(BaseModel):
+    data: list[TopTrader]
+
+
+class AnchoredTopTraderAccountsPositions(BaseModel):
+    openDate: int
+    cumulativeLongPct: float
+    cumulativeShortPct: float
+
+    class Config:
+        json_schema_extra = {"example": {"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}}
+
+
+class AnchoredTopTraderAccountsPositionsResponse(BaseModel):
+    data: list[AnchoredTopTraderAccountsPositions]

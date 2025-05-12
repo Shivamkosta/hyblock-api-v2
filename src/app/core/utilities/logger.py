@@ -25,12 +25,13 @@ async def get_sqs_client():
 # Main logger function
 async def logger(request: Request, params, status: int):
     try:
+        if not hasattr(request.state, "timestamp"):
+            return
         current_time = int(time.time() * 1000)
         latency_ms = current_time - request.state.timestamp
 
         message = {
             "api_key": request.headers.get("x-api-key"),
-            # "request_id": request.scope["request_id"],
             "response_status": status,
             "path": request.scope["path"],
             "ip": request.client.host,

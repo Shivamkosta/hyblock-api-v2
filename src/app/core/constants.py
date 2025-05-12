@@ -3,16 +3,7 @@ ALLOWED_COINS = ["BTC", "ETH", "XRP", "LTC"]
 ALLOWED_TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "1d", "1w", "1mt"]
 ALLOWED_LIMITS = [5, 10, 20, 50, 100, 200, 500, 1000]
 ANCHORED_SECONDS = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
-BUCKET = {
-    "all": "all",
-    "1": "0To100",
-    "2": "100To1k",
-    "3": "1kTo10k",
-    "4": "10kTo100k",
-    "5": "100kTo1M",
-    "6": "1MTo10M",
-    "7": "10MPlus",
-}
+BUCKET = {"all": "all", "1": "0To100", "2": "100To1k", "3": "1kTo10k", "4": "10kTo100k", "5": "100kTo1M", "6": "1MTo10M", "7": "10MPlus"}
 REVERSE_BUCKET = {"all": "all", "0To100": "1", "100To1k": "2", "1kTo10k": "3", "10kTo100k": "4", "100kTo1M": "5", "1MTo10M": "6", "10MPlus": "7"}
 DEPTH = {
     "quote": "quoteLevel",
@@ -73,7 +64,7 @@ COLLECTION = {
     "GLB_SLP": "global_slippage",
     "FNG": "fear_greed",
     "UBR": "user_bot_ratio",
-    "OKX_P2P": "p2p_premium",
+    "P2P_PREMIUM": "p2p_premium",
     "GLB_NLS": "global_net_long_short",
     "BINANCE_RW": "retail_vs_whale",
     "GLB_LIQ": "global_liquidations",
@@ -84,17 +75,65 @@ COLLECTION = {
     "OKX_TTALU": "top_traders_avg_leverage_used",
 }
 
-DATA_LIMIT_DAYS = {
-    "yearly": {
-        "1m": 1095,
-        "5m": 1095,
-        "15m": 1095,
-        "1h": 1095,
-        "4h": 1095,
-        "1d": 1095,
-    },
-    "monthly": {"1m": 90, "5m": 90, "15m": 90, "1h": 90, "4h": 90, "1d": 90},
+API_COLLECTION = {
+    "slippage": "global_slippage",
+    "buyVolume": "global_cvd",
+    "sellVolume": "global_cvd",
+    "volumeDelta": "global_cvd",
+    "anchoredCVD": "global_cvd",
+    "bidAsk": "orderbook",
+    "bidAskRatio": "orderbook",
+    "bidAskRatioDiff": "orderbook",
+    "bidAskDelta": "orderbook",
+    "combinedBook": "orderbook",
+    "asksIncreaseDecrease": "orderbook",
+    "bidsIncreaseDecrease": "orderbook",
+    "bidsAskSpread": "orderbook",
+    "openInterest": "global_open_interest",
+    "openInterestDelta": "global_open_interest",
+    "anchoredOIDelta": "global_open_interest",
+    "klines": "trade",
+    "botTracker": "global_trade_bot",
+    "transferofcontracts": "global_transfer_of_contracts",
+    "participationratio": "global_transfer_of_contracts",
+    "marketOrderCount": "global_limit_market_orders",
+    "marketOrderAverageSize": "global_limit_market_orders",
+    "limitOrderCount": "global_limit_market_orders",
+    "limitOrderAverageSize": "global_limit_market_orders",
+    "pdLevels": "previous_levels",
+    "pmLevels": "previous_levels",
+    "pwLevels": "previous_levels",
+    "fundingRate": "global_funding_rate",
+    "topTraderAccounts": "top_traders_ls_acc",
+    "anchoredTopTraderAccounts": "top_traders_ls_acc",
+    "topTraderPositions": "top_traders_ls_pos",
+    "anchoredTopTraderPositions": "top_traders_ls_pos",
+    "globalAccounts": "global_long_short",
+    "anchoredGlobalAccounts": "global_long_short",
+    "netLongShort": "global_net_long_short",
+    "netLongShortDelta": "global_net_long_short",
+    "anchoredCLS": "global_net_long_short",
+    "anchoredCLSD": "global_net_long_short",
+    "whaleRetailDelta": "retail_vs_whale",
+    "anchoredWhaleRetailDelta": "retail_vs_whale",
+    "trueRetailLongShort": "true_retail",
+    "bvol": "volatility",
+    "dvol": "volatility",
+    "marginLendingRatio": "margin_lending_ratio",
+    "fearAndGreed": "fear_greed",
+    "userBotRatio": "user_bot_ratio",
+    "stablecoinPremiumP2P": "p2p_premium",
+    "liquidation": "global_liquidations",
+    "averageLeverageUsed": "top_traders_avg_leverage_used",
+    "averageLeverageDelta": "top_traders_avg_leverage_used",
+    "leaderboardNotionalProfit": "leaderboard",
+    "leaderboardROEProfit": "leaderboard",
+    "wbtcMintBurn": "orders",
+    "liquidationHeatmap": "trade",
 }
+
+
+DATA_LIMIT_DAYS = {"yearly": {"1m": 1095, "5m": 1095, "15m": 1095, "1h": 1095, "4h": 1095, "1d": 1095}, "monthly": {"1m": 90, "5m": 90, "15m": 90, "1h": 90, "4h": 90, "1d": 90}}
 
 DATA_LIMIT = {"yearly": "3 years", "monthly": "3 months"}
 
@@ -139,3 +178,22 @@ POSITION = ["long", "short"]
 LIQ_LEVERAGE = ["25", "50", "100"]
 
 SCALING = ["relativemax"]
+
+SNAPSHOT_BASE_PATH = {
+    "/v2/globalAccounts",
+    "/v2/anchoredGlobalAccounts",
+    "/v2/fearAndGreed",
+    "/v2/stablecoinPremiumP2P",
+    "/v2/pdLevels",
+    "/v2/pmLevels",
+    "/v2/pwLevels",
+    "/v2/topTraderAccounts",
+    "/v2/topTraderPositions",
+    "/v2/anchoredTopTraderAccounts",
+    "/v2/anchoredTopTraderPositions",
+    "/v2/trueRetailLongShort",
+    "/v2/whaleRetailDelta",
+    "/v2/averageLeverageUsed",
+    "/v2/averageLeverageDelta",
+    "/v2/marginLendingRatio",
+}
