@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 
 from src.app.api.v2.routers import router as v2_router
+
 from src.app.core.database import get_collection_instance
 from src.app.core.doc import description
 from src.app.core.enums import Dbs
