@@ -1,17 +1,21 @@
 from fastapi import Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class LiquidationLevelsRequest(BaseRequestModel):
-    anchor: str = Query(
-        default="1d",
-        description="Please enter the anchor period (e.g. 1d, 1h, 4h). If you do not enter any value the default will be '1d'.",
+    anchor: str = Field(
+        Query(
+            default="1d",
+            description="Please enter the anchor period (e.g. 1d, 1h, 4h). If you do not enter any value the default will be '1d'.",
+        )
     )
-    level: str = Query(
-        default="longs",
-        description="Please enter the level (e.g. longs, shorts). If you do not enter any value the default will be 'longs'.",
+    level: str = Field(
+        Query(
+            default="longs",
+            description="Please enter the level (e.g. longs, shorts). If you do not enter any value the default will be 'longs'.",
+        )
     )
 
     class Config:
@@ -21,9 +25,11 @@ class LiquidationLevelsRequest(BaseRequestModel):
 
 
 class LiquidationLevelsDeltaCountAndSizeRequest(BaseRequestModel):
-    anchor: str = Query(
-        default="1d",
-        description="Please enter the anchor period (e.g. 1d, 1h, 4h). If you do not enter any value the default will be '1d'.",
+    anchor: str = Field(
+        Query(
+            default="1d",
+            description="Please enter the anchor period (e.g. 1d, 1h, 4h). If you do not enter any value the default will be '1d'.",
+        )
     )
 
     class Config:

@@ -2,6 +2,8 @@ from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel
 
 from src.app.core.config import settings
+from src.app.core.utilities.catalog_loader import CatalogLoader
+from src.app.core.utilities.data_helper import get_default_exchanges
 
 
 # Define schemas for different error responses
@@ -13,7 +15,6 @@ def custom_openapi(app):
     """Customize OpenAPI schema with authentication mechanisms."""
     if app.openapi_schema:
         return app.openapi_schema
-
     openapi_schema = get_openapi(
         title=app.title,
         version=app.version,
@@ -74,6 +75,10 @@ def custom_openapi(app):
 
     # Apply global responses to every endpoint
     for path, methods in openapi_schema["paths"].items():
+        split_path = path.split("/", 2)
+        if split_path[2] in CatalogLoader.get_endpoint_names():
+            index = next((i for i, d in enumerate(methods.get("get", {}).get("parameters")) if d["name"] == "exchange"), -1)
+            methods.get("get", {}).get("parameters")[index]["schema"]["default"] = get_default_exchanges(split_path[2])
         for method in methods:
             if "responses" in openapi_schema["paths"][path][method]:
                 openapi_schema["paths"][path][method]["responses"].update(global_responses)

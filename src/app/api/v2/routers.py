@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from src.app.api.v2.endpoints.indicators import bot_tracker, funding_rate, klines
 from src.app.api.v2.endpoints.indicators.bvol_dvol import bvol_router, dvol_router
+from src.app.api.v2.endpoints.indicators.catalog import catalog_router
 from src.app.api.v2.endpoints.indicators.data_availability import data_availability
 from src.app.api.v2.endpoints.indicators.fear_and_greed import fear_and_greed_router
 from src.app.api.v2.endpoints.indicators.global_accounts import anchored_global_accounts_router, global_accounts_router
@@ -120,6 +121,8 @@ router.include_router(cumulative_liq_level_router, prefix="/cumulativeLiqLevel",
 
 router.include_router(open_interest_profile_router, prefix="/openInterestProfile", tags=["Profile Tool"])
 router.include_router(volume_profile_router, prefix="/volumeProfile", tags=["Profile Tool"])
+
+router.include_router(catalog_router, prefix="/catalog", tags=["Catalog"])
 
 
 @router.get("/ping", summary="Health Check", operation_id="ping_health_check", tags=["System"])
