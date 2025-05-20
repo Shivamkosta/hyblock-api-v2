@@ -210,6 +210,7 @@ SNAPSHOT_BASE_PATH = {
     "/v2/anchoredTopTraderPositions",
     "/v2/trueRetailLongShort",
     "/v2/whaleRetailDelta",
+    "/v2/anchoredWhaleRetailDelta",
     "/v2/averageLeverageUsed",
     "/v2/averageLeverageDelta",
     "/v2/marginLendingRatio",

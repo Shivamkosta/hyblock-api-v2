@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, RootModel
 
 
 class CatalogRequest(BaseModel):
@@ -28,11 +28,8 @@ class CatalogRequest(BaseModel):
     pass
 
 
-class Catalog(BaseModel):
-    exchange: list[str]
-
-    class Config:
-        json_schema_extra = {"example": {"binance": ["btc", "eth"]}}
+class Catalog(RootModel[dict[str, list[str]]]):
+    model_config = {"json_schema_extra": {"example": {"binance": ["btc", "eth"]}}}
 
 
 class CatalogResponse(BaseModel):

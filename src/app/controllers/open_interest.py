@@ -45,16 +45,22 @@ def accumulate_oi_delta(data, anchor_period="1h"):
     return data
 
 
+def compute_oi_delta(entry, current):
+    oi_delta = entry["close"] - entry["open"]
+    return {"cumulativeOIDelta": oi_delta}
+
+
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+    global open_time
     try:
         outer_keys = ["open", "high", "low", "close"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3)}
         args = construct_args(params, field_mapper, Indicators.GLB_OI.value)
-
-        open_time = args["startTime"]
-        period_seconds = ANCHOR_SECONDS[params.anchor]
-        last_anchor_time = open_time - (open_time % period_seconds)
-        args["startTime"] = last_anchor_time
+        if request.scope["path"] == "/v2/anchoredOIDelta":
+            open_time = args["startTime"]
+            period_seconds = ANCHOR_SECONDS[params.anchor]
+            last_anchor_time = open_time - (open_time % period_seconds)
+            args["startTime"] = last_anchor_time
 
         # Fetch from Redis
         redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
@@ -88,7 +94,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         if request.scope["path"] == "/v2/anchoredOIDelta":
             # agg_data = accumulate_oi_delta(agg_data, params.anchor)
-            agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta=lambda e: e["close"] - e["open"], result_key="cumulativeOIDelta", reset_condition=lambda x: x == 0)
+            agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_oi_delta, output_keys=["cumulativeOIDelta"], remove_keys=["close", "open"])
             del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
         background_tasks.add_task(logger, request, params, 200)
         return {"data": agg_data}

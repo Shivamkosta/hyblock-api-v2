@@ -104,7 +104,6 @@ class CatalogLoader:
         db_client_coin_config = await db_client_coin_info.find_one({"_id": coin_map_key})
         supported_exchanges = list(db_client_coin_config.get("precision", {}).keys()) if coin_map_key == "oiprofile" else exchange_info.get("supported_exchange", [])
         catalog = {}
-
         # Populate catalog with supported exchanges
         if coin_map_key == "coin_details":
             catalog = {

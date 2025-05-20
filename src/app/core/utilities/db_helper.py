@@ -117,6 +117,8 @@ def get_condition(args, db_start_date: int):
             effective_seconds = 0
         elif args["timeframe"] == "1h":
             effective_seconds = timeframe_seconds - offset
+        # elif args['timeframe'] == "15m":
+        #     effective_seconds = timeframe_seconds - (offset * 5)
         else:
             effective_seconds = timeframe_seconds
     else:
@@ -160,10 +162,8 @@ async def get_db_data(args, db_start_date: int | None):
         sorted_data = sorted(response[0]["data"], key=lambda x: x["_id"])
         collection_intervals = args.get("collection_intervals", {"1m", "1h"})
         effective_seconds = INTERVALS[args["timeframe"]] - (60 if "m" in args["timeframe"] else 3600)
-
         if not sorted_data:
             return []
-
         if args["timeframe"].value not in collection_intervals and (args.get("path") not in {"/v2/liquidation"}):
             last_item = response[0]["last_item"][0]["ts"]
             if int(last_item.timestamp()) - int(sorted_data[-1]["_id"].timestamp()) != effective_seconds:

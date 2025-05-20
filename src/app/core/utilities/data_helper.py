@@ -83,6 +83,8 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
     if isinstance(params, dict):
         params = DotDict(params)
     timeframe = params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value
+    round_down_timestamp(params.endTime, params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value)
+
     return {
         "exchanges": params.exchange,
         "exchange": params.exchange[0],
@@ -271,55 +273,3 @@ def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_v
                 entry.pop(key, None)
 
     return data
-
-
-# def accumulate_anchor(
-#     data: list[dict],
-#     anchor_period: str,
-#     compute_delta: Callable[[dict], float],
-#     result_key: str,
-#     reset_condition: Optional[Callable[[float], bool]] = None,
-#     align_time: bool = True
-# ) -> list[dict]:
-#     """
-#     Generic function to accumulate delta over anchored time periods.
-#
-#     :param data: List of data points.
-#     :param anchor_period: Period for anchoring ("1h", "4h", "1d").
-#     :param compute_delta: Function that computes the delta from an entry.
-#     :param result_key: Key to store the cumulative result in each entry.
-#     :param reset_condition: Optional callable to reset the delta if condition is met.
-#     :param align_time: Whether to align time to anchor start.
-#     """
-#     period_seconds = ANCHOR_SECONDS[anchor_period]
-#     cumulate_delta = 0
-#     last_anchor_time = None
-#
-#     for idx, entry in enumerate(data):
-#         open_time = entry.get("openDate")
-#         if open_time is None:
-#             continue
-#
-#         if isinstance(open_time, datetime):
-#             timestamp = int(open_time.timestamp())
-#         else:
-#             timestamp = open_time
-#
-#         if align_time:
-#             anchor_time = timestamp - (timestamp % period_seconds)
-#         else:
-#             anchor_time = timestamp
-#
-#         delta = compute_delta(entry)
-#
-#         if last_anchor_time is None or (timestamp - last_anchor_time) >= period_seconds:
-#             cumulate_delta = delta
-#             last_anchor_time = anchor_time
-#         elif reset_condition and reset_condition(cumulate_delta):
-#             cumulate_delta = delta
-#         else:
-#             cumulate_delta += delta
-#
-#         entry[result_key] = cumulate_delta
-#
-#     return data

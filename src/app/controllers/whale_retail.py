@@ -6,7 +6,6 @@ from fastapi import BackgroundTasks, HTTPException, Request
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
-    accumulate_anchor,
     construct_args,
     find_first_missing_date,
     get_symbol,
@@ -40,24 +39,15 @@ def accumulate_whale_retail_delta(data, anchor_period):
             hold_delta_val = delta_val
             cumulate_rwDelta = 0
         else:
-            cumulate_rwDelta = hold_delta_val - delta_val
+            cumulate_rwDelta = delta_val - hold_delta_val
 
         data[idx]["cumulativeWhaleRetailDelta"] = cumulate_rwDelta
 
     return data
 
 
-def compute_rw_delta(entry, hold):
-    delta_val = entry.get("rwValue", 0)
-    if hold is None:
-        return {"cumulativeWhaleRetailDelta": 0, "_hold": delta_val}
-
-    hold_val = hold.get("_hold", 0)
-    delta = hold_val - delta_val if hold_val != 0 else 0
-    return {"cumulativeWhaleRetailDelta": delta, "_hold": hold_val}
-
-
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+    global open_time
     try:
         field_mapper = {"rwValue": ("$last", 0)}
         args = construct_args(params, field_mapper, Indicators.BINANCE_RW.value)
@@ -65,10 +55,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args["collection_intervals"] = {"5m"}
         args["path"] = request.scope["path"]
 
-        open_time = args["startTime"]
-        period_seconds = ANCHOR_SECONDS[params.anchor]
-        last_anchor_time = open_time - (open_time % period_seconds)
-        args["startTime"] = last_anchor_time
+        if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
+            open_time = args["startTime"]
+            period_seconds = ANCHOR_SECONDS[params.anchor]
+            last_anchor_time = open_time - (open_time % period_seconds)
+            args["startTime"] = last_anchor_time
 
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)
@@ -93,8 +84,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
                 data["whaleRetailDelta"] = data["rwValue"]
 
         if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
-            # merged_data = accumulate_whale_retail_delta(merged_data, params.anchor)
-            merged_data = accumulate_anchor(merged_data, anchor_period=params.anchor, compute_delta_fn=compute_rw_delta, output_keys=["cumulativeWhaleRetailDelta", "_hold"], remove_keys=["_hold"])
+            merged_data = accumulate_whale_retail_delta(merged_data, params.anchor)
+            # merged_data = accumulate_anchor(merged_data, anchor_period=params.anchor, compute_delta_fn=compute_rw_delta, output_keys=["cumulativeWhaleRetailDelta", "_hold"], remove_keys=["_hold"])
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
 
         background_tasks.add_task(logger, request, params, 200)
