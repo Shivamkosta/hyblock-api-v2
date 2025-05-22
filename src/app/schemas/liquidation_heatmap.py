@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
+from typing import Optional
 
 from fastapi import Query
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from src.app.core.constants import INTERVALS, LEVERAGE, LOOKBACK_MAPPER
@@ -10,19 +11,23 @@ from src.app.core.utilities.exception_helper import raise_http_exception
 
 
 class LiquidationHeatmapRequest(BaseModel):
-    exchange: str = Query(
-        ...,
-        description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>",
+    exchange: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
+        )
     )
-    coin: str = Query(
-        ...,
-        description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.",
+    coin: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
+        )
     )
-    lookback: Lookback = Query("12h", description="Please select the valid lookback.")
-    leverage: str = Query("all", description="Please enter the valid leverage (e.g. L1, L2, L3, L4, L5).")
-    ohlcgraph: str = Query("", description="Please select the valid OHLCGrapph.")
-    scaling: Scaling = Query("relative", description="Please enter valid scale, (e.g. relative, max)")
-    timestamp: int | None = Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp the default will be the current time (e.g. 1661236020).")
+    lookback: Lookback = Field(Query("12h", description="Please select the valid lookback."))
+    leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. L1, L2, L3, L4, L5)."))
+    ohlcgraph: str = Field(Query("", description="Please select the valid OHLCGrapph."))
+    scaling: Scaling = Field(Query("relative", description="Please enter valid scale, (e.g. relative, max)"))
+    timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp the default will be the current time (e.g. 1661236020)."))
 
     @field_validator("leverage")
     def check_leverage(cls, value: str):

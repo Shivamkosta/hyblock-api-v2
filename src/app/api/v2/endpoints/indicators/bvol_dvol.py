@@ -13,7 +13,7 @@ bvol_router = APIRouter()
     status_code=status.HTTP_200_OK,
     response_model=BvolDvolResponse,
     summary="Get Bvol data",
-    description="Users can use Binanec Volatility Inex to gauge market sentiments, improve risk management, and make more informed trading decisions on Binance Options. A high BVOL indicates that significant price changes are anticipated, while a low BVOL suggests minor price fluctuations are expected.",
+    description="Users can use Binance Volatility Inex to gauge market sentiments, improve risk management, and make more informed trading decisions on Binance Options. A high BVOL indicates that significant price changes are anticipated, while a low BVOL suggests minor price fluctuations are expected.",
     response_description="Request was successful",
 )
 async def bvol_handler(request: Request, background_tasks: BackgroundTasks, params: BvolDvolRequest = Depends(get_validator(BvolDvolRequest, is_multi_exchange=False))):

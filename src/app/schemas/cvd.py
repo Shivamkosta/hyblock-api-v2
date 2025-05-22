@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from src.app.core.constants import BUCKET
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -7,9 +7,11 @@ from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class VolumeRequest(BaseRequestModel):
-    bucket: str = Query(
-        "all",
-        description="You can enter one or multiple buckets with comma separated, you can add the buckets. so if user types in 1,2,3 it will do 1+2+3 as a sum.",
+    bucket: str = Field(
+        Query(
+            "all",
+            description="You can enter one or multiple buckets with comma separated, you can add the buckets. so if user types in 1,2,3 it will do 1+2+3 as a sum.",
+        )
     )
 
     @field_validator("bucket")
@@ -31,13 +33,17 @@ class VolumeRequest(BaseRequestModel):
 
 
 class AnchoredCvdRequest(BaseRequestModel):
-    bucket: str = Query(
-        "all",
-        description="You can enter one or multiple buckets with comma separated, you can add the buckets. so if user types in 1,2,3 it will do 1+2+3 as a sum.",
+    bucket: str = Field(
+        Query(
+            "all",
+            description="You can enter one or multiple buckets with comma separated, you can add the buckets. so if user types in 1,2,3 it will do 1+2+3 as a sum.",
+        )
     )
-    anchor: str = Query(
-        default="1d",
-        description="Please enter the anchor period (e.g. 1d, 1h, 4h). If you do not enter any value the default will be '1d'.",
+    anchor: str = Field(
+        Query(
+            default="1d",
+            description="Please enter the anchor period (e.g. 1d, 1h, 4h). If you do not enter any value the default will be '1d'.",
+        )
     )
 
     @field_validator("bucket")

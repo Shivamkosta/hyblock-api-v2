@@ -1,11 +1,12 @@
 import asyncio
+import bisect
 import copy
 from collections import defaultdict
 from datetime import datetime, timedelta
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
-from src.app.core.constants import INTERVALS
+from src.app.core.constants import ANCHOR_SECONDS, INTERVALS
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -137,6 +138,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         field_mapper = {"totalSize": ("$last", 0), "totalCount": ("$last", 2)}
         params.startTime = params.startTime - INTERVALS[params.timeframe]
         args = construct_args(params, field_mapper, Indicators.LIQ_LLLA.value) | {"aggregation_fields": aggregation_fields}
+        open_time = args["startTime"]
+        period_seconds = ANCHOR_SECONDS[params.anchor]
+        last_anchor_time = open_time - (open_time % period_seconds)
+        args["startTime"] = last_anchor_time
+
         if request.scope["path"] in PATHS:
             redis_promise = [
                 get_redis_data(
@@ -185,6 +191,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             delta = calculate_delta(long_diff, short_diff)
             data = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)
             final_result = accumulate_liquidation_levels(data, params.anchor, aggregation_fields)
+            # final_result = accumulate_anchor(data, anchor_period=params.anchor,
+            #                              compute_delta=lambda e: e["close"] - e["open"], result_key="cumulativeOIDelta",
+            #                              reset_condition=lambda x: x == 0)
+            del final_result[: bisect.bisect_left(final_result, open_time, key=lambda entry: entry["openDate"])]
             final_result.pop(0)
 
         if request.scope["path"] in {"/v2/anchoredLLC", "/v2/anchoredLLS"}:

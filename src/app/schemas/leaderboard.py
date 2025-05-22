@@ -1,13 +1,15 @@
 from fastapi import Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class LeaderBoardRequest(BaseRequestModel):
-    user: str = Query(
-        "all",
-        description="You can enter leaderboard notional roe profit user, By default: all",
+    user: str = Field(
+        Query(
+            "all",
+            description="You can enter leaderboard notional roe profit user, By default: all",
+        )
     )
 
     class Config:

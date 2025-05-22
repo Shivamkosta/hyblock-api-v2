@@ -60,8 +60,6 @@ class Interval(str, Enum):
     ONE_HOUR = "1h"
     FOUR_HOURS = "4h"
     ONE_DAY = "1d"
-    ONE_WEEK = "1w"
-    ONE_MONTH = "1mt"
 
     # ✅ Override `__new__` to make it case-insensitive
     @classmethod

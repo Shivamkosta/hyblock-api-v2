@@ -1,13 +1,13 @@
 from fastapi import Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.app.core.enums import MarketType, TradeType
 from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class SlippageRequest(BaseRequestModel):
-    marketTypes: MarketType = Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals).")
-    tradeType: TradeType = Query(default="all", description="Please select the valid tradeType (e.g. All, Buy, Sell, Delta)")
+    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
+    tradeType: TradeType = Field(Query(default="all", description="Please select the valid tradeType (e.g. All, Buy, Sell, Delta)"))
 
     class Config:
         json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}

@@ -25,6 +25,8 @@ from src.app.core.utilities.exception_helper import raise_http_exception
 async def lifespan(app: FastAPI):
     db_client_exch_info = await get_collection_instance(Dbs.SETTINGS, "professional_apis")
     path_list = await db_client_exch_info.find({"map_key": {"$eq": "coin_details"}}).to_list(None)
+    oi_path = await db_client_exch_info.find_one({"map_key": {"$eq": "oiprofile"}})
+    path_list.append(oi_path)
     exchange_info = {path["_id"]: path for path in path_list}
     catalog_loader = CatalogLoader(exchange_info)
     catalog_loader_promise = [catalog_loader.load_catalog(request_type=path["_id"]) for path in path_list]
