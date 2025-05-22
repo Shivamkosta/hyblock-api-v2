@@ -54,7 +54,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["collection_intervals"] = {"5m"}
         args["path"] = request.scope["path"]
-        args['is_single_coll'] = True
+        args["is_single_coll"] = True
 
         if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
             open_time = args["startTime"]

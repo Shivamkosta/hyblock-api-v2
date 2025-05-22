@@ -19,6 +19,7 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
+
 def compute_volume_delta(entry, _):
     delta = entry["buyVolume"] - entry["sellVolume"]
     return {"cumulativeDelta": delta}

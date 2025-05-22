@@ -1,7 +1,8 @@
-import copy
 import bisect
+import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
+
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -61,7 +62,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["collection_intervals"] = {"5m"}
         args["path"] = request.scope["path"]
-        args['is_single_coll'] = True
+        args["is_single_coll"] = True
         if request.scope["path"] == "/v2/anchoredGlobalAccounts":
             open_time = args["startTime"]
             period_seconds = ANCHOR_SECONDS[params.anchor]

@@ -1,5 +1,6 @@
-import copy
 import bisect
+import copy
+
 from fastapi import BackgroundTasks, HTTPException
 
 from src.app.core.constants import ANCHOR_SECONDS
@@ -70,7 +71,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
         )
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["collection_intervals"] = {"5m"}
-        args['is_single_coll'] = True
+        args["is_single_coll"] = True
         args["path"] = request.scope["path"]
 
         if request.scope["path"] in {"/v2/anchoredTopTraderAccounts", "/v2/anchoredTopTraderPositions"}:

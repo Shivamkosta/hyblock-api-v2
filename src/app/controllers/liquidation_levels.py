@@ -1,6 +1,6 @@
 import asyncio
-import copy
 import bisect
+import copy
 from collections import defaultdict
 from datetime import datetime, timedelta
 
@@ -194,7 +194,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             # final_result = accumulate_anchor(data, anchor_period=params.anchor,
             #                              compute_delta=lambda e: e["close"] - e["open"], result_key="cumulativeOIDelta",
             #                              reset_condition=lambda x: x == 0)
-            del final_result[:bisect.bisect_left(final_result, open_time, key=lambda entry: entry['openDate'])]
+            del final_result[: bisect.bisect_left(final_result, open_time, key=lambda entry: entry["openDate"])]
             final_result.pop(0)
 
         if request.scope["path"] in {"/v2/anchoredLLC", "/v2/anchoredLLS"}:
