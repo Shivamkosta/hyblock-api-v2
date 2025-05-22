@@ -19,31 +19,6 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
-
-def accumulate_volume_delta(data, anchor_period="1d"):
-    period_seconds = ANCHOR_SECONDS[anchor_period]
-    cumulate_delta = 0
-    last_anchor_time = None
-    for idx, entry in enumerate(data):
-        open_time = entry["openDate"]
-        volume_delta = entry["buyVolume"] - entry["sellVolume"]
-        # Determine if we need to reset based on the anchor period
-        if last_anchor_time is None or (open_time - last_anchor_time) >= period_seconds:
-            # Reset cumulate_delta and set the new anchor time
-            cumulate_delta = volume_delta
-            last_anchor_time = open_time - (open_time % period_seconds)  # Align to anchor period start
-        elif cumulate_delta == 0:
-            cumulate_delta = volume_delta
-        else:
-            # Accumulate the volume delta
-            cumulate_delta += volume_delta
-
-        data[idx]["cumulativeDelta"] = cumulate_delta
-        del data[idx]["buyVolume"]
-        del data[idx]["sellVolume"]
-    return data
-
-
 def compute_volume_delta(entry, _):
     delta = entry["buyVolume"] - entry["sellVolume"]
     return {"cumulativeDelta": delta}
@@ -86,8 +61,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             del agg_data[idx]["buyVolume"], agg_data[idx]["sellVolume"]
 
     if request.scope["path"] == "/v2/anchoredCVD":
-        # agg_data = accumulate_volume_delta(agg_data, params.anchor)
-        # agg_data = accumulate_anchor(agg_data, params.anchor, compute_delta=lambda e: e['buyVolume'] - e['sellVolume'], result_key= "cumulativeDelta", reset_condition=lambda x: x == 0)
         agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_volume_delta, output_keys=["cumulativeDelta"], remove_keys=["buyVolume", "sellVolume"])
         del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
     background_tasks.add_task(logger, request, params, 200)

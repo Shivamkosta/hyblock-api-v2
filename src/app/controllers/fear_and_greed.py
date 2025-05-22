@@ -23,6 +23,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["collection_intervals"] = {"1m", "5m", "15m", "1h", "4h", "1d"}
         args["path"] = request.scope["path"]
+        args['is_single_coll'] = True
 
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)

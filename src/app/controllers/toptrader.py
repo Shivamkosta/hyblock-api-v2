@@ -1,7 +1,8 @@
 import copy
-
+import bisect
 from fastapi import BackgroundTasks, HTTPException
 
+from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
@@ -55,6 +56,7 @@ def accumulate_top_trader_account_position(data, anchor_period):
 
 
 async def get_data(request, params, background_tasks: BackgroundTasks):
+    global open_time
     try:
         field_mapper = {
             "longAccountPct": ("$last", 0),
@@ -66,10 +68,16 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
             if request.scope["path"] in {"/v2/topTraderPositions", "/v2/anchoredTopTraderPositions"}
             else construct_args(params, field_mapper, Indicators.TOPLSA.value)
         )
-
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["collection_intervals"] = {"5m"}
+        args['is_single_coll'] = True
         args["path"] = request.scope["path"]
+
+        if request.scope["path"] in {"/v2/anchoredTopTraderAccounts", "/v2/anchoredTopTraderPositions"}:
+            open_time = args["startTime"]
+            period_seconds = ANCHOR_SECONDS[params.anchor]
+            last_anchor_time = open_time - (open_time % period_seconds)
+            args["startTime"] = last_anchor_time
 
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)
@@ -96,6 +104,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
                 del data["longAccountPct"], data["shortAccountPct"], data["longShortRatio"]
         if request.scope["path"] in {"/v2/anchoredTopTraderAccounts", "/v2/anchoredTopTraderPositions"}:
             merged_data = accumulate_top_trader_account_position(merged_data, params.anchor)
+            del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
 
         background_tasks.add_task(logger, request, params, 200)
         return {"data": merged_data}

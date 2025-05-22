@@ -20,59 +20,6 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-def accumulate_long_short_delta(data, anchor_period):
-    anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
-    period_seconds = anchor_seconds[anchor_period]
-    cumulate_delta = 0
-    last_anchor_time = None
-
-    for idx, entry in enumerate(data):
-        open_time = entry["openDate"]
-        long_short_delta = entry["netLongs"] - entry["netShorts"]
-        # Determine if we need to reset based on the anchor period
-        if last_anchor_time is None or (open_time - last_anchor_time) >= period_seconds:
-            # Reset cumulate_delta and set the new anchor time
-            cumulate_delta = long_short_delta
-            last_anchor_time = open_time - (open_time % period_seconds)  # Align to anchor period start
-        else:
-            # Accumulate the open_interest_delta
-            cumulate_delta += long_short_delta
-
-        data[idx]["cumulativeLongShortDelta"] = cumulate_delta
-
-    return data
-
-
-def accumulate_net_positions(data, anchor_period):
-    anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
-    period_seconds = anchor_seconds[anchor_period]
-    cumulate_netLongs = 0
-    cumulate_netShorts = 0
-    last_anchor_time = None
-
-    for idx, entry in enumerate(data):
-        open_time = entry["openDate"]
-        netLongs_val = entry["netLongs"]
-        netShorts_val = entry["netShorts"]
-        # Determine if we need to reset based on the anchor period
-        if last_anchor_time is None or (open_time - last_anchor_time) >= period_seconds:
-            # Reset cumulate_delta and set the new anchor time
-            cumulate_netLongs = netLongs_val
-            cumulate_netShorts = netShorts_val
-            last_anchor_time = open_time - (open_time % period_seconds)  # Align to anchor period start
-        elif cumulate_netLongs == 0 and cumulate_netShorts == 0:
-            cumulate_netLongs = netLongs_val
-            cumulate_netShorts = netShorts_val
-        else:
-            cumulate_netLongs += netLongs_val
-            cumulate_netShorts += netShorts_val
-
-        data[idx]["cumulativeNetLongs"] = cumulate_netLongs
-        data[idx]["cumulativeNetShorts"] = cumulate_netShorts
-
-    return data
-
-
 def compute_net_position(entry, current):
     return {"cumulativeNetLongs": entry["netLongs"], "cumulativeNetShorts": entry["netShorts"]}
 
@@ -83,14 +30,15 @@ def compute_long_short_delta(entry, current):
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+    global open_time
     outer_keys = ["netLongs", "netShorts"]
     field_mapper = {"netLongs": ("$sum", 0), "netShorts": ("$sum", 1)}
     args = construct_args(params, field_mapper, Indicators.GLB_NLS.value)
-
-    open_time = args["startTime"]
-    period_seconds = ANCHOR_SECONDS[params.anchor]
-    last_anchor_time = open_time - (open_time % period_seconds)
-    args["startTime"] = last_anchor_time
+    if request.scope["path"] in {"/v2/anchoredCLSD", "/v2/anchoredCLS"}:
+        open_time = args["startTime"]
+        period_seconds = ANCHOR_SECONDS[params.anchor]
+        last_anchor_time = open_time - (open_time % period_seconds)
+        args["startTime"] = last_anchor_time
 
     # Fetch from Redis
     redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
@@ -123,7 +71,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             data["netLongShortDelta"] = data["netLongs"] - data["netShorts"]
 
     if request.scope["path"] == "/v2/anchoredCLSD":
-        # agg_data = accumulate_long_short_delta(agg_data, params.anchor)
         agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_long_short_delta, output_keys=["cumulativeLongShortDelta"], remove_keys=["netLongs", "netShorts"])
         del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
     if request.scope["path"] == "/v2/anchoredCLS":

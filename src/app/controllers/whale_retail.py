@@ -54,6 +54,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["collection_intervals"] = {"5m"}
         args["path"] = request.scope["path"]
+        args['is_single_coll'] = True
 
         if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
             open_time = args["startTime"]
@@ -85,7 +86,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
             merged_data = accumulate_whale_retail_delta(merged_data, params.anchor)
-            # merged_data = accumulate_anchor(merged_data, anchor_period=params.anchor, compute_delta_fn=compute_rw_delta, output_keys=["cumulativeWhaleRetailDelta", "_hold"], remove_keys=["_hold"])
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
 
         background_tasks.add_task(logger, request, params, 200)
