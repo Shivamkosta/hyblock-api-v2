@@ -177,7 +177,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             for db_data in db_datas:
                 background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
 
-            # db_data = [sorted(inner_list, key=lambda x: x["_id"]) for inner_list in db_datas]
             # Merge and aggregate data
             merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
 
@@ -191,9 +190,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             delta = calculate_delta(long_diff, short_diff)
             data = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)
             final_result = accumulate_liquidation_levels(data, params.anchor, aggregation_fields)
-            # final_result = accumulate_anchor(data, anchor_period=params.anchor,
-            #                              compute_delta=lambda e: e["close"] - e["open"], result_key="cumulativeOIDelta",
-            #                              reset_condition=lambda x: x == 0)
             del final_result[: bisect.bisect_left(final_result, open_time, key=lambda entry: entry["openDate"])]
             final_result.pop(0)
 
@@ -209,7 +205,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                         "type": meta_type,
                         "indicator": indicator,
                         "collection_name": f"liquidation_levels_{COLLECTION_NAME[indicator]}",
-                        "symbol": get_symbol(params.exchange, params.coin),
+                        "symbol": get_symbol(",".join(params.exchange), params.coin),
                     }
                 )
                 for meta_type in META_TYPES
