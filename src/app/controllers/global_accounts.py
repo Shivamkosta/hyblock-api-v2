@@ -43,8 +43,8 @@ def accumulate_global_account(data, anchor_period):
             cumulate_long_pct = 0
             cumulate_short_pct = 0
         else:
-            cumulate_long_pct = hold_long_val - long_val
-            cumulate_short_pct = hold_short_val - short_val
+            cumulate_long_pct = long_val - hold_long_val
+            cumulate_short_pct = short_val - hold_short_val
 
         data[idx]["cumulativeLongPct"] = cumulate_long_pct
         data[idx]["cumulativeShortPct"] = cumulate_short_pct
