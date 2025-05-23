@@ -113,7 +113,7 @@ def get_condition(args, db_start_date: int):
     collection_intervals = args.get("collection_intervals", {"1m"})
     offset = 60 if "m" in args["timeframe"] else 3600
 
-    if args.get("path") in SNAPSHOT_BASE_PATH:  # or args["timeframe"] in collection_intervals
+    if args.get("path") in SNAPSHOT_BASE_PATH:
         if args["timeframe"] in collection_intervals:
             effective_seconds = 0
         elif args["timeframe"] == "1h" and not args["is_single_coll"]:
