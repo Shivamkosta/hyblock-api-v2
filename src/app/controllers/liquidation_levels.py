@@ -152,7 +152,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                         "type": meta_type,
                         "indicator": indicator,
                         "collection_name": f"liquidation_levels_{COLLECTION_NAME[indicator]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[indicator]}",
-                        "symbol": get_symbol(params.exchange, params.coin),
+                        "symbol": get_symbol(",".join(params.exchange), params.coin),
                     }
                 )
                 for meta_type in META_TYPES
