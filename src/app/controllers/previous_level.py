@@ -29,6 +29,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         ) | {"aggregation_fields": aggregation_fields, "type": type}
         args["collection_intervals"] = {"1m", "5m", "15m", "1h", "4h", "1d"}
         args["path"] = request.scope["path"]
+        args["is_single_coll"] = True
 
         # Fetch from Redis
         redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]

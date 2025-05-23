@@ -1,7 +1,8 @@
 from datetime import timezone
 from enum import Enum
 
-from src.app.core.constants import COLLECTION, INTERVALS, REVERSE_BUCKET, REVERSE_DEPTH
+from src.app.core.constants import COLLECTION, INTERVALS, REVERSE_BUCKET, REVERSE_DEPTH, valid_collections
+from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.time_helper import get_time_list, round_down_timestamp
 
 
@@ -69,23 +70,6 @@ class DotDict(dict):
 
 temp_timeframe = {"1h", "4h", "1d"}
 
-valid_collections = {
-    "binance_oi",
-    "fear_greed",
-    "global_long_short",
-    "leaderboard",
-    "liquidation_levels_threshold",
-    "margin_lending_ratio",
-    "p2p_premium",
-    "previous_levels",
-    "retail_vs_whale",
-    "top_traders_avg_leverage_used",
-    "top_traders_ls_acc",
-    "top_traders_ls_pos",
-    "true_retail",
-    "twitter",
-}
-
 
 def get_one_hour_collection_name(coll_name: str) -> str:
     if coll_name not in valid_collections:
@@ -99,6 +83,8 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
     if isinstance(params, dict):
         params = DotDict(params)
     timeframe = params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value
+    round_down_timestamp(params.endTime, params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value)
+
     return {
         "exchanges": params.exchange,
         "exchange": params.exchange[0],
@@ -216,7 +202,7 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
 
 def get_symbol(exchange, coin):
     coin = coin
-    if exchange in ["binance", "phemex", "binancespot", "arkham", "arkhamspot"]:
+    if exchange in {"binance", "phemex", "binancespot", "arkham", "arkhamspot"}:
         return f"{coin}usdt"
     elif exchange == "bitfinex":
         return f"t{coin}usd"
@@ -246,3 +232,44 @@ def class_to_dict(obj):
         else:
             result[key] = value
     return result
+
+
+def get_default_exchanges(path):
+    return ",".join(list(CatalogLoader.get_catalog(request_type=path).keys()))
+
+
+def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_values=None, remove_keys=None, align_to_period=True):
+    anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 86400}
+    period_seconds = anchor_seconds[anchor_period]
+
+    last_anchor_time = None
+    cumulative_values = init_values.copy() if init_values else {}
+
+    for idx, entry in enumerate(data):
+        open_time = entry.get("openDate")
+        if open_time is None:
+            continue
+
+        # Align open_time to anchor period
+        anchor_time = open_time - (open_time % period_seconds) if align_to_period else open_time
+
+        if last_anchor_time is None or (open_time - last_anchor_time) >= period_seconds:
+            # Reset cumulative values on anchor change
+            cumulative_values = compute_delta_fn(entry, None)
+            last_anchor_time = anchor_time
+        else:
+            # Accumulate
+            deltas = compute_delta_fn(entry, cumulative_values)
+            for key in output_keys:
+                cumulative_values[key] += deltas.get(key, 0)
+
+        # Update data
+        for key in output_keys:
+            entry[key] = cumulative_values.get(key, 0)
+
+        # Optionally clean up unwanted keys
+        if remove_keys:
+            for key in remove_keys:
+                entry.pop(key, None)
+
+    return data

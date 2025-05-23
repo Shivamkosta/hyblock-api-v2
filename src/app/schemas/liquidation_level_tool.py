@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
+from typing import Optional
 
 from fastapi import Query
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from src.app.core.constants import LEVERAGE, LIQ_LEVERAGE, POSITION
@@ -18,17 +19,21 @@ def validate_timestamp(timestamp):
 
 
 class LiquidationLevelRequest(BaseModel):
-    exchange: str = Query(
-        ...,
-        description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>",
+    exchange: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
+        )
     )
-    coin: str = Query(
-        ...,
-        description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.",
+    coin: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
+        )
     )
-    leverage: str = Query("all", description="Please enter the valid leverage (e.g. 25, 50, 100, all).")
-    timestamp: int | None = Query(None, description="Please enter a valid timestamp. Default is current time.")
-    position: str = Query("all", description="Please enter a valid position (e.g. long, short, all).")
+    leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. 25, 50, 100, all)."))
+    timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp. Default will be the current time."))
+    position: str = Field(Query("all", description="Please enter a valid position (e.g. long, short, all)."))
 
     @field_validator("leverage")
     def check_leverage(cls, value: str):

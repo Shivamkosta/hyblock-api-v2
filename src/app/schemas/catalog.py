@@ -1,0 +1,36 @@
+from fastapi import Query
+from pydantic import BaseModel, Field, RootModel
+
+
+class CatalogRequest(BaseModel):
+    endpointName: str = Field(
+        Query(
+            "all",
+            description="Please enter valid endpointName.",
+        )
+    )
+    exchange: str = Field(
+        Query(
+            "all",
+            description="Please enter valid exchange name, Multiple exchanges are allowed.",
+        )
+    )
+    symbol: str = Field(
+        Query(
+            "all",
+            description="Please enter valid symbol. Multiple symbols are allowed.",
+        )
+    )
+
+    class Config:
+        json_schema_extra = {"example": {"endpointName": "buyVolume", "exchange": "binance", "symbol": "btc"}}
+
+    pass
+
+
+class Catalog(RootModel[dict[str, list[str]]]):
+    model_config = {"json_schema_extra": {"example": {"binance": ["btc", "eth"]}}}
+
+
+class CatalogResponse(BaseModel):
+    data: Catalog

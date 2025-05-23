@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from src.app.core.constants import DEPTH
 from src.app.core.enums import MarketType
@@ -10,13 +10,17 @@ min_depth = 2
 
 
 class OBRequest(BaseRequestModel):
-    depth: str = Query(
-        "0,5",
-        description="You can enter one or more than two depth with comma separated, you can add the depth. so if user types in 1,2 it will do 1+2 as a sum.",
+    depth: str = Field(
+        Query(
+            "0,5",
+            description="You can enter one or more than two depth with comma separated, you can add the depth. so if user types in 1,2 it will do 1+2 as a sum.",
+        )
     )
-    marketTypes: MarketType = Query(
-        "all",
-        description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals).",
+    marketTypes: MarketType = Field(
+        Query(
+            "all",
+            description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals).",
+        )
     )
 
     @field_validator("depth")

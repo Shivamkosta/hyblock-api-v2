@@ -1,21 +1,25 @@
 from fastapi import Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.app.core.enums import Lookback_Oi_Profile, Precision, ProfileType_OI, ProfileType_Volume
 
 
 class OIProfileRequest(BaseModel):
-    exchange: str = Query(
-        ...,
-        description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>",
+    exchange: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
+        )
     )
-    coin: str = Query(
-        ...,
-        description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.",
+    coin: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
+        )
     )
-    lookback: Lookback_Oi_Profile = Query("d", description="Please select the valid lookback.")
-    profileType: ProfileType_OI = Query(..., description="Please select the valid profile type.")
-    precision: Precision = Query("0", description="Please select the precision.")
+    lookback: Lookback_Oi_Profile = Field(Query("d", description="Please select the valid lookback."))
+    profileType: ProfileType_OI = Field(Query(..., description="Please select the valid profile type."))
+    precision: Precision = Field(Query("0", description="Please select the precision."))
 
     class Config:
         json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
@@ -24,17 +28,21 @@ class OIProfileRequest(BaseModel):
 
 
 class VolumeProfileRequest(BaseModel):
-    exchange: str = Query(
-        ...,
-        description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>",
+    exchange: str = Field(
+        Query(
+            ...,
+            description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>",
+        )
     )
-    coin: str = Query(
-        ...,
-        description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.",
+    coin: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.",
+        )
     )
-    lookback: Lookback_Oi_Profile = Query("d", description="Please select the valid lookback.")
-    profileType: ProfileType_Volume = Query(..., description="Please select the valid profile type.")
-    precision: Precision = Query("0", description="Please select the precision.")
+    lookback: Lookback_Oi_Profile = Field(Query("d", description="Please select the valid lookback."))
+    profileType: ProfileType_Volume = Field(Query(..., description="Please select the valid profile type."))
+    precision: Precision = Field(Query("0", description="Please select the precision."))
 
     class Config:
         json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}

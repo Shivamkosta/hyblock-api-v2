@@ -75,6 +75,23 @@ COLLECTION = {
     "OKX_TTALU": "top_traders_avg_leverage_used",
 }
 
+valid_collections = {
+    "binance_oi",
+    "fear_greed",
+    "global_long_short",
+    "leaderboard",
+    "liquidation_levels_threshold",
+    "margin_lending_ratio",
+    "p2p_premium",
+    "previous_levels",
+    "retail_vs_whale",
+    "top_traders_avg_leverage_used",
+    "top_traders_ls_acc",
+    "top_traders_ls_pos",
+    "true_retail",
+    "twitter",
+}
+
 API_COLLECTION = {
     "slippage": "global_slippage",
     "buyVolume": "global_cvd",
@@ -193,7 +210,10 @@ SNAPSHOT_BASE_PATH = {
     "/v2/anchoredTopTraderPositions",
     "/v2/trueRetailLongShort",
     "/v2/whaleRetailDelta",
+    "/v2/anchoredWhaleRetailDelta",
     "/v2/averageLeverageUsed",
     "/v2/averageLeverageDelta",
     "/v2/marginLendingRatio",
 }
+
+ANCHOR_SECONDS = {"1h": 3600, "4h": 14400, "1d": 86400}

@@ -1,14 +1,16 @@
 from fastapi import Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.app.core.enums import AggregationType
 from src.app.schemas.common.base_request import BaseRequestModel
 
 
 class FundingRateRequest(BaseRequestModel):
-    aggregationType: AggregationType = Query(
-        "sum",
-        description="Please select the aggregationType By Default Sum (e.g. Sum,Average).",
+    aggregationType: AggregationType = Field(
+        Query(
+            "sum",
+            description="Please select the aggregationType By Default Sum (e.g. Sum,Average).",
+        )
     )
 
     class Config:

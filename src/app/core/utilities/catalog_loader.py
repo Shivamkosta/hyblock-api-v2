@@ -102,14 +102,19 @@ class CatalogLoader:
         exchange_info = self.exchange_info_store.get(request_type)
         coin_map_key = exchange_info.get("map_key")
         db_client_coin_config = await db_client_coin_info.find_one({"_id": coin_map_key})
-
-        supported_exchanges = exchange_info.get("supported_exchange", [])
+        supported_exchanges = list(db_client_coin_config.get("precision", {}).keys()) if coin_map_key == "oiprofile" else exchange_info.get("supported_exchange", [])
         catalog = {}
-
         # Populate catalog with supported exchanges
         if coin_map_key == "coin_details":
             catalog = {
                 exchange.lower().replace("_", ""): {entry["baseasset"].lower() for entry in db_client_coin_config.get(exchange.lower().replace("_", ""), [])} for exchange in supported_exchanges
+            }
+        if coin_map_key == "oiprofile":
+            catalog = {
+                exchange.lower().replace("_", ""): {
+                    coin.lower().replace("usdt", "").replace("usd", "") for coin in list(db_client_coin_config.get("precision", {}).get(exchange.lower().replace("_", ""), {}).keys())
+                }
+                for exchange in supported_exchanges
             }
         # Add limited coins data if available
         for key, value in exchange_info.get("limited_coins", {}).items():
