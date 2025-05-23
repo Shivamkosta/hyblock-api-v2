@@ -113,13 +113,15 @@ def get_condition(args, db_start_date: int):
     collection_intervals = args.get("collection_intervals", {"1m"})
     offset = 60 if "m" in args["timeframe"] else 3600
 
-    if args.get("path") in SNAPSHOT_BASE_PATH or args["timeframe"] in collection_intervals:
+    if args.get("path") in SNAPSHOT_BASE_PATH:  # or args["timeframe"] in collection_intervals
         if args["timeframe"] in collection_intervals:
             effective_seconds = 0
-        elif args["timeframe"] == "1h":
+        elif args["timeframe"] == "1h" and not args["is_single_coll"]:
             effective_seconds = timeframe_seconds - offset
         elif args["timeframe"] == "15m" and args["is_single_coll"]:
             effective_seconds = timeframe_seconds - (offset * 5)
+        elif args["timeframe"] == "1h" and args["is_single_coll"]:
+            effective_seconds = timeframe_seconds + timeframe_seconds - 300
         else:
             effective_seconds = timeframe_seconds
     else:
@@ -166,7 +168,10 @@ async def get_db_data(args, db_start_date: int | None):
             return []
         if args["timeframe"].value not in collection_intervals and (args.get("path") not in {"/v2/liquidation"}):
             last_item = response[0]["last_item"][0]["ts"]
-            if int(last_item.timestamp()) - int(sorted_data[-1]["_id"].timestamp()) != effective_seconds and not args["is_single_coll"]:
+            if args["is_single_coll"] and args["timeframe"] == "15m":
+                return sorted_data
+
+            if int(last_item.timestamp()) - int(sorted_data[-1]["_id"].timestamp()) != effective_seconds:
                 sorted_data.pop()
 
         return sorted_data

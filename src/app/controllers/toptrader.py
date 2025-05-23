@@ -48,8 +48,8 @@ def accumulate_top_trader_account_position(data, anchor_period):
             cumulate_long_pct = 0
             cumulate_short_pct = 0
         else:
-            cumulate_long_pct = hold_long_val - long_val
-            cumulate_short_pct = hold_short_val - short_val
+            cumulate_long_pct = long_val - hold_long_val
+            cumulate_short_pct = short_val - hold_short_val
 
         data[idx]["cumulativeLongPct"] = cumulate_long_pct
         data[idx]["cumulativeShortPct"] = cumulate_short_pct
@@ -106,7 +106,6 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
         if request.scope["path"] in {"/v2/anchoredTopTraderAccounts", "/v2/anchoredTopTraderPositions"}:
             merged_data = accumulate_top_trader_account_position(merged_data, params.anchor)
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
-
         background_tasks.add_task(logger, request, params, 200)
         return {"data": merged_data}
 

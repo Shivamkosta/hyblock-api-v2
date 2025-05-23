@@ -202,7 +202,7 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
 
 def get_symbol(exchange, coin):
     coin = coin
-    if exchange in {"binance", "phemex", "binancespot", "arkham", "arkhamspot"}:
+    if exchange in ["binance", "phemex", "binancespot", "arkham", "arkhamspot"]:
         return f"{coin}usdt"
     elif exchange == "bitfinex":
         return f"t{coin}usd"
