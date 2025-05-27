@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class BvolDvolRequest(BaseRequestModel):
@@ -23,3 +24,9 @@ class BvolDvol(BaseModel):
 
 class BvolDvolResponse(BaseModel):
     data: list[BvolDvol]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {
+            "example": {"data": [{"openDate": 1695892500, "open": 39.83476124, "low": 39.88290896, "high": 39.83478107, "close": 39.88290896}], "metadata": {"exchanges": ["binance"]}}
+        }

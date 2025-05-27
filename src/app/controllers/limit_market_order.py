@@ -11,6 +11,7 @@ from src.app.core.utilities.data_helper import (
     get_symbol,
     merge_db_redis_data,
     normalize_response,
+    sanitize_json_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -98,7 +99,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 item["delta"] = item["buy"] - item["sell"]
 
         background_tasks.add_task(logger, request, params, 200)
-        return {"data": agg_data}
+        return sanitize_json_response(agg_data, args)
 
     except HTTPException:
         return raise_http_exception(

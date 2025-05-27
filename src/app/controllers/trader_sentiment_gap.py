@@ -27,14 +27,15 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
                 result.append({**trls[j], "trader_sentiment_gap": 0.0})
                 j += 1
             else:
-                merged_entry = {**tta[i], **trls[j], "trader_sentiment_gap": tta[i]["longPct"] - trls[j]["shortPct"]}
+                merged_entry = {**tta[i], **trls[j], "trader_sentiment_gap": tta[i]["longPct"] - trls[j]["longPct"]}
                 result.append(merged_entry)
                 i += 1
                 j += 1
 
         background_tasks.add_task(logger, request, params, 200)
-        return {"data": result}
-
+        if isinstance(result, list) and params.sort.value != "asc":
+            result.reverse()
+        return {"data": result, "metadata": {"exchanges": params.exchange}}
     except HTTPException:
         return raise_http_exception(
             status_code=400,

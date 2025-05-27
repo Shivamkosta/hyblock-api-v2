@@ -11,6 +11,7 @@ from src.app.core.utilities.data_helper import (
     get_symbol,
     merge_db_redis_data,
     normalize_response,
+    sanitize_json_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.logger import logger
@@ -43,4 +44,4 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
     agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
     background_tasks.add_task(logger, request, params, 200)
-    return {"data": agg_data}
+    return sanitize_json_response(agg_data, args)

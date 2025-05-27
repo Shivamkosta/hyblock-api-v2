@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from src.app.core.enums import AggregationType
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class FundingRateRequest(BaseRequestModel):
@@ -30,3 +31,7 @@ class FundingRate(BaseModel):
 
 class FundingRateResponse(BaseModel):
     data: list[FundingRate]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "fundingRate": 0.0001436, "indicativeFundingRate": 0.0007355}], "metadata": {"exchanges": ["binance"]}}}

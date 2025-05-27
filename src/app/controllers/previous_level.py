@@ -10,6 +10,7 @@ from src.app.core.utilities.data_helper import (
     get_symbol,
     merge_db_redis_data,
     normalize_response,
+    sanitize_json_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -56,7 +57,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         # Merge and aggregate data
         merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
         background_tasks.add_task(logger, request, params, 200)
-        return {"data": merged_data[0]}
+        return sanitize_json_response(merged_data[0], args)
 
     except HTTPException:
         return raise_http_exception(

@@ -31,8 +31,9 @@ async def get_result(request: Request, params, background_tasks: BackgroundTasks
                 i += 1
                 j += 1
 
-        # background_tasks.add_task(logger, request, params, 200)
-        return {"data": result}
+        if isinstance(result, list) and params.sort.value != "asc":
+            result.reverse()
+        return {"data": result, "metadata": {"exchanges": params.exchange}}
     except HTTPException:
         return raise_http_exception(
             status_code=400,

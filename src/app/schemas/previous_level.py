@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 min_depth = 1
 
@@ -23,3 +24,7 @@ class PreviousLevel(BaseModel):
 
 class PreviousLevelResponse(BaseModel):
     data: list[PreviousLevel]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1691366700, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4}], "metadata": {"exchanges": ["binance"]}}}

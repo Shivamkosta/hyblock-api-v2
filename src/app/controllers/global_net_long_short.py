@@ -14,6 +14,7 @@ from src.app.core.utilities.data_helper import (
     get_symbol,
     merge_db_redis_data,
     normalize_response,
+    sanitize_json_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.logger import logger
@@ -78,4 +79,4 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
 
     background_tasks.add_task(logger, request, params, 200)
-    return {"data": agg_data}
+    return sanitize_json_response(agg_data, args)

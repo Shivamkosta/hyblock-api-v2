@@ -1,11 +1,9 @@
-from fastapi import BackgroundTasks, Request
-
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
-    request_type_value = "bidAsk" if params.endpointName == "all" else params.endpointName
+async def get_data(params):
+    request_type_value = "allExchanges" if params.endpointName == "all" else params.endpointName
     exchange_wise_coin = CatalogLoader.get_catalog(request_type=request_type_value)
 
     # validate endpointName
@@ -38,5 +36,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         if filtered_symbols:
             filtered_result[exch.lower()] = filtered_symbols
+
+    if params.endpointName == "bvol":
+        return {"data": {"binance": ["btc", "eth"]}}
 
     return {"data": filtered_result}

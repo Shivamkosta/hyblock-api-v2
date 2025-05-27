@@ -11,6 +11,7 @@ from src.app.core.utilities.data_helper import (
     get_symbol,
     merge_db_redis_data,
     normalize_response,
+    sanitize_json_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -107,7 +108,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
             merged_data = accumulate_top_trader_account_position(merged_data, params.anchor)
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
         background_tasks.add_task(logger, request, params, 200)
-        return {"data": merged_data}
+        return sanitize_json_response(merged_data, args)
 
     except HTTPException:
         return raise_http_exception(
