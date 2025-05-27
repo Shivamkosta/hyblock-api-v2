@@ -25,5 +25,16 @@ class Slippage(BaseModel):
         json_schema_extra = {"example": {"openDate": 1676286000, "max": 53, "averageMax": 123, "total": -56}}
 
 
+class SlippageMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class SlippageResponse(BaseModel):
     data: list[Slippage]
+    metadata: SlippageMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1676286000, "max": 53, "averageMax": 123, "total": -56}], "metadata": {"exchanges": ["binance"]}}}

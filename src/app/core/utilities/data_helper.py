@@ -96,6 +96,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "indicator": indicator,
         "interval": INTERVALS[params.timeframe],
         "is_snapshot": False,
+        "sort": params.sort.value,
         "collection_interval_in_min": 1,
         "collection_name": get_one_hour_collection_name(COLLECTION[indicator]) if timeframe in temp_timeframe else COLLECTION[indicator],
         "field_mapper": field_mapper,
@@ -273,3 +274,9 @@ def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_v
                 entry.pop(key, None)
 
     return data
+
+
+def sanitize_json_response(data, args):
+    if isinstance(data, list) and args.get("sort") != "asc":
+        data.reverse()
+    return {"data": data, "metadata": {"exchanges": args.get("exchanges", [])}}

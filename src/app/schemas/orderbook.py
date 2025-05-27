@@ -57,8 +57,19 @@ class BidAsk(BaseModel):
         json_schema_extra = {"example": {"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}}
 
 
+class BidAndAskMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class BidAskResponse(BaseModel):
     data: list[BidAsk]
+    metadata: BidAndAskMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class BidAskRatio(BaseModel):
@@ -71,6 +82,10 @@ class BidAskRatio(BaseModel):
 
 class BidAskRatioResponse(BaseModel):
     data: list[BidAskRatio]
+    metadata: BidAndAskMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "bidAskRatio": 0.14752672038637354}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class BidAskDelta(BaseModel):
@@ -95,6 +110,10 @@ class BidAskRatioDiff(BaseModel):
 
 class BidAskRatioDiffResponse(BaseModel):
     data: list[BidAskRatioDiff]
+    metadata: BidAndAskMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "bidAskRatioDiff": -163215377.8376366}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class CombinedBook(BaseModel):
@@ -107,6 +126,10 @@ class CombinedBook(BaseModel):
 
 class CombinedBookResponse(BaseModel):
     data: list[CombinedBook]
+    metadata: BidAndAskMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "combinedBook": 589398610.0514098}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class AsksIncreaseDecrease(BaseModel):
@@ -119,6 +142,10 @@ class AsksIncreaseDecrease(BaseModel):
 
 class AsksIncreaseDecreaseResponse(BaseModel):
     data: list[AsksIncreaseDecrease]
+    metadata: BidAndAskMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "asks_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class BidsIncreaseDecrease(BaseModel):
@@ -131,6 +158,10 @@ class BidsIncreaseDecrease(BaseModel):
 
 class BidsIncreaseDecreaseResponse(BaseModel):
     data: list[BidsIncreaseDecrease]
+    metadata: BidAndAskMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "bids_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class BidAskSpread(BaseModel):
@@ -144,3 +175,7 @@ class BidAskSpread(BaseModel):
 
 class BidAskSpreadResponse(BaseModel):
     data: list[BidAskSpread]
+    metadata: BidAndAskMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}], "metadata": {"exchanges": ["binance"]}}}

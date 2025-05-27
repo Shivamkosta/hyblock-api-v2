@@ -11,7 +11,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 
 from src.app.api.v2.routers import router as v2_router
-
 from src.app.core.database import get_collection_instance
 from src.app.core.doc import description
 from src.app.core.enums import Dbs
@@ -19,15 +18,15 @@ from src.app.core.middleware.auth import AuthMiddleware
 from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.security import custom_openapi
 from src.app.core.utilities.catalog_loader import CatalogLoader
-from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.exception_helper import ErrorCode, raise_http_exception
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db_client_exch_info = await get_collection_instance(Dbs.SETTINGS, "professional_apis")
     path_list = await db_client_exch_info.find({"map_key": {"$eq": "coin_details"}}).to_list(None)
-    oi_path = await db_client_exch_info.find_one({"map_key": {"$eq": "oiprofile"}})
-    path_list.append(oi_path)
+    oi_path = await db_client_exch_info.find({"map_key": {"$eq": "oiprofile"}}).to_list(None)
+    path_list.extend(oi_path)
     exchange_info = {path["_id"]: path for path in path_list}
     catalog_loader = CatalogLoader(exchange_info)
     catalog_loader_promise = [catalog_loader.load_catalog(request_type=path["_id"]) for path in path_list]
@@ -73,14 +72,18 @@ async def attach_timestamp(request: Request, call_next):
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     detail = ""
+    status_code = 422
+    ERROR_CODE: ErrorCode = "INVALID_INPUT"
     for err in exc.errors():
         if err["type"] == "missing":
+            ERROR_CODE = "BAD_REQUEST"
+            status_code = 400
             detail += f"{err['loc'][1]} is missing, "
         elif err["type"] == "enum":
             detail += f"{err['loc'][1]} must be in {err['ctx']['expected']}"
         else:
             detail += f"Invalid {err['loc'][1]}, "
-    raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=detail.strip(", "))
+    raise_http_exception(status_code=status_code, error_code=ERROR_CODE, message=detail.strip(", "))
 
 
 # Apply Authentication & Rate Limiter Middleware (excluding docs)

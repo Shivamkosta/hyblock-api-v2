@@ -32,7 +32,7 @@ async def trade_data(args, background_tasks):
     else:
         merged_data = normalize_response(redis_data)
     # sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
-    return {"data": merged_data}
+    return {"data": merged_data, "metadata": {"exchanges": args.get("exchanges", [])}}
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):

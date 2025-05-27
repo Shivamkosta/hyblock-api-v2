@@ -41,5 +41,16 @@ class GlobalLiquidation(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}}
 
 
+class GlobalLiquidationMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class GlobalLiquidationResponse(BaseModel):
     data: list[GlobalLiquidation]
+    metadata: GlobalLiquidationMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}], "metadata": {"exchanges": ["binance"]}}}

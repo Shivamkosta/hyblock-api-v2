@@ -73,8 +73,19 @@ class BuyVolume(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "buyVolume": 39101.67570000001}}
 
 
+class BuySellVolumeMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class BuyVolumeResponse(BaseModel):
     data: list[BuyVolume]
+    metadata: BuySellVolumeMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "buyVolume": 39101.67570000001}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class SellVolume(BaseModel):
@@ -87,6 +98,10 @@ class SellVolume(BaseModel):
 
 class SellVolumeResponse(BaseModel):
     data: list[SellVolume]
+    metadata: BuySellVolumeMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "sellVolume": 1798220.5481000019}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class VolumeDelta(BaseModel):
@@ -99,6 +114,10 @@ class VolumeDelta(BaseModel):
 
 class VolumeDeltaResponse(BaseModel):
     data: list[VolumeDelta]
+    metadata: BuySellVolumeMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1682269200, "volumeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class AnchoredCVD(BaseModel):
@@ -111,3 +130,7 @@ class AnchoredCVD(BaseModel):
 
 class AnchoredCVDResponse(BaseModel):
     data: list[AnchoredCVD]
+    metadata: BuySellVolumeMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binance"]}}}

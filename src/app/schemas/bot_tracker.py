@@ -25,5 +25,16 @@ class BotTracker(BaseModel):
         json_schema_extra = {"example": {"openDate": 1691658180, "total": 3, "buy": 3, "sell": 0, "delta": 3}}
 
 
+class BotTrackerMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class BotTrackerResponse(BaseModel):
     data: list[BotTracker]
+    metadata: BotTrackerMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1748236500, "total": 3, "buy": 3, "sell": 0, "delta": 3}], "metadata": {"exchanges": ["binance"]}}}

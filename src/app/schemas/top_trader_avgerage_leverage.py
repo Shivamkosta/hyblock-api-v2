@@ -17,8 +17,19 @@ class TopTraderAverageLeverageUsed(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "avgLongLev": 8.591, "avgShortLev": 10.07}}
 
 
+class TopTraderAverageLeverageMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class TopTraderAverageLeverageUsedResponse(BaseModel):
     data: list[TopTraderAverageLeverageUsed]
+    metadata: TopTraderAverageLeverageMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "avgLongLev": 8.591, "avgShortLev": 10.07}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class TopTraderAverageLeverageDelta(BaseModel):
@@ -31,3 +42,7 @@ class TopTraderAverageLeverageDelta(BaseModel):
 
 class TopTraderAverageLeverageDeltaResponse(BaseModel):
     data: list[TopTraderAverageLeverageDelta]
+    metadata: TopTraderAverageLeverageMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "avgLevDelta": -1.479}], "metadata": {"exchanges": ["binance"]}}}

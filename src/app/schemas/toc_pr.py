@@ -18,8 +18,19 @@ class TransferOfContracts(BaseModel):
         json_schema_extra = {"example": {"openDate": 1698326940, "transfer_of_contracts": 2973986.7339999946}}
 
 
+class TOCMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class TransferOfContractsResponse(BaseModel):
     data: list[TransferOfContracts]
+    metadata: TOCMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1698326940, "transfer_of_contracts": 2973986.7339999946}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class ParticipationRatio(BaseModel):
@@ -32,3 +43,7 @@ class ParticipationRatio(BaseModel):
 
 class ParticipationRatioResponse(BaseModel):
     data: list[ParticipationRatio]
+    metadata: TOCMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1698326940, "participation_ratio": 0.27843641118409124}], "metadata": {"exchanges": ["binance"]}}}

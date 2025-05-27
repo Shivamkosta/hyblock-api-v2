@@ -1,6 +1,17 @@
 from enum import Enum
 
 
+class CaseInsensitiveStrEnum(str, Enum):
+    @classmethod
+    def _missing_(cls, value):
+        if isinstance(value, str):
+            value_lower = value.lower()
+            for item in cls:
+                if item.value.lower() == value_lower:
+                    return item
+        return None
+
+
 class Indicators(str, Enum):
     BYBIT_NLS = "BYBIT_NLS"
     TRADE = "TRADE"
@@ -53,23 +64,13 @@ class Indicators(str, Enum):
     LDR_ROE = "LDR_ROE"
 
 
-class Interval(str, Enum):
+class Interval(CaseInsensitiveStrEnum):
     ONE_MINUTE = "1m"
     FIVE_MINUTES = "5m"
     FIFTEEN_MINUTES = "15m"
     ONE_HOUR = "1h"
     FOUR_HOURS = "4h"
     ONE_DAY = "1d"
-
-    # ✅ Override `__new__` to make it case-insensitive
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
 
 
 class Dbs(str, Enum):
@@ -80,14 +81,13 @@ class Dbs(str, Enum):
     WBTC = "WBTC"
 
 
-class Exchange(str, Enum):
+class Exchange(CaseInsensitiveStrEnum):
     BITMEX = "bitmex"
     BINANCE = "binance"
     BYBIT = "bybit"
-    # Add more exchanges if necessary
 
 
-class Coin(str, Enum):
+class Coin(CaseInsensitiveStrEnum):
     BTC = "btc"
     ETH = "eth"
     # Add more coins if necessary
@@ -115,39 +115,19 @@ class Bucket(int, Enum):
     # Add more if necessary
 
 
-class Anchor(str, Enum):
+class Anchor(CaseInsensitiveStrEnum):
     ONE_DAY = "1d"
     ONE_HOUR = "1h"
     FOUR_HOUR = "4h"
 
-    # ✅ Override `__new__` to make it case-insensitive
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
 
-
-class MarketType(str, Enum):
+class MarketType(CaseInsensitiveStrEnum):
     ALL = "all"
     SPOT = "spot"
     PERPETUALS = "perpetuals"
 
-    # ✅ Override `__new__` to make it case-insensitive
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
 
-
-class Lookback(str, Enum):
+class Lookback(CaseInsensitiveStrEnum):
     TWELVE_HOUR = "12h"
     SEVEN_DAY = "7d"
     ONE_MON = "1m"
@@ -156,75 +136,30 @@ class Lookback(str, Enum):
     ONE_YEAR = "1y"
     TWO_YEAR = "2y"
 
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
 
-
-class Scaling(str, Enum):
+class Scaling(CaseInsensitiveStrEnum):
     RELATIVE = "relative"
     MAX = "max"
 
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
 
-
-class Lookback_Oi_Profile(str, Enum):
+class Lookback_Oi_Profile(CaseInsensitiveStrEnum):
     DAY = "d"
     MONTH = "mo"
     WEEK = "w"
     QTR = "qtr"
 
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
 
-
-class ProfileType_OI(str, Enum):
+class ProfileType_OI(CaseInsensitiveStrEnum):
     OI_DELTA = "oidelta"
     OPEN_POSITION = "openpositions"
 
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
 
-
-class ProfileType_Volume(str, Enum):
+class ProfileType_Volume(CaseInsensitiveStrEnum):
     VOLUME = "volume"
     VOLUME_DELTA = "volumedelta"
 
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
 
-
-class Precision(str, Enum):
+class Precision(CaseInsensitiveStrEnum):
     ZERO = "0"
     ONE = "1"
     TWO = "2"
@@ -232,33 +167,19 @@ class Precision(str, Enum):
     FOUR = "4"
     FIVE = "5"
 
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
 
-
-class AggregationType(str, Enum):
+class AggregationType(CaseInsensitiveStrEnum):
     SUM = "sum"
     AVERAGE = "average"
 
-    # ✅ Override `__new__` to make it case-insensitive
-    @classmethod
-    def _missing_(cls, value: str):
-        """Called when an invalid Enum value is provided."""
-        value = value.lower()  # Convert input to lowercase
-        for item in cls:
-            if item.value == value:
-                return item
-        return None
+
+class SortType(CaseInsensitiveStrEnum):
+    ASC = "asc"
+    DESC = "desc"
 
 
-class TradeType(str, Enum):
-    ALL = ("all",)
+class TradeType(CaseInsensitiveStrEnum):
+    ALL = "all"
     BUY = "buy"
     SELL = "sell"
     DELTA = "delta"

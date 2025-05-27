@@ -32,8 +32,19 @@ class TopTrader(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}}
 
 
+class TopTradersMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class TopTraderResponse(BaseModel):
     data: list[TopTrader]
+    metadata: TopTradersMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class AnchoredTopTraderAccountsPositions(BaseModel):
@@ -47,3 +58,7 @@ class AnchoredTopTraderAccountsPositions(BaseModel):
 
 class AnchoredTopTraderAccountsPositionsResponse(BaseModel):
     data: list[AnchoredTopTraderAccountsPositions]
+    metadata: TopTradersMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}], "metadata": {"exchanges": ["binance"]}}}

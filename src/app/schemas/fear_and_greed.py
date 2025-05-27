@@ -18,5 +18,16 @@ class FearAndGreed(BaseModel):
         json_schema_extra = {"example": {"openDate": 1691657100, "value": 53}}
 
 
+class FearAndGreedMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class FearAndGreedResponse(BaseModel):
     data: list[FearAndGreed]
+    metadata: FearAndGreedMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1691657100, "value": 53}], "metadata": {"exchanges": ["binance"]}}}

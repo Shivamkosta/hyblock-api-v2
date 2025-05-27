@@ -28,5 +28,16 @@ class FundingRate(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "fundingRate": 0.0001436, "indicativeFundingRate": 0.0007355}}
 
 
+class FundingRateMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class FundingRateResponse(BaseModel):
     data: list[FundingRate]
+    metadata: FundingRateMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "fundingRate": 0.0001436, "indicativeFundingRate": 0.0007355}], "metadata": {"exchanges": ["binance"]}}}

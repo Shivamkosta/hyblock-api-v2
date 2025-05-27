@@ -42,5 +42,16 @@ class LimitMarketOrder(BaseModel):
         json_schema_extra = {"example": {"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}}
 
 
+class LimitMarketOrderMetadata(BaseModel):
+    exchanges: list[str]
+
+    class Config:
+        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+
+
 class LimitMarketOrderResponse(BaseModel):
     data: list[LimitMarketOrder]
+    metadata: LimitMarketOrderMetadata
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}], "metadata": {"exchanges": ["binance"]}}}
