@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class GlobalAccountRequest(BaseRequestModel):
@@ -36,16 +37,9 @@ class GlobalAccounts(BaseModel):
         json_schema_extra = {"example": {"openDate": 1691657100, "longPct": 54.87, "shortPct": 45.129, "lsRatio": 1.2158}}
 
 
-class GlobalAccountsMetadata(BaseModel):
-    exchanges: list[str]
-
-    class Config:
-        json_schema_extra = {"example": {"exchanges": ["binance"]}}
-
-
 class GlobalAccountsResponse(BaseModel):
     data: list[GlobalAccounts]
-    metadata: GlobalAccountsMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1691657100, "longPct": 54.87, "shortPct": 45.129, "lsRatio": 1.2158}], "metadata": {"exchanges": ["binance"]}}}
@@ -62,7 +56,7 @@ class AnchoredGlobalAccounts(BaseModel):
 
 class AnchoredGlobalAccountsResponse(BaseModel):
     data: list[AnchoredGlobalAccounts]
-    metadata: GlobalAccountsMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1735603200, "cumulativeLongPct": 0, "cumulativeShortPct": 0}], "metadata": {"exchanges": ["binance"]}}}

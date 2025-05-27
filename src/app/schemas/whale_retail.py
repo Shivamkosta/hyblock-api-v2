@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class WhaleRetailRequest(BaseRequestModel):
@@ -34,16 +35,9 @@ class WhaleRetailDelta(BaseModel):
         json_schema_extra = {"example": {"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}}
 
 
-class WhaleRetailMetadata(BaseModel):
-    exchanges: list[str]
-
-    class Config:
-        json_schema_extra = {"example": {"exchanges": ["binance"]}}
-
-
 class WhaleRetailDeltaResponse(BaseModel):
     data: list[WhaleRetailDelta]
-    metadata: WhaleRetailMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}], "metadata": {"exchanges": ["binance"]}}}
@@ -59,7 +53,7 @@ class AnchoredWhaleRetailDelta(BaseModel):
 
 class AnchoredWhaleRetailDeltaResponse(BaseModel):
     data: list[AnchoredWhaleRetailDelta]
-    metadata: WhaleRetailMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}], "metadata": {"exchanges": ["binance"]}}}

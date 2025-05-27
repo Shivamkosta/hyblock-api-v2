@@ -2,6 +2,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field
 
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class LeaderBoardRequest(BaseRequestModel):
@@ -24,16 +25,9 @@ class LeaderboardNotionalRoe(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "total": 5951677969310}}
 
 
-class LeaderboardNotionalRoeMetadata(BaseModel):
-    exchanges: list[str]
-
-    class Config:
-        json_schema_extra = {"example": {"exchanges": ["binance"]}}
-
-
 class LeaderboardNotionalRoeResponse(BaseModel):
     data: list[LeaderboardNotionalRoe]
-    metadata: LeaderboardNotionalRoeMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "total": 5951677969310}], "metadata": {"exchanges": ["binance"]}}}

@@ -9,6 +9,7 @@ from src.app.core.utilities.data_helper import (
     get_symbol,
     merge_db_redis_data,
     normalize_response,
+    sanitize_json_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -31,8 +32,7 @@ async def trade_data(args, background_tasks):
         merged_data = normalize_response(merge_db_redis_data(redis_data, db_data))
     else:
         merged_data = normalize_response(redis_data)
-    # sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
-    return {"data": merged_data, "metadata": {"exchanges": args.get("exchanges", [])}}
+    return merged_data
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
@@ -43,7 +43,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         # Add logging to background tasks with appropriate arguments
         background_tasks.add_task(logger, request, params, 200)
-        return await trade_data(args, background_tasks)
+        data = await trade_data(args, background_tasks)
+        return sanitize_json_response(data, args)
 
     except HTTPException:
         return raise_http_exception(

@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class MarginLendingRatioRequest(BaseRequestModel):
@@ -18,16 +19,9 @@ class MarginLendingRatio(BaseModel):
         json_schema_extra = {"example": {"openDate": 1691659200, "marginLendingRatio": 13.7318}}
 
 
-class MarginLendingRatioMetadata(BaseModel):
-    exchanges: list[str]
-
-    class Config:
-        json_schema_extra = {"example": {"exchanges": ["binance"]}}
-
-
 class MarginLendingRatioResponse(BaseModel):
     data: list[MarginLendingRatio]
-    metadata: MarginLendingRatioMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1691659200, "marginLendingRatio": 13.7318}], "metadata": {"exchanges": ["binance"]}}}

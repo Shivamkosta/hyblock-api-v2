@@ -5,6 +5,7 @@ from src.app.core.constants import BUCKET
 from src.app.core.enums import MarketType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 min_depth = 1
 
@@ -42,16 +43,9 @@ class LimitMarketOrder(BaseModel):
         json_schema_extra = {"example": {"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}}
 
 
-class LimitMarketOrderMetadata(BaseModel):
-    exchanges: list[str]
-
-    class Config:
-        json_schema_extra = {"example": {"exchanges": ["binance"]}}
-
-
 class LimitMarketOrderResponse(BaseModel):
     data: list[LimitMarketOrder]
-    metadata: LimitMarketOrderMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}], "metadata": {"exchanges": ["binance"]}}}

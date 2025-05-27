@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class LiquidationLevelsRequest(BaseRequestModel):
@@ -49,16 +50,9 @@ class LiquidationLevelsCount(BaseModel):
         json_schema_extra = {"example": {"openDate": 1698326940, "longLiqLevelCount": 44, "shortLiqLevelCount": 40, "liqLevelCountDelta": 4}}
 
 
-class LiquidationLevelsMetadata(BaseModel):
-    exchanges: list[str]
-
-    class Config:
-        json_schema_extra = {"example": {"exchanges": ["binance"]}}
-
-
 class LiquidationLevelsCountResponse(BaseModel):
     data: list[LiquidationLevelsCount]
-    metadata: LiquidationLevelsMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1698326940, "longLiqLevelCount": 44, "shortLiqLevelCount": 40, "liqLevelCountDelta": 4}], "metadata": {"exchanges": ["binance"]}}}
@@ -76,7 +70,7 @@ class LiquidationLevelsSize(BaseModel):
 
 class LiquidationLevelsSizeResponse(BaseModel):
     data: list[LiquidationLevelsSize]
-    metadata: LiquidationLevelsMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {

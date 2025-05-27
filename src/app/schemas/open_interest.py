@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class OpenInterestRequest(BaseRequestModel):
@@ -35,16 +36,9 @@ class OpenInterest(BaseModel):
         json_schema_extra = {"example": {"openDate": 1665047820, "open": 3298101915.6755, "low": 3297517559.4792995, "high": 3297517559.4792995, "close": 3297517559.4792995}}
 
 
-class OpenInterestMetadata(BaseModel):
-    exchanges: list[str]
-
-    class Config:
-        json_schema_extra = {"example": {"exchanges": ["binance"]}}
-
-
 class OpenInterestResponse(BaseModel):
     data: list[OpenInterest]
-    metadata: OpenInterestMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {
@@ -65,7 +59,7 @@ class OpenInterestDelta(BaseModel):
 
 class OpenInterestDeltaResponse(BaseModel):
     data: list[OpenInterestDelta]
-    metadata: OpenInterestMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "openInterestDelta": -390976.8887000084}], "metadata": {"exchanges": ["binance"]}}}
@@ -81,7 +75,7 @@ class AnchoredOIDelta(BaseModel):
 
 class AnchoredOIDeltaResponse(BaseModel):
     data: list[AnchoredOIDelta]
-    metadata: OpenInterestMetadata
+    metadata: MetaDataExchanges
 
     class Config:
         json_schema_extra = {"example": {"data": [{"openDate": 1731110400, "cumulativeOIDelta": -174231946.92699814}], "metadata": {"exchanges": ["binance"]}}}
