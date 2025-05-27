@@ -73,6 +73,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
         args["collection_intervals"] = {"5m"}
         args["is_single_coll"] = True
         args["path"] = request.scope["path"]
+        args["collection_interval_in_second"] = 300
 
         if request.scope["path"] in {"/v2/anchoredTopTraderAccounts", "/v2/anchoredTopTraderPositions"}:
             open_time = args["startTime"]

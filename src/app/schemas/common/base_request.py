@@ -26,7 +26,7 @@ class BaseRequestModel(BaseModel):
         offset = INTERVALS.get(timeframe.value, 60)
         start_time = values.get("startTime")
         end_time = values.get("endTime")
-        current_timestamp = round_down_timestamp(timeframe=timeframe.value) - INTERVALS[timeframe.value]
+        current_timestamp = round_down_timestamp(timeframe=timeframe.value)
 
         if start_time and start_time > current_timestamp:
             raise_http_exception(
@@ -41,7 +41,7 @@ class BaseRequestModel(BaseModel):
         # 1. If both startTime and endTime are missing → Calculate both
         if not start_time and not end_time:
             end_time = current_timestamp
-            start_time = end_time - ((limit - 1) * offset)
+            start_time = end_time - ((limit - 1) * offset) - offset
 
         # 2. If startTime is given but endTime is missing → Calculate endTime
         elif start_time and not end_time:

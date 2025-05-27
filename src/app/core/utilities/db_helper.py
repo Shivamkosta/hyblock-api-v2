@@ -1,12 +1,11 @@
 import logging
 import traceback
-from datetime import datetime, timedelta
 
-from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS, SNAPSHOT_BASE_PATH
+from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Dbs, Indicators
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.core.utilities.time_helper import get_utc_date
+from src.app.core.utilities.time_helper import get_utc_date, get_utc_timestamp
 
 
 def get_pipeline(args, db_start_date: int):
@@ -108,32 +107,18 @@ def get_orderbook_pipeline(args, db_start_date):
 
 
 def get_condition(args, db_start_date: int):
-    global effective_seconds
     timeframe_seconds = INTERVALS[args["timeframe"]]
-    collection_intervals = args.get("collection_intervals", {"1m"})
-    offset = 60 if "m" in args["timeframe"] else 3600
-
-    if args.get("path") in SNAPSHOT_BASE_PATH:
-        if args["timeframe"] in collection_intervals:
-            effective_seconds = 0
-        elif args["timeframe"] == "1h" and not args.get("is_single_coll", False):
-            effective_seconds = timeframe_seconds - offset
-        elif args["timeframe"] == "15m" and args.get("is_single_coll", False):
-            effective_seconds = timeframe_seconds - (offset * 5)
-        elif args["timeframe"] == "1h" and args.get("is_single_coll", False):
-            effective_seconds = timeframe_seconds + timeframe_seconds - 300
-        else:
-            effective_seconds = timeframe_seconds
-    else:
-        effective_seconds = INTERVALS[args["timeframe"]] - offset
-    end_time = datetime.fromtimestamp(args["endTime"]) + timedelta(seconds=effective_seconds)
+    offset = args.get("collection_interval_in_second", 60)
+    diff_seconds = (get_utc_date(args["endTime"]) - get_utc_date(args["startTime"])).total_seconds()
+    end_time = (args["endTime"] + timeframe_seconds - offset) if diff_seconds >= offset else args["endTime"]
     pipeline = {
         "$match": {
             "metaData.exchange": args["exchange"],
             "metaData.symbol": args["symbol"],
             "ts": {
                 "$gte": get_utc_date(db_start_date),
-                "$lte": get_utc_date(int(end_time.timestamp())),
+                "$lte": get_utc_date(end_time),
+                # "$lte": get_utc_date(args["endTime"]),
             },
         }
     }
@@ -145,7 +130,8 @@ def get_condition(args, db_start_date: int):
             "$match": {
                 "ts": {
                     "$gte": get_utc_date(db_start_date),
-                    "$lte": get_utc_date(int(end_time.timestamp())),
+                    "$lte": get_utc_date(end_time),
+                    # "$lte": get_utc_date(args["endTime"]),
                 },
             }
         }
@@ -154,7 +140,6 @@ def get_condition(args, db_start_date: int):
 
 
 async def get_db_data(args, db_start_date: int | None):
-    global effective_seconds
     try:
         if db_start_date is None:
             return []
@@ -162,20 +147,13 @@ async def get_db_data(args, db_start_date: int | None):
         pipeline = get_orderbook_pipeline(args, db_start_date) if args["indicator"] == Indicators.BID_ASK.value else get_pipeline(args, db_start_date)
         response = await db_collection.aggregate(pipeline).to_list(None)
         sorted_data = sorted(response[0]["data"], key=lambda x: x["_id"])
-        collection_intervals = args.get("collection_intervals", {"1m", "1h"})
-        effective_seconds = INTERVALS[args["timeframe"]] - (60 if "m" in args["timeframe"] else 3600)
         if not sorted_data:
             return []
-        if args["timeframe"].value not in collection_intervals and (args.get("path") not in {"/v2/liquidation"}):
-            last_item = response[0]["last_item"][0]["ts"]
-            if args.get("is_single_coll", False) and args["timeframe"] == "15m":
-                return sorted_data
-
-            elif int(last_item.timestamp()) - int(sorted_data[-1]["_id"].timestamp()) != effective_seconds:
+        if args.get("path") != "/v2/liquidation" and args.get("collection_interval_in_second", 60) < INTERVALS[args["timeframe"]]:
+            last_data_ts = get_utc_timestamp(response[0]["last_item"][0]["ts"])
+            required_end_time = args["endTime"] + INTERVALS[args["timeframe"]] - args.get("collection_interval_in_second", 60)
+            if last_data_ts != required_end_time:
                 sorted_data.pop()
-            else:
-                return sorted_data
-
         return sorted_data
     except Exception as e:
         logging.error(f"DB Fetch Error: {e}\n{traceback.format_exc()}")
