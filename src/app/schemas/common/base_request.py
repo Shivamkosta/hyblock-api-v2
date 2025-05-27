@@ -4,7 +4,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field, model_validator
 
 from src.app.core.constants import INTERVALS
-from src.app.core.enums import Interval, Limit
+from src.app.core.enums import Interval, Limit, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
 
@@ -18,6 +18,7 @@ class BaseRequestModel(BaseModel):
     limit: Limit = Field(Query(Limit.FIFTY.value, description="Please select the limit size."))
     startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime.If you do not enter any startTime the default will be the current time (e.g. 1661236020)."))
     endTime: Optional[int] = Field(Query(None, description="Please enter the valid endTime.If you do not enter any endTime the default will be the current time (e.g. 1661236035)."))
+    sort: SortType = Field(Query("asc", description="If desc will sort results newest first."))
 
     @model_validator(mode="before")
     def validate_and_calculate_times(cls, values):

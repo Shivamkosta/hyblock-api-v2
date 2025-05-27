@@ -14,9 +14,11 @@ ErrorCode = Literal[
     "MISSING_API_KEY",
     "INVALID_API_KEY",
     "SUBSCRIPTION_EXPIRED",
+    "MISSING_PARAMETER",
+    "BAD_REQUEST",
 ]
 
-StatusCode = Literal[200, 429, 422, 500, 401]
+StatusCode = Literal[200, 429, 422, 500, 401, 400]
 
 
 def raise_http_exception(status_code: StatusCode, error_code: ErrorCode, message: str = None):

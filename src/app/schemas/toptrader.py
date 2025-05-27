@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class TTRequest(BaseRequestModel):
@@ -34,6 +35,10 @@ class TopTrader(BaseModel):
 
 class TopTraderResponse(BaseModel):
     data: list[TopTrader]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class AnchoredTopTraderAccountsPositions(BaseModel):
@@ -47,3 +52,7 @@ class AnchoredTopTraderAccountsPositions(BaseModel):
 
 class AnchoredTopTraderAccountsPositionsResponse(BaseModel):
     data: list[AnchoredTopTraderAccountsPositions]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}], "metadata": {"exchanges": ["binance"]}}}

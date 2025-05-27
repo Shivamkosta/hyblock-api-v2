@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, field_validator
 from src.app.core.constants import BUCKET
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class GlobalLiquidationRequest(BaseRequestModel):
@@ -43,3 +44,7 @@ class GlobalLiquidation(BaseModel):
 
 class GlobalLiquidationResponse(BaseModel):
     data: list[GlobalLiquidation]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}], "metadata": {"exchanges": ["binance"]}}}

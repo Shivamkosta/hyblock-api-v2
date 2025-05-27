@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class FearAndGreedRequest(BaseRequestModel):
@@ -20,3 +21,7 @@ class FearAndGreed(BaseModel):
 
 class FearAndGreedResponse(BaseModel):
     data: list[FearAndGreed]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1691657100, "value": 53}], "metadata": {"exchanges": ["binance"]}}}

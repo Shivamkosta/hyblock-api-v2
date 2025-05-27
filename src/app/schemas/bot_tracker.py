@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from src.app.core.enums import MarketType
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class BotTrackerRequest(BaseRequestModel):
@@ -27,3 +28,7 @@ class BotTracker(BaseModel):
 
 class BotTrackerResponse(BaseModel):
     data: list[BotTracker]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1748236500, "total": 3, "buy": 3, "sell": 0, "delta": 3}], "metadata": {"exchanges": ["binance"]}}}

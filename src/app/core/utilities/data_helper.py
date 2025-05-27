@@ -271,3 +271,9 @@ def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_v
                 entry.pop(key, None)
 
     return data
+
+
+def sanitize_json_response(data, args):
+    if isinstance(data, list) and args.get("sort") != "asc":
+        data.reverse()
+    return {"data": data, "metadata": {"exchanges": args.get("exchanges", [])}}

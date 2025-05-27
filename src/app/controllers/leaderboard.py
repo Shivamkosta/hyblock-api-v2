@@ -4,6 +4,7 @@ from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
     construct_args,
     get_symbol,
+    sanitize_json_response,
 )
 from src.app.core.utilities.db_helper import fetch_leaderboard_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -29,7 +30,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
                 data["total"] = data["total"]
                 data["openDate"] = int(data["_id"] / 1000)
         background_tasks.add_task(logger, request, params, 200)
-        return {"data": result}
+        return sanitize_json_response(result, args)
 
     except HTTPException:
         return raise_http_exception(

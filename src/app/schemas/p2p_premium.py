@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class PremiumP2PRequest(BaseRequestModel):
@@ -21,3 +22,7 @@ class PremiumP2P(BaseModel):
 
 class PremiumP2PResponse(BaseModel):
     data: list[PremiumP2P]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1691987220, "usdcPremium": 100.95, "usdtPremium": 100.6}], "metadata": {"exchanges": ["binance"]}}}

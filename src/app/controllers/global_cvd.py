@@ -13,6 +13,7 @@ from src.app.core.utilities.data_helper import (
     get_symbol,
     merge_db_redis_data,
     normalize_response,
+    sanitize_json_response,
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.logger import logger
@@ -129,4 +130,4 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
 
     # --- Logging and Response ---
     background_tasks.add_task(logger, request, params, 200)
-    return {"data": aggregated_data}
+    return sanitize_json_response(aggregated_data, common_args)

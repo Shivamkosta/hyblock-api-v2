@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class TOCPRRequest(BaseRequestModel):
@@ -20,6 +21,10 @@ class TransferOfContracts(BaseModel):
 
 class TransferOfContractsResponse(BaseModel):
     data: list[TransferOfContracts]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1698326940, "transfer_of_contracts": 2973986.7339999946}], "metadata": {"exchanges": ["binance"]}}}
 
 
 class ParticipationRatio(BaseModel):
@@ -32,3 +37,7 @@ class ParticipationRatio(BaseModel):
 
 class ParticipationRatioResponse(BaseModel):
     data: list[ParticipationRatio]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1698326940, "participation_ratio": 0.27843641118409124}], "metadata": {"exchanges": ["binance"]}}}

@@ -19,7 +19,7 @@ catalog_router = APIRouter()
 )
 async def handler(request: Request, background_tasks: BackgroundTasks, params: CatalogRequest = Depends(CatalogRequest)):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(params)
     except HTTPException as e:
         if e.status_code == HTTP_STATUS_UNPROCESSABLE_ENTITY:
             raise raise_http_exception(status_code=HTTP_STATUS_UNPROCESSABLE_ENTITY, error_code="INVALID_INPUT", message=e.detail.get("message"))

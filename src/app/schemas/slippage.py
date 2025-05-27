@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from src.app.core.enums import MarketType, TradeType
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class SlippageRequest(BaseRequestModel):
@@ -27,3 +28,7 @@ class Slippage(BaseModel):
 
 class SlippageResponse(BaseModel):
     data: list[Slippage]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1676286000, "max": 53, "averageMax": 123, "total": -56}], "metadata": {"exchanges": ["binance"]}}}

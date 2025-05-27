@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class TrueRetailLongShortRequest(BaseRequestModel):
@@ -19,3 +20,7 @@ class TrueRetailLongShort(BaseModel):
 
 class TrueRetailLongShortResponse(BaseModel):
     data: list[TrueRetailLongShort]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1724315400, "longPct": 54.99499999999999, "shortPct": 45.00500000000001}], "metadata": {"exchanges": ["binance"]}}}
