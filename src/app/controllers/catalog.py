@@ -1,10 +1,16 @@
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 
+endpoints = {"userBotRatio", "fearAndGreed", "trollbox", "stablecoinPremiumP2P", "wbtcMintBurn"}
+
 
 async def get_data(params):
     request_type_value = "allExchanges" if params.endpointName == "all" else params.endpointName
     exchange_wise_coin = CatalogLoader.get_catalog(request_type=request_type_value)
+    if params.endpointName == "bvol":
+        return {"data": {"binance": ["btc", "eth"]}}
+    if params.endpointName in endpoints:
+        return {"data": {"message": ["Exchange and Coin fields are not available."]}}
 
     # validate endpointName
     if "not_found" in exchange_wise_coin:
@@ -36,8 +42,5 @@ async def get_data(params):
 
         if filtered_symbols:
             filtered_result[exch.lower()] = filtered_symbols
-
-    if params.endpointName == "bvol":
-        return {"data": {"binance": ["btc", "eth"]}}
 
     return {"data": filtered_result}

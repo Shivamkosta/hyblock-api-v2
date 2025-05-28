@@ -19,7 +19,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             args["collection_name"] = "leaderboard_notional"
         else:
             args["collection_name"] = "leaderboard_roe"
-
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         result = await fetch_leaderboard_db_data(args, params)
         for data in result:

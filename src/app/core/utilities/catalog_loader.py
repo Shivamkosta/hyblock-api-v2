@@ -1,3 +1,5 @@
+import asyncio
+
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Dbs
 
@@ -9,31 +11,54 @@ class CatalogLoader:
     exchange_info_store: dict = {}
     cache: dict[str, dict[str, set[str]]] = {}  # { "klines": {"binance": {'btc', 'eth', ....}} }
 
-    # cache_members = []
     def __new__(cls, *args, **kwargs):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
 
     def __init__(self, exchange_info_store: dict):
-        if not hasattr(self, "exchange_info"):  # Prevent re-initialization
+        # Ensure initialization logic runs only once for the singleton instance
+        if not hasattr(self, "_initialization_started"):
+            self._initialization_started = True
+
             self.cache_members = set()
             self.cache_users = set()
-            self.cache_endpoint_name = []
+            self.cache_trollbox_users = set()
+            self.cache_endpoint_name = []  # Initialized as list in original code
             self.exchange_info_store = exchange_info_store
+
+            self._initial_load_event = asyncio.Event()
+
+            loop = asyncio.get_running_loop()
+            loop.create_task(self._perform_initial_async_loads())
+
+    async def _perform_initial_async_loads(self):
+        """Performs the initial asynchronous data loading."""
+        try:
+            # Gather all initial loading tasks to run them concurrently
+            await asyncio.gather(
+                self.wbtc_members_list(),
+                self.leaderboard_users_list(),
+                self.endpoint_name_list(),
+                self.trollbox_users_list(),  # Included as it fits the pattern of initial cache loading
+            )
+        except Exception as e:
+            raise RuntimeError("CatalogLoader must be instantiated within a running asyncio event loop.") from e
+        finally:
+            self._initial_load_event.set()  # Signal that the initial loading attempt is complete
+
+    async def ensure_initial_data_loaded(self):
+        """Waits for the initial asynchronous data loading tasks to complete."""
+        if hasattr(self, "_initial_load_event"):
+            await self._initial_load_event.wait()
 
     async def wbtc_members_list(self):
         """Fetch and cache the WBTC members list asynchronously."""
         collection = await get_collection_instance("WBTC", "members")
         cursor = collection.find({}, {"name": 1, "_id": 0}).sort("name", 1)
-
-        # Fetch all documents in a single operation instead of looping
         data = await cursor.to_list(length=None)  # PERF402 optimized
-
-        # Process the retrieved data
         members_data = ["all"] + [item["name"] for item in data if item.get("name") != "Unknown"]
-
-        self.cache_members = list(set(members_data))  # Remove duplicates
+        self.cache_members = list(set(members_data))
         return self.cache_members
 
     async def endpoint_name_list(self):
@@ -43,103 +68,122 @@ class CatalogLoader:
         self.cache_endpoint_name = [endpoint.get("endpoint_name") for endpoint in data]
         return self.cache_endpoint_name
 
+    async def trollbox_users_list(self):
+        collection = await get_collection_instance("BITMEX", "troll_box_raw")
+        cursor = collection.aggregate(
+            [
+                {"$group": {"_id": "$user", "positions": {"$sum": 1}, "sizeSum": {"$sum": "$size"}}},
+                {"$match": {"positions": {"$gte": 2}, "sizeSum": {"$gte": 1000000}}},
+                {"$project": {"_id": 0, "name": "$_id", "post": "$pos"}},
+            ]
+        )
+        users_list = set()
+        # Simplified loop based on common async library patterns (e.g., motor)
+        async for document in cursor:  # Assumes cursor is an async iterator
+            name = document.get("name")
+            if name:
+                users_list.add(name)
+        self.cache_trollbox_users = users_list
+        return self.cache_trollbox_users
+
     async def leaderboard_users_list(self):
         collection = await get_collection_instance("BITMEX", "leaderboard_notional")
         cursor = collection.aggregate(
             [
-                {
-                    "$unwind": {
-                        "path": "$board",
-                        "preserveNullAndEmptyArrays": True,
-                    },
-                },
-                {
-                    "$project": {
-                        "_id": 0,
-                        "name": "$board.name",
-                        "profit": "$board.profit",
-                        "timestamp": 1,
-                    },
-                },
-                {
-                    "$group": {
-                        "_id": "$name",
-                        "totalProfit": {"$sum": "$profit"},
-                    },
-                },
-                {
-                    "$sort": {
-                        "totalProfit": -1,
-                    },
-                },
-                {
-                    "$project": {"_id": 0, "name": "$_id"},
-                },
+                {"$unwind": {"path": "$board", "preserveNullAndEmptyArrays": True}},
+                {"$project": {"_id": 0, "name": "$board.name", "profit": "$board.profit", "timestamp": 1}},
+                {"$group": {"_id": "$name", "totalProfit": {"$sum": "$profit"}}},
+                {"$sort": {"totalProfit": -1}},
+                {"$project": {"_id": 0, "name": "$_id"}},
             ]
         )
-        total_users = []
         users_list = set()
-        while await cursor.fetch_next:
-            document = cursor.next_object()
-            total_users.append(document)
-            # self.cache_users = list(set(document))
-        for user in total_users:
-            name = user.get("name")
-            users_list.add(name)
+        # Simplified loop
+        async for document in cursor:  # Assumes cursor is an async iterator
+            name = document.get("name")
+            if name:
+                users_list.add(name)
         self.cache_users = users_list
         return self.cache_users
 
     async def load_catalog(self, request_type: str):
         """Fetch exchange and coin lists from the API and cache them efficiently."""
+        # Ensure initial caches (members, users, endpoints) are loaded
+        await self.ensure_initial_data_loaded()
 
         if request_type in self.cache:
             return self.cache[request_type]
 
+        # The initial loads of wbtc_members_list, leaderboard_users_list, endpoint_name_list
+        # are now handled by _perform_initial_async_loads, triggered from __init__.
+        # No need to call them directly here again unless this method is also for refreshing them.
+
         db_client_coin_info = await get_collection_instance(Dbs.SETTINGS, "products_coin_list")
-        await self.wbtc_members_list()
-        await self.leaderboard_users_list()
-        await self.endpoint_name_list()
         exchange_info = self.exchange_info_store.get(request_type)
+
+        if not exchange_info:
+            self.cache[request_type] = {}  # Cache an empty dict for this unknown request_type
+            return {}
+
         coin_map_key = exchange_info.get("map_key")
         db_client_coin_config = await db_client_coin_info.find_one({"_id": coin_map_key})
+
+        if not db_client_coin_config:
+            self.cache[request_type] = {}
+            return {}
+
         supported_exchanges = list(db_client_coin_config.get("precision", {}).keys()) if coin_map_key == "oiprofile" else exchange_info.get("supported_exchange", [])
         catalog = {}
-        # Populate catalog with supported exchanges
+
         if coin_map_key == "coin_details":
-            catalog = {
-                exchange.lower().replace("_", ""): {entry["baseasset"].lower() for entry in db_client_coin_config.get(exchange.lower().replace("_", ""), [])} for exchange in supported_exchanges
-            }
-        if coin_map_key == "oiprofile":
-            catalog = {
-                exchange.lower().replace("_", ""): {
-                    coin.lower().replace("usdt", "").replace("usd", "") for coin in list(db_client_coin_config.get("precision", {}).get(exchange.lower().replace("_", ""), {}).keys())
-                }
-                for exchange in supported_exchanges
-            }
-        # Add limited coins data if available
+            for exchange in supported_exchanges:
+                exchange_key_in_config = exchange.lower().replace("_", "")
+                assets_data = db_client_coin_config.get(exchange_key_in_config, [])
+                catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if isinstance(entry, dict) and "baseasset" in entry}
+
+        elif coin_map_key == "oiprofile":
+            for exchange in supported_exchanges:
+                exchange_key_in_config = exchange.lower().replace("_", "")
+                coins_data = db_client_coin_config.get("precision", {}).get(exchange_key_in_config, {})
+                catalog[exchange_key_in_config] = {coin.lower().replace("usdt", "").replace("usd", "") for coin in coins_data}
+
         for key, value in exchange_info.get("limited_coins", {}).items():
             key_lower = key.lower().replace("_", "")
-
-            catalog.setdefault(key_lower, set()).update(entry["baseasset"].lower() for entry in value)
+            current_assets = catalog.setdefault(key_lower, set())
+            if isinstance(value, list):
+                for entry in value:
+                    if isinstance(entry, dict) and "baseasset" in entry:
+                        current_assets.add(entry["baseasset"].lower())
 
         self.cache[request_type] = catalog
+        return catalog
 
     @classmethod
     def get_wbtc_members(cls):
         """Return cached WBTC members list."""
-        return cls._instance.cache_members if cls._instance else set()
+        return cls._instance.cache_members if cls._instance and hasattr(cls._instance, "cache_members") else set()
+
+    @classmethod
+    def get_trollbox_users(cls):
+        return cls._instance.cache_trollbox_users if cls._instance and hasattr(cls._instance, "cache_trollbox_users") else set()
 
     @classmethod
     def get_leaderboard_users(cls):
-        return cls._instance.cache_users if cls._instance else set()
+        return cls._instance.cache_users if cls._instance and hasattr(cls._instance, "cache_users") else set()
 
     @classmethod
     def get_endpoint_names(cls):
-        return cls._instance.cache_endpoint_name if cls._instance else []
+        return cls._instance.cache_endpoint_name if cls._instance and hasattr(cls._instance, "cache_endpoint_name") else []
 
     @classmethod
     def get_catalog(cls, request_type: str):
-        return cls.cache.get(
-            request_type,
-            {"binance": {"btc", "eth"}, "bitmex": {"btc", "eth"}, "bybit": {"btc", "eth"}, "okxqtrly": {"btc", "eth"}, "not_found": True},
-        )
+        # Provide a more robust default if _instance isn't fully set up or request_type is missing
+        if cls._instance and request_type in cls.cache:
+            return cls.cache[request_type]
+        return {
+            "binance": {"btc", "eth"},
+            "bitmex": {"btc", "eth"},
+            "bybit": {"btc", "eth"},
+            "okxqtrly": {"btc", "eth"},
+            "not_found": True,
+        }

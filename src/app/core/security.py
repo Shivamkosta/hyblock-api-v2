@@ -78,7 +78,8 @@ def custom_openapi(app):
         split_path = path.split("/", 2)
         if split_path[2] in CatalogLoader.get_endpoint_names():
             index = next((i for i, d in enumerate(methods.get("get", {}).get("parameters")) if d["name"] == "exchange"), -1)
-            methods.get("get", {}).get("parameters")[index]["schema"]["default"] = get_default_exchanges(split_path[2])
+            if index != -1:
+                methods.get("get", {}).get("parameters")[index]["schema"]["default"] = get_default_exchanges(split_path[2])
         for method in methods:
             if "responses" in openapi_schema["paths"][path][method]:
                 openapi_schema["paths"][path][method]["responses"].update(global_responses)

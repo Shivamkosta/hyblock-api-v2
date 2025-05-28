@@ -64,12 +64,18 @@ def validate_wbtc_req(member: str):
         )
 
 
-def validate_leaderboard_req(user: str):
-    if user not in CatalogLoader.get_leaderboard_users() and user != "all":
-        raise_http_exception(
+def validate_trollbox_leaderboard_req(user: str, path):
+    if path == "/v2/leaderboardNotionalProfit" and user not in CatalogLoader.get_leaderboard_users() and user != "all":
+        raise raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
             message=f"Invalid leaderboard user: '{user}'.",
+        )
+    if path == "/v2/trollbox" and user not in CatalogLoader.get_trollbox_users() and user != "all":
+        raise raise_http_exception(
+            status_code=422,
+            error_code="INVALID_INPUT",
+            message=f"Invalid trollbox user: '{user}'.",
         )
 
 
@@ -116,7 +122,7 @@ def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:
     if hasattr(params, "member"):
         validate_wbtc_req(params.member)
     if hasattr(params, "user"):
-        validate_leaderboard_req(params.user)
+        validate_trollbox_leaderboard_req(params.user, request.scope["path"])
     if hasattr(params, "endpoint_name"):
         validate_endpoint_req(params.endpoint_name)
 

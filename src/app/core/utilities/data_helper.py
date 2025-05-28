@@ -95,6 +95,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "indicator": indicator,
         "interval": INTERVALS[params.timeframe],
         "is_snapshot": False,
+        "sort": params.sort.value,
         "collection_interval_in_second": collection_interval_in_second,
         "collection_name": collection_name,
         "field_mapper": field_mapper,
