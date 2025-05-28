@@ -42,8 +42,8 @@ async def get_redis_data(args) -> Any | None:
         key = get_redis_key(args)
         redisdata = await redis.zrangebyscore(
             key,
-            int(args["timelist"][0] * 1000),
-            int(args["timelist"][-1] * 1000),
+            int(args["startTime"] * 1000),
+            int(args["endTime"] * 1000),
         )
         return format_redis_data(redisdata)
     except Exception as e:

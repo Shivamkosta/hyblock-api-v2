@@ -3,7 +3,6 @@ from enum import Enum
 
 from src.app.core.constants import COLLECTION, INTERVALS, REVERSE_BUCKET, REVERSE_DEPTH, valid_collections
 from src.app.core.utilities.catalog_loader import CatalogLoader
-from src.app.core.utilities.time_helper import get_time_list, round_down_timestamp
 
 
 def find_first_missing_date(redisdata, args):
@@ -71,10 +70,10 @@ class DotDict(dict):
 temp_timeframe = {"1h", "4h", "1d"}
 
 
-def get_one_hour_collection_name(coll_name: str) -> str:
+def get_one_hour_collection_name(coll_name: str) -> tuple[int, str]:
     if coll_name not in valid_collections:
-        return f"{coll_name}_1h"  # Use f-string for cleaner concatenation
-    return coll_name
+        return 3600, f"{coll_name}_1h"
+    return 60, coll_name
 
 
 def construct_args(params, field_mapper, indicator, outer_keys=None):
@@ -83,7 +82,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
     if isinstance(params, dict):
         params = DotDict(params)
     timeframe = params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value
-    round_down_timestamp(params.endTime, params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value)
+    collection_interval_in_second, collection_name = get_one_hour_collection_name(COLLECTION[indicator]) if timeframe in temp_timeframe else (60, COLLECTION[indicator])
 
     return {
         "exchanges": params.exchange,
@@ -91,17 +90,15 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "symbol": params.coin,
         "timeframe": timeframe,
         "limit": params.limit if isinstance(params.limit, str) else params.limit.value,
-        "startTime": round_down_timestamp(params.startTime, params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value),
-        "endTime": round_down_timestamp(params.endTime, params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value),
+        "startTime": params.startTime,
+        "endTime": params.endTime,
         "indicator": indicator,
         "interval": INTERVALS[params.timeframe],
         "is_snapshot": False,
-        "sort": params.sort.value,
-        "collection_interval_in_min": 1,
-        "collection_name": get_one_hour_collection_name(COLLECTION[indicator]) if timeframe in temp_timeframe else COLLECTION[indicator],
+        "collection_interval_in_second": collection_interval_in_second,
+        "collection_name": collection_name,
         "field_mapper": field_mapper,
         "outer_keys": outer_keys,
-        "timelist": get_time_list({"startTime": params.startTime, "endTime": params.endTime, "interval": INTERVALS[params.timeframe]}),
     }
 
 

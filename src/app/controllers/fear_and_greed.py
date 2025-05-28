@@ -25,6 +25,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args["collection_intervals"] = {"1m", "5m", "15m", "1h", "4h", "1d"}
         args["path"] = request.scope["path"]
         args["is_single_coll"] = True
+        args["collection_interval_in_second"] = 86400
 
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)

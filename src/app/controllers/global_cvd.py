@@ -1,6 +1,5 @@
 import asyncio
-import bisect
-import copy
+from typing import Any
 
 from fastapi import BackgroundTasks, Request
 
@@ -20,50 +19,115 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
+# --- Configuration ---
 
-def compute_volume_delta(entry, _):
-    delta = entry["buyVolume"] - entry["sellVolume"]
+FIELD_MAPPER = {"buyVolume": ("$sum", 0), "sellVolume": ("$sum", 1)}
+INDICATOR = Indicators.GLB_CVD.value
+
+
+# --- Helper Functions ---
+
+
+def _compute_volume_delta(entry: dict[str, Any]):
+    """Computes the volume delta from a data entry."""
+    delta = entry.get("buyVolume", 0) - entry.get("sellVolume", 0)
     return {"cumulativeDelta": delta}
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
-    global open_time
-    field_mapper = {"buyVolume": ("$sum", 0), "sellVolume": ("$sum", 1)}
+async def _fetch_data_from_redis(params, common_args):
+    """Fetches data from Redis for all specified exchanges."""
+    redis_tasks = [
+        get_redis_data(
+            {
+                **common_args,
+                "exchange": exchange,
+                "symbol": get_symbol(exchange, params.coin),
+            }
+        )
+        for exchange in common_args["exchanges"]
+    ]
+    return await asyncio.gather(*redis_tasks)
+
+
+async def _fetch_missing_data_from_db(params, redis_data_list, common_args):
+    """Identifies and fetches missing data from the database."""
+    db_tasks = []
+    for i, redis_data in enumerate(redis_data_list):
+        exchange = common_args["exchanges"][i]
+        symbol = get_symbol(exchange, params.coin)
+        args_with_exchange = {**common_args, "exchange": exchange, "symbol": symbol}
+
+        db_start_date = find_first_missing_date(redis_data, args_with_exchange)
+        db_tasks.append(get_db_data(args_with_exchange, db_start_date))
+
+    return await asyncio.gather(*db_tasks)
+
+
+def _handle_volume_delta_calculation(aggregated_data: list[dict[str, Any]]) -> None:
+    """Calculates volume delta for each data point."""
+    for data_point in aggregated_data:
+        data_point["volumeDelta"] = data_point.pop("buyVolume", 0) - data_point.pop("sellVolume", 0)
+
+
+def _handle_anchored_cvd_calculation(aggregated_data: list[dict[str, Any]], params: Any, open_time: int):
+    """Calculates anchored CVD."""
+    processed_data = accumulate_anchor(
+        aggregated_data,
+        anchor_period=params.anchor,
+        compute_delta_fn=lambda entry, _: _compute_volume_delta(entry),
+        output_keys=["cumulativeDelta"],
+        remove_keys=["buyVolume", "sellVolume"],
+    )
+    # Find the index of the first entry at or after the open_time
+    start_index = next(
+        (i for i, entry in enumerate(processed_data) if entry.get("openDate", 0) >= open_time),
+        len(processed_data),
+    )
+    return processed_data[start_index:]
+
+
+# --- Main Handler ---
+
+
+async def get_data(request: Request, params: Any, background_tasks: BackgroundTasks, aggregation_fields: list[str]):
+    """
+    Orchestrates the fetching, processing, and aggregation of financial data.
+
+    This function coordinates fetching data from Redis and the database,
+    merging the results, and then performing calculations based on the
+    request path (e.g., volume delta, anchored CVD).
+    """
     outer_keys = params.bucket
-    args = construct_args(params, field_mapper, Indicators.GLB_CVD.value, outer_keys) | {"aggregation_fields": aggregation_fields}
-    if request.scope["path"] == "/v2/anchoredCVD":
-        open_time = args["startTime"]
-        period_seconds = ANCHOR_SECONDS[params.anchor]
+    common_args = construct_args(params, FIELD_MAPPER, INDICATOR, outer_keys)
+    common_args["aggregation_fields"] = aggregation_fields
+    open_time = common_args.get("startTime", 0)
+    request_path = request.scope["path"]
+
+    if request_path == "/v2/anchoredCVD":
+        period_seconds = ANCHOR_SECONDS.get(params.anchor, 3600)  # Default to 1 hour
         last_anchor_time = open_time - (open_time % period_seconds)
-        args["startTime"] = last_anchor_time
+        common_args["startTime"] = last_anchor_time
 
-    # Fetch from Redis
-    redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(exchange, params.coin)}) for exchange in args["exchanges"]]
-    redis_datas = await asyncio.gather(*redis_promise)
+    # --- Data Fetching and Processing ---
+    redis_data = await _fetch_data_from_redis(params, common_args)
+    db_data = await _fetch_missing_data_from_db(params, redis_data, common_args)
 
-    # fetching the missing data from db
-    db_data_promise = []
-    for index, redis_data in enumerate(redis_datas):
-        args["exchange"] = args["exchanges"][index]
-        args["symbol"] = get_symbol(params.exchange[index], params.coin)
-        db_start_date = find_first_missing_date(redis_data, args)
-        db_data_promise.append(get_db_data({**args}, db_start_date))
-    db_datas = await asyncio.gather(*db_data_promise)
+    # --- Background Task to populate redis ---
+    for data in db_data:
+        if data:  # Only populate if there's new data
+            background_tasks.add_task(populate_redis, common_args, data)
 
-    # updating redis with new db data
-    for db_data in db_datas:
-        background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
+    # --- Data Merging and Aggregation ---
+    merged_data = [normalize_response(merge_db_redis_data(r, d)) for r, d in zip(redis_data, db_data)]
+    aggregated_data = aggregate_exchange_nested_data(merged_data, outer_keys, common_args)
 
-    # Merge and aggregate data
-    merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
-    agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
-    if request.scope["path"] == "/v2/volumeDelta":
-        for idx, data in enumerate(agg_data):
-            agg_data[idx]["volumeDelta"] = data["buyVolume"] - data["sellVolume"]
-            del agg_data[idx]["buyVolume"], agg_data[idx]["sellVolume"]
+    # --- Path-specific Calculations ---
+    if request_path == "/v2/volumeDelta":
+        for data_point in aggregated_data:
+            data_point["volumeDelta"] = data_point.pop("buyVolume", 0) - data_point.pop("sellVolume", 0)
+    elif request_path == "/v2/anchoredCVD":
+        aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
 
-    if request.scope["path"] == "/v2/anchoredCVD":
-        agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_volume_delta, output_keys=["cumulativeDelta"], remove_keys=["buyVolume", "sellVolume"])
-        del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
+    # --- Logging and Response ---
     background_tasks.add_task(logger, request, params, 200)
-    return sanitize_json_response(agg_data, args)
+    return sanitize_json_response(aggregated_data, common_args)
