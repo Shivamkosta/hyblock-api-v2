@@ -8,17 +8,23 @@ from src.app.core.enums import Interval, Limit, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
 
+# Assuming these enums/constants are defined elsewhere:
+# Interval, Limit, SortType, INTERVALS, round_down_timestamp, raise_http_exception
 
-class BaseRequestModel(BaseModel):
+
+class CoinExchangeModel(BaseModel):
     coin: str = Field(Query(..., description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint."))
-    timeframe: Interval = Field(Query(..., description="Please select the timeframe (e.g. 1m, 5m, 15m, 1h, 4h, 1d)."))
     exchange: str = Field(
-        Query(default="", description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.")
+        Query(default="", description="Please enter the valid exchange, you can enter single exchange. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.")
     )
+
+
+class CommonRequestModel(BaseModel):
+    timeframe: Interval = Field(Query(..., description="Please select the timeframe (e.g. 1m, 5m, 15m, 1h, 4h, 1d)."))
     limit: Limit = Field(Query(Limit.FIFTY.value, description="Please select the limit size."))
-    startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime.If you do not enter any startTime the default will be the current time (e.g. 1661236020)."))
-    endTime: Optional[int] = Field(Query(None, description="Please enter the valid endTime.If you do not enter any endTime the default will be the current time (e.g. 1661236035)."))
-    sort: SortType = Field(Query("asc", description="If desc will sort results newest first."))
+    startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime. If you do not enter any startTime, the default will be the current time (e.g. 1661236020)."))
+    endTime: Optional[int] = Field(Query(None, description="Please enter the valid endTime. If you do not enter any endTime, the default will be the current time (e.g. 1661236035)."))
+    sort: SortType = Field(Query("asc", description="If `desc`, will sort results newest first."))
 
     @model_validator(mode="before")
     def validate_and_calculate_times(cls, values):
@@ -37,36 +43,38 @@ class BaseRequestModel(BaseModel):
             )
 
         if start_time and end_time and end_time < start_time:
-            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="startTime should not be a greater than endTime.")
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="startTime should not be greater than endTime.")
 
-        # 1. If both startTime and endTime are missing → Calculate both
         if not start_time and not end_time:
             end_time = current_timestamp
             start_time = end_time - ((limit - 1) * offset) - offset
 
-        # 2. If startTime is given but endTime is missing → Calculate endTime
         elif start_time and not end_time:
             start_time = round_down_timestamp(timestamp_in_second=start_time, timeframe=timeframe.value)
             end_time = start_time + ((limit - 1) * offset)
 
-        # 3. If endTime is given but startTime is missing → Calculate startTime
         elif not start_time and end_time:
             end_time = round_down_timestamp(timestamp_in_second=end_time, timeframe=timeframe.value)
             start_time = end_time - ((limit - 1) * offset)
 
-        # 4. If both startTime and endTime are provided → Adjust endTime if needed
         elif start_time and end_time:
             start_time = round_down_timestamp(start_time, timeframe.value)
             max_end_time = start_time + ((limit - 1) * offset)
             end_time = max_end_time if end_time > max_end_time else round_down_timestamp(timestamp_in_second=end_time, timeframe=timeframe.value)
+
         return {
             **values,
             "startTime": start_time,
             "endTime": end_time,
-            "exchange": values["exchange"].lower(),
-            "timeframe": values["timeframe"].lower(),
-            "coin": values["coin"].lower(),
         }
+
+
+class BaseRequestModel(CommonRequestModel, CoinExchangeModel):
+    @model_validator(mode="before")
+    def normalize_fields(cls, values):
+        values["coin"] = values.get("coin", "").lower()
+        values["exchange"] = values.get("exchange", "").lower()
+        return values
 
     class Config:
         min_ancestry_length = 1

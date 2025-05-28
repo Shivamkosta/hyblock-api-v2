@@ -252,3 +252,40 @@ async def fetch_wbtc_db_data(args, params):
         document = cursor.next_object()
         total_members.append(document)
     return total_members
+
+
+async def fetch_trollbox_db_data(args, params):
+    collection = await get_collection_instance(Dbs.BITMEX.value, args["collection_name"])
+    interval = INTERVAL[args["timeframe"]]
+    if params.user != "all":
+        match_query = {
+            "_id": {
+                "$gte": get_utc_date(args["startTime"]),
+                "$lte": get_utc_date(args["endTime"]),
+            },
+            "user": params.user,
+            "symbol": "XBTUSD",
+        }
+    else:
+        match_query = {
+            "_id": {
+                "$gte": get_utc_date(args["startTime"]),
+                "$lte": get_utc_date(args["endTime"]),
+            },
+            "symbol": "XBTUSD",
+        }
+    cursor = collection.aggregate(
+        [
+            {"$match": match_query},
+            {"$project": {"timestamp": {"$toDate": "$_id"}, "user": 1, "size": 1, "symbol": 1}},
+            {"$addFields": {"intervalTimestamp": {"$subtract": [{"$toLong": "$timestamp"}, {"$mod": [{"$toLong": "$timestamp"}, interval]}]}}},
+            {"$group": {"_id": {"intervalTimestamp": "$intervalTimestamp", "user": "$user", "symbol": "$symbol"}, "totalSize": {"$sum": "$size"}}},
+            {"$addFields": {"timestamp": "$_id.intervalTimestamp"}},
+            {"$project": {"_id": 0, "timestamp": 1, "user": "$_id.user", "symbol": "$_id.symbol", "totalSize": 1}},
+        ]
+    )
+    total_post = []
+    while await cursor.fetch_next:
+        document = cursor.next_object()
+        total_post.append(document)
+    return total_post

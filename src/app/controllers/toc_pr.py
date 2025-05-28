@@ -24,6 +24,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         outer_keys = ["transferOfContracts", "participationRatio", "volume", "oiDelta"]
         field_mapper = {"transferOfContracts": ("$sum", 0), "participationRatio": ("$sum", 1), "oiDelta": ("$sum", 2), "volume": ("$sum", 3)}
         args = construct_args(params, field_mapper, Indicators.GLB_TCPR.value)
+
         # Fetch from Redis
         redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
         redis_datas = await asyncio.gather(*redis_promise)
@@ -57,7 +58,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             for item in agg_data:
                 if item["volume"] != 0:
                     participation_ratio = item["oiDelta"] / item["volume"]
-                    item["participation_ratio"] = participation_ratio if -1 <= participation_ratio <= 1 else 0
+                    item["participation_ratio"] = participation_ratio if participation_ratio >= -1 and participation_ratio <= 1 else 0
+                else:
+                    item["participation_ratio"] = 0
 
         background_tasks.add_task(logger, request, params, 200)
         return sanitize_json_response(agg_data, args)

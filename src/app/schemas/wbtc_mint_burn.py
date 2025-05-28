@@ -1,14 +1,18 @@
 from fastapi import Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.base_request import CommonRequestModel
 
 
-class WBTCMintBurnRequest(BaseRequestModel):
-    member: str = Query(
-        "all",
-        description="You can enter wbtc mint burn member position, By default: all",
+class WBTCMintBurnRequest(CommonRequestModel):
+    member: str = Field(
+        Query(
+            "all",
+            description="You can enter wbtc mint burn member position, By default: all",
+        )
     )
+    exchange: str = Field(Query(default="bitmex", include_in_schema=False))
+    coin: str = Field(Query(default="btc", include_in_schema=False))
 
     class Config:
         json_schema_extra = {"example": {"exchange": "bitmex", "timeframe": "1m", "limit": 50}}
