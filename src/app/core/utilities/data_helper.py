@@ -104,98 +104,95 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
 
 
 def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
-    """Aggregates nested exchange data based on timestamps and specified fields.
+    """
+    Aggregates nested exchange data based on timestamps and specified fields.
 
     Args:
         exchanges_data (list): List of exchange data, where each exchange is a list of timestamped entries.
         outer_keys (list): List of outer keys to aggregate (e.g., ['all', '0To100', ...]).
-        args (dict): Configuration arguments including:
+        args (dict): Configuration arguments:
             - startTime (int): Start timestamp.
             - endTime (int): End timestamp.
             - interval (int): Time interval between data points.
-            - aggregation_fields (list): List of inner fields to aggregate (e.g., ['buyVolume', 'sellVolume']).
+            - aggregation_fields (list): Inner fields to aggregate (e.g., ['buyVolume', 'sellVolume']).
 
     Returns:
-        list: Aggregated data with timestamps and summed fields.
-
+        list: Aggregated data per timestamp, only if at least one exchange contributes data.
     """
-    start_time, end_time, interval = (args["startTime"], args["endTime"], args["interval"])
+    start_time, end_time, interval = args["startTime"], args["endTime"], args["interval"]
     inner_fields = args.get("aggregation_fields", [])
     result = []
-    pointers = [0] * len(exchanges_data)  # Track current position for each exchange
+    pointers = [0] * len(exchanges_data)
 
     while start_time <= end_time:
-        # Initialize result data for the current timestamp
-        result_data = None
-        for exchange_idx, exchange_data in enumerate(exchanges_data):
-            ptr = pointers[exchange_idx]
+        result_data = {"openDate": start_time, **{field: 0 for field in inner_fields}}
+        matched = False
 
-            # Skip if pointer is out of bounds
-            if ptr >= len(exchange_data):
-                continue
+        for idx, exchange_data in enumerate(exchanges_data):
+            ptr = pointers[idx]
 
-            entry = exchange_data[ptr]
+            # Skip outdated entries
+            while ptr < len(exchange_data) and exchange_data[ptr]["openDate"] < start_time:
+                ptr += 1
 
-            # Process entry if timestamp matches
-            if entry["openDate"] == start_time:
-                if result_data is None:
-                    result_data = {"openDate": start_time, **{field: 0 for field in inner_fields}}
+            # If timestamp matches
+            if ptr < len(exchange_data) and exchange_data[ptr]["openDate"] == start_time:
+                matched = True
+                entry = exchange_data[ptr]
                 for outer_key in outer_keys:
                     outer_data = entry.get(outer_key, {})
-                    for inner_key in inner_fields:
-                        result_data[inner_key] += outer_data.get(inner_key, 0)
+                    for field in inner_fields:
+                        result_data[field] += outer_data.get(field, 0)
+                ptr += 1  # advance pointer after processing
 
-                # Move pointer forward
-                pointers[exchange_idx] += 1
-        if result_data:
+            pointers[idx] = ptr
+
+        if matched:
             result.append(result_data)
+
         start_time += interval
+
     return result
 
 
 def aggregate_non_nested_data(exchanges_data, outer_keys, args):
-    """Aggregates nested exchange data based on timestamps and specified fields.
+    """
+    Aggregates exchange data based on timestamps and specified fields.
 
     Args:
-        exchanges_data (list): List of exchange data, where each exchange is a list of timestamped entries.
-        outer_keys (list): List of outer keys to aggregate (e.g., ['all', '0To100', ...]).
-        args (dict): Configuration arguments including:
-            - startTime (int): Start timestamp.
-            - endTime (int): End timestamp.
-            - interval (int): Time interval between data points.
-            - aggregation_fields (list): List of inner fields to aggregate (e.g., ['buyVolume', 'sellVolume']).
+        exchanges_data (list): List of exchange datasets, each sorted by 'openDate'.
+        outer_keys (list): Keys to aggregate (e.g., ['all', '0To100', ...]).
+        args (dict): Must include 'startTime', 'endTime', and 'interval'.
 
     Returns:
-        list: Aggregated data with timestamps and summed fields.
-
+        list: Aggregated data by timestamp, only for timestamps that had matching entries.
     """
-    start_time, end_time, interval = (args["startTime"], args["endTime"], args["interval"])
+    start_time, end_time, interval = args["startTime"], args["endTime"], args["interval"]
     result = []
-    pointers = [0] * len(exchanges_data)  # Track current position for each exchange
-
-    for exchange_data in exchanges_data:
-        exchange_data.sort(key=lambda x: x["openDate"])
+    pointers = [0] * len(exchanges_data)
 
     while start_time <= end_time:
-        # Initialize result data for the current timestamp
-        result_data = {"openDate": start_time, **{field: 0 for field in outer_keys}}
+        result_data = {"openDate": start_time, **{key: 0 for key in outer_keys}}
+        matched = False
 
-        for exchange_idx, exchange_data in enumerate(exchanges_data):
-            ptr = pointers[exchange_idx]
-            # Skip if pointer is out of bounds
-            if ptr >= len(exchange_data):
-                continue
+        for i, data in enumerate(exchanges_data):
+            ptr = pointers[i]
+            while ptr < len(data) and data[ptr]["openDate"] < start_time:
+                ptr += 1
 
-            entry = exchange_data[ptr]
-            # Process entry if timestamp matches
-            if entry["openDate"] == start_time:
-                for outer_key in outer_keys:
-                    result_data[outer_key] += entry.get(outer_key, 0)
+            if ptr < len(data) and data[ptr]["openDate"] == start_time:
+                matched = True
+                for key in outer_keys:
+                    result_data[key] += data[ptr].get(key, 0)
+                ptr += 1
 
-                # Move pointer forward
-                pointers[exchange_idx] += 1
-        result.append(result_data)
+            pointers[i] = ptr
+
+        if matched:
+            result.append(result_data)
+
         start_time += interval
+
     return result
 
 

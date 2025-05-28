@@ -28,13 +28,12 @@ def compute_oi_delta(entry, current):
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
-    global open_time
     try:
         outer_keys = ["open", "high", "low", "close"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3)}
         args = construct_args(params, field_mapper, Indicators.GLB_OI.value)
+        open_time = args["startTime"]
         if request.scope["path"] == "/v2/anchoredOIDelta":
-            open_time = args["startTime"]
             period_seconds = ANCHOR_SECONDS[params.anchor]
             last_anchor_time = open_time - (open_time % period_seconds)
             args["startTime"] = last_anchor_time

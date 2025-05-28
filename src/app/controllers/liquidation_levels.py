@@ -134,108 +134,82 @@ temp_timeframe = {"1h", "4h", "1d"}
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
-    global meta_type, final_result
     try:
         field_mapper = {"totalSize": ("$last", 0), "totalCount": ("$last", 2)}
         params.startTime = params.startTime - INTERVALS[params.timeframe]
         args = construct_args(params, field_mapper, Indicators.LIQ_LLLA.value) | {"aggregation_fields": aggregation_fields}
+
         open_time = args["startTime"]
         period_seconds = ANCHOR_SECONDS[params.anchor]
         last_anchor_time = open_time - (open_time % period_seconds)
         args["startTime"] = last_anchor_time
 
+        final_result = []
+
         if request.scope["path"] in PATHS:
-            redis_promise = [
+            # Prepare Redis data fetch tasks
+            redis_tasks = [
                 get_redis_data(
                     {
                         **args,
                         "exchange": params.exchange,
-                        "type": meta_type,
-                        "indicator": indicator,
-                        "collection_name": f"liquidation_levels_{COLLECTION_NAME[indicator]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[indicator]}",
+                        "type": mt,
+                        "indicator": ind,
+                        "collection_name": (f"liquidation_levels_{COLLECTION_NAME[ind]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[ind]}"),
                         "symbol": get_symbol(",".join(params.exchange), params.coin),
                     }
                 )
-                for meta_type in META_TYPES
-                for indicator in INDICATORS
+                for mt in META_TYPES
+                for ind in INDICATORS
             ]
-            redis_datas = await asyncio.gather(*redis_promise)
-            db_data_promise = []
-            i = 0
-            for i, meta_type in enumerate(META_TYPES):
-                for indicator in INDICATORS:
-                    redis_data = redis_datas[i]
-                    args["exchange"] = ",".join(params.exchange)
-                    args["symbol"] = get_symbol(",".join(params.exchange), params.coin)
-                    args["type"] = meta_type
-                    args["indicator"] = indicator
-                    args["collection_name"] = f"liquidation_levels_{COLLECTION_NAME[indicator]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[indicator]}"
+            redis_datas = await asyncio.gather(*redis_tasks)
+
+            # Prepare DB fetch tasks
+            db_tasks = []
+            task_index = 0
+            for mt in META_TYPES:
+                for ind in INDICATORS:
+                    redis_data = redis_datas[task_index]
+                    args.update(
+                        {
+                            "exchange": ",".join(params.exchange),
+                            "symbol": get_symbol(",".join(params.exchange), params.coin),
+                            "type": mt,
+                            "indicator": ind,
+                            "collection_name": (f"liquidation_levels_{COLLECTION_NAME[ind]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[ind]}"),
+                        }
+                    )
                     db_start_date = find_first_missing_date(redis_data, args)
-                    db_data_promise.append(get_db_data({**args}, db_start_date))
-            db_datas = await asyncio.gather(*db_data_promise)
+                    db_tasks.append(get_db_data({**args}, db_start_date))
+                    task_index += 1
 
-            # updating redis with new db data
+            db_datas = await asyncio.gather(*db_tasks)
+
+            # Update Redis with new DB data
             for db_data in db_datas:
-                background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
+                background_tasks.add_task(populate_redis, args.copy(), copy.deepcopy(db_data))
 
-            # Merge and aggregate data
-            merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
+            # Merge and normalize data
+            merged_data = [normalize_response(merge_db_redis_data(redis_data, db_data)) for redis_data, db_data in zip(redis_datas, db_datas)]
 
-            # Separate long_data and short_data based on index
+            # Split long and short data
             long_data = [merged_data[i] for i in [0, 2, 4]]
             short_data = [merged_data[i] for i in [1, 3, 5]]
+
             long = get_total_size_and_count(long_data)
             short = get_total_size_and_count(short_data)
+
             long_diff = calculate_differences(long)
             short_diff = calculate_differences(short)
             delta = calculate_delta(long_diff, short_diff)
-            data = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)
-            final_result = accumulate_liquidation_levels(data, params.anchor, aggregation_fields)
-            del final_result[: bisect.bisect_left(final_result, open_time, key=lambda entry: entry["openDate"])]
-            final_result.pop(0)
 
-        if request.scope["path"] in {"/v2/anchoredLLC", "/v2/anchoredLLS"}:
-            level_type = params.level
-            indicator = Indicators.LIQ_LLLA.value if level_type == "long" else Indicators.LIQ_LLSA.value
-            args = construct_args(params, field_mapper, indicator) | {"aggregation_fields": aggregation_fields}
-            redis_promise = [
-                get_redis_data(
-                    {
-                        **args,
-                        "exchange": params.exchange,
-                        "type": meta_type,
-                        "indicator": indicator,
-                        "collection_name": f"liquidation_levels_{COLLECTION_NAME[indicator]}",
-                        "symbol": get_symbol(",".join(params.exchange), params.coin),
-                    }
-                )
-                for meta_type in META_TYPES
-            ]
-            redis_datas = await asyncio.gather(*redis_promise)
-            db_data_promise = []
-            i = 0
-            for meta_type in META_TYPES:
-                redis_data = redis_datas[i]
-                args["exchange"] = ",".join(params.exchange)
-                args["symbol"] = get_symbol(",".join(params.exchange), params.coin)
-                args["type"] = meta_type
-                args["indicator"] = indicator
-                args["collection_name"] = f"liquidation_levels_{COLLECTION_NAME[indicator]}"
-                db_start_date = find_first_missing_date(redis_data, args)
-                db_data_promise.append(get_db_data({**args}, db_start_date))
-                i += 1
-            db_datas = await asyncio.gather(*db_data_promise)
-            # updating redis with new db data
-            for db_data in db_datas:
-                background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
-            db_data = [sorted(inner_list, key=lambda x: x["_id"]) for inner_list in db_datas]
+            formatted_data = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)
+            final_result = accumulate_liquidation_levels(formatted_data, params.anchor, aggregation_fields)
 
-            # Merge and aggregate data
-            merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_data)]
-            result = get_total_size_and_count(merged_data)
-            result_of_data = calculate_differences(result)
-            final_result = accumulate_liquidation_levels(result_of_data, params.anchor, aggregation_fields)
-            final_result.pop(0)
+            # Trim initial entries before open_time
+            final_result = final_result[bisect.bisect_left(final_result, open_time, key=lambda e: e["openDate"]) :]
+            if final_result:
+                final_result.pop(0)  # Remove first (duplicate) entry if needed
 
         background_tasks.add_task(logger, request, params, 200)
         return sanitize_json_response(final_result, args)

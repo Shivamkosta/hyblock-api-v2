@@ -58,7 +58,6 @@ def accumulate_top_trader_account_position(data, anchor_period):
 
 
 async def get_data(request, params, background_tasks: BackgroundTasks):
-    global open_time
     try:
         field_mapper = {
             "longAccountPct": ("$last", 0),
@@ -71,13 +70,10 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
             else construct_args(params, field_mapper, Indicators.TOPLSA.value)
         )
         args["symbol"] = get_symbol(args["exchange"], params.coin)
-        args["collection_intervals"] = {"5m"}
-        args["is_single_coll"] = True
         args["path"] = request.scope["path"]
         args["collection_interval_in_second"] = 300
-
+        open_time = args["startTime"]
         if request.scope["path"] in {"/v2/anchoredTopTraderAccounts", "/v2/anchoredTopTraderPositions"}:
-            open_time = args["startTime"]
             period_seconds = ANCHOR_SECONDS[params.anchor]
             last_anchor_time = open_time - (open_time % period_seconds)
             args["startTime"] = last_anchor_time
