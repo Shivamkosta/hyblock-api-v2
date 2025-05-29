@@ -18,6 +18,10 @@ class CoinExchangeModel(BaseModel):
         Query(default="", description="Please enter the valid exchange, you can enter single exchange. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.")
     )
 
+    @model_validator(mode="before")
+    def validate_coin_exchange(cls, values):
+        return {**values, "coin": values.get("coin", "").strip().lower(), "exchange": values.get("exchange", "").strip().lower()}
+
 
 class CommonRequestModel(BaseModel):
     timeframe: Interval = Field(Query(..., description="Please select the timeframe (e.g. 1m, 5m, 15m, 1h, 4h, 1d)."))

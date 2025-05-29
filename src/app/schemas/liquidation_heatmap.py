@@ -73,6 +73,7 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
 
     @field_validator("ohlcgraph")
     def check_ohlcgraph(cls, value: str, values):
+        value = value.strip() if value else value
         exchanges = [ex.strip().lower() for ex in values.data["exchange"].split(",")]
 
         if value in (None, ""):

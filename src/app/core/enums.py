@@ -5,7 +5,7 @@ class CaseInsensitiveStrEnum(str, Enum):
     @classmethod
     def _missing_(cls, value):
         if isinstance(value, str):
-            value_lower = value.lower()
+            value_lower = value.strip().lower()
             for item in cls:
                 if item.value.lower() == value_lower:
                     return item
