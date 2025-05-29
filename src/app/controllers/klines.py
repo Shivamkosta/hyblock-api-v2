@@ -17,7 +17,7 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def trade_data(args, background_tasks):
+async def trade_data(args, background_tasks, req_from=None):
     # Attempt to retrieve data from Redis
     redis_data = await get_redis_data(args)
 
@@ -32,6 +32,8 @@ async def trade_data(args, background_tasks):
         merged_data = normalize_response(merge_db_redis_data(redis_data, db_data))
     else:
         merged_data = normalize_response(redis_data)
+    if req_from:
+        return {"data": merged_data}
     return merged_data
 
 

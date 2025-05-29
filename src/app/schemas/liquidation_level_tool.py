@@ -6,7 +6,9 @@ from pydantic import BaseModel, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from src.app.core.constants import LEVERAGE, LIQ_LEVERAGE, POSITION
-from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.exception_helper import ErrorCode, raise_http_exception
+from src.app.schemas.common.base_request import CoinExchangeModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 from src.app.tools_controller.liq_level_tool.utils.util import date_floor
 
 
@@ -18,7 +20,7 @@ def validate_timestamp(timestamp):
         return False
 
 
-class LiquidationLevelRequest(BaseModel):
+class LiquidationLevelRequest(CoinExchangeModel):
     exchange: str = Field(
         Query(
             ...,
@@ -54,14 +56,14 @@ class LiquidationLevelRequest(BaseModel):
         position_list = [p.lower().strip() for p in value.split(",")]
         for idx, pos in enumerate(position_list):
             if pos not in POSITION:
-                raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{pos} is not a valid position. It should be one of {POSITION}.")
+                raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{pos} is not a valid position. It should be one of {POSITION}.")
             else:
                 position_list[idx] = pos
         return position_list
 
-    @field_validator("timestamp", mode="before")
-    @classmethod
+    @field_validator("timestamp")
     def check_timestamp(cls, value: int | None, values: ValidationInfo):
+        ERROR_CODE: ErrorCode = "INVALID_TIMESTAMP"
         # Convert empty value to the current timestamp
         if value in (None, ""):
             value = int(date_floor(datetime.now().timestamp(), 2).timestamp()) - 60
@@ -73,7 +75,7 @@ class LiquidationLevelRequest(BaseModel):
 
         # Ensure timestamp is within valid range
         if value > current_time:
-            raise_http_exception(status_code=422, error_code="INVALID_TIMESTAMP", message=f"Timestamp {value} is out of range. It should be within the last from the current time.")
+            raise raise_http_exception(status_code=422, error_code=ERROR_CODE, message=f"Timestamp {value} is out of range. It should be within the last from the current time.")
 
         return value
 
@@ -98,6 +100,15 @@ class LiquidationLevel(BaseModel):
 
 class LiquidationLevelResponse(BaseModel):
     data: list[LiquidationLevel]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "data": [{"timestamp": 1665047820, "creationDate": 1664972100, "size": 5377000, "price": 20705.260499999997, "leverage": "25x", "side": "short", "openDuration": 81600}],
+                "metadata": {"exchanges": ["binance"]},
+            }
+        }
 
 
 class CumulativeLiqLevel(BaseModel):
@@ -125,3 +136,22 @@ class CumulativeLiqLevel(BaseModel):
 
 class CumulativeLiqLevelResponse(BaseModel):
     data: list[CumulativeLiqLevel]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "data": [
+                    {
+                        "timestamp": 1665047820,
+                        "totalLongLiquidationSize": 19172200,
+                        "totalLongLiquidationCount": 3,
+                        "totalShortLiquidationSize": 5377000,
+                        "totalShortLiquidationCount": 1,
+                        "totalSizeLiquidationDelta": 13795200,
+                        "totalCountLiquidationDelta": 2,
+                    }
+                ],
+                "metadata": {"exchanges": ["binance"]},
+            }
+        }

@@ -90,7 +90,9 @@ def mark_liquidation_candles(threshold_list, trade):
     trade["max"] = max_bsvol
 
 
-def transform_trade_data(trade):
+def transform_trade_data(trade_list):
+    if isinstance(trade_list, list):
+        trade_list = trade_list[0]
     transformed_data = {
         "open": [],
         "low": [],
@@ -100,7 +102,7 @@ def transform_trade_data(trade):
         "sellVolume": [],
         "x": [],
     }
-    for data in trade:
+    for data in trade_list["data"]:
         transformed_data["open"].append(data["open"])
         transformed_data["low"].append(data["low"])
         transformed_data["high"].append(data["high"])
@@ -108,7 +110,8 @@ def transform_trade_data(trade):
         transformed_data["buyVolume"].append(round(data["buyVolume"], 2))
         transformed_data["sellVolume"].append(round(data["sellVolume"], 2))
         transformed_data["x"].append(data["openDate"])
-    return transformed_data
+    trade_list["data"] = transformed_data
+    return trade_list["data"]
 
 
 def round_to_nearest(value, precision):

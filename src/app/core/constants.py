@@ -182,7 +182,7 @@ MARKET_TYPE = {
     },
 }
 
-LEVERAGE = ["L1", "L2", "L3", "L4", "L5"]
+LEVERAGE = ["l1", "l2", "l3", "l4", "l5"]
 
 LOOKBACK_MAPPER = {"1m": "15m", "3m": "1h", "6m": "4h", "1y": "1d", "2y": "1d", "1mth": "15m", "3mth": "1h", "6mth": "4h", "7d": "5m", "12h": "1m", "1yr": "1d", "2yr": "1d"}
 
@@ -194,7 +194,7 @@ POSITION = ["long", "short"]
 
 LIQ_LEVERAGE = ["25", "50", "100"]
 
-SCALING = ["relativemax"]
+SCALING = ["relative", "max"]
 
 SNAPSHOT_BASE_PATH = {
     "/v2/globalAccounts",

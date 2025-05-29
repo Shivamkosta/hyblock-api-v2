@@ -40,17 +40,20 @@ def validate_exchange_and_coin(
             message="Multiple exchanges or coins are not allowed. Please provide only one exchange and one coin.",
         )
     for idx, exchange in enumerate(exchange_list):
-        exchange = exchange.strip()
-        normalized_exchange = exchange.replace("_", "") if exchange == "okx_qtrly" else exchange
-        if normalized_exchange not in exchange_coin_info:
-            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{exchange}' for this API.")
+        original_exchange = exchange.strip()
+        normalized_exchange = original_exchange.replace("_", "").lower() if original_exchange.lower() == "okx_qtrly" else original_exchange.lower()
 
-        if params.coin not in exchange_coin_info[normalized_exchange]:
-            return raise_http_exception(
-                status_code=422,
-                error_code="INVALID_INPUT",
-                message=f"Invalid coin: '{params.coin}' for exchange '{exchange}'.",
-            )
+        # Ensure keys are also lowercase
+        if normalized_exchange not in {k.lower(): v for k, v in exchange_coin_info.items()}:
+            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{original_exchange}' for this API.")
+
+        normalized_coin = params.coin.lower()
+        exchange_coin_map = {k.lower(): v for k, v in exchange_coin_info.items()}
+        valid_coins = [coin.lower() for coin in exchange_coin_map[normalized_exchange]]
+
+        if normalized_coin not in valid_coins:
+            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid coin: '{params.coin}' for exchange '{original_exchange}'.")
+
         exchange_list[idx] = normalized_exchange
     return {"exchange": exchange_list, "coin": params.coin}
 
