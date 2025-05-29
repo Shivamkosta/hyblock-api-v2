@@ -39,9 +39,10 @@ def validate_exchange_and_coin(
             error_code="INVALID_INPUT",
             message="Multiple exchanges or coins are not allowed. Please provide only one exchange and one coin.",
         )
+
     for idx, exchange in enumerate(exchange_list):
         exchange = exchange.strip()
-        normalized_exchange = exchange.replace("_", "") if exchange == "okx_qtrly" else exchange
+        normalized_exchange = exchange.replace("_", "").lower() if exchange == "okx_qtrly" else exchange
         if normalized_exchange not in exchange_coin_info:
             return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{exchange}' for this API.")
 

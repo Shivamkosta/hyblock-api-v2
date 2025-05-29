@@ -86,16 +86,17 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config):
     args["endTime"] = int(args["endTime"].timestamp())
     args["startTime"] = int(args["startTime"].timestamp())
     args["interval"] = (INTERVALS[args["timeframe"]],)
-    args["symbol"] = get_symbol(args["exchange"], args.get("coin") if isinstance(args, dict) else getattr(args, "coin", None))
     args["outer_keys"] = args.get("outer_keys") or ["d"]
     args["timelist"] = get_time_list({"startTime": args["startTime"], "endTime": args["endTime"], "interval": INTERVALS[args["timeframe"]]})
 
-    data = await get_trade_data(args, background_tasks)
-    sorted_data = sorted(data, key=lambda x: x["openDate"])
+    exchanges = args["exchange"].split(",")
+    exchange_symbol_map = {exchange.strip(): get_symbol(exchange.strip(), args.get("coin")) for exchange in exchanges}
 
-    trade_data = [{"data": sorted_data}]
+    args["symbol_map"] = exchange_symbol_map
+    trade_data = await asyncio.gather(*[get_trade_data({**args, "exchange": exchange, "symbol": symbol}, background_tasks, "heatmap") for exchange, symbol in exchange_symbol_map.items()])
     for data in trade_data:
         transform_trade_data(data)
+
     trade_data_index = 0
     lowest_x = float("inf")
     highest_x = float("-inf")
@@ -104,30 +105,29 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config):
     highest_coeff = 0
     lowest_coeff = 1
 
-    for exchange in [args["exchange"]]:
-        if args["ohlcgraph"] == args["exchange"]:
+    for exchange in exchanges:
+        if args["ohlcgraph"] == exchange:
             args["ohlcgraph_trade_data"] = trade_data[trade_data_index]
         trade_data[trade_data_index]["exchange_x_index"] = 0
         trade_data[trade_data_index]["exchange"] = exchange
 
         liq_type_arr = [
             *sorted(
-                LIQ_CONFIG[args["coin"]][args["exchange"]]["long"].keys(),
+                LIQ_CONFIG[args["coin"]][exchange]["long"].keys(),
                 key=int,
                 reverse=True,
             ),
         ]
         trade_data[trade_data_index]["liq_type_arr"] = liq_type_arr
-        lowest_x = min(lowest_x, trade_data[trade_data_index]["data"]["x"][0])
+        lowest_x = min(lowest_x, trade_data[trade_data_index]["data"]["x"][1])
         highest_x = max(highest_x, trade_data[trade_data_index]["data"]["x"][-1])
-
         temp_highest_y, temp_lowest_y = find_extreme_highs_lows(
             trade_data,
         )
         highest_y = max(highest_y, temp_highest_y)
         lowest_y = min(lowest_y, temp_lowest_y)
-        highest_coeff = max(highest_coeff, LIQ_CONFIG[args["coin"]][args["exchange"]]["short"][liq_type_arr[4]])
-        lowest_coeff = min(lowest_coeff, LIQ_CONFIG[args["coin"]][args["exchange"]]["long"][liq_type_arr[4]])
+        highest_coeff = max(highest_coeff, LIQ_CONFIG[args["coin"]][exchange]["short"][liq_type_arr[4]])
+        lowest_coeff = min(lowest_coeff, LIQ_CONFIG[args["coin"]][exchange]["long"][liq_type_arr[4]])
         trade_data_index = trade_data_index + 1
     args["highest_y"] = highest_y
     args["lowest_y"] = lowest_y
@@ -208,7 +208,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         bucket_config = resp[0]["backend_config"]["bucket_config"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3), "buyVolume": ("$sum", 5), "sellVolume": ("$sum", 6)}
         exchange = ",".join(params["exchange"])
-        coin = params["coin"]
+        coin = params["coin"].lower()
         lookback = params["lookback"].value
         leverage = params["leverage"]
         scaling = params["scaling"].value
@@ -227,10 +227,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             "collection_name": "trade",
             "indicator": "TRADE",
         }
-
         result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config)
-
-        return result
+        exchanges = exchange.split(",")
+        return {"data": result, "metadata": {"exchanges": exchanges}}
 
     except HTTPException:
         raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

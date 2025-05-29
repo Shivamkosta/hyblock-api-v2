@@ -24,7 +24,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
         background_tasks.add_task(logger, request, params, 200)
         profile_db, collection_name = "toolsGraphs", "OIProfile"
-        args = {"exchange": ",".join(params.exchange), "coin": params.coin, "lookback": params.lookback.value, "profileType": params.profileType.value, "precision": params.precision.value}
+        args = {
+            "exchange": ",".join(params.exchange).lower(),
+            "coin": params.coin.lower(),
+            "lookback": params.lookback.value,
+            "profileType": params.profileType.value,
+            "precision": params.precision.value,
+        }
         args["symbol"] = get_symbol(args["exchange"], args["coin"])
 
         # Fetch precision data
@@ -70,12 +76,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             if cached_data
             else {"_id": cached_key, **addData(combined_data_list, None), "currentPrice": trade_data[-1]["close"], "lastUpdated": combined_data_list[-1]["openDate"]}
         )
-
-        # Format and return final output
-        return format_response(args, request.scope["path"], return_obj, precise, return_obj["currentPrice"], return_obj["lastUpdated"], cached_data["startDate"] if cached_data else start_date)
+        result = format_response(args, request.scope["path"], return_obj, precise, return_obj["currentPrice"], return_obj["lastUpdated"], cached_data["startDate"] if cached_data else start_date)
+        return {"data": result, "metadata": {"exchanges": [args.get("exchange", [])]}}
 
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
+        raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
 
 def format_response(args, path, data, precise, current_price, last_updated, start_date):

@@ -219,6 +219,12 @@ def to_str(v, key):
 
 
 def class_to_dict(obj):
+    if isinstance(obj, dict):
+        return obj  # Already a dict
+
+    if not hasattr(obj, "__dict__"):
+        raise TypeError(f"class_to_dict() expects a class instance with __dict__, got {type(obj).__name__}")
+
     result = {}
     for key, value in vars(obj).items():
         if isinstance(value, Enum):

@@ -52,11 +52,10 @@ async def fetch_data(args, background_tasks, request):
     args["outer_keys"] = args.get("outer_keys") or ["d"]
     args["timelist"] = get_time_list({"startTime": int(args["startTime"]), "endTime": int(args["endTime"]), "interval": INTERVALS[args["timeframe"]]})
 
-    response = await asyncio.gather(get_trade_data(args, background_tasks), get_threshold_list(args))
-    trade_data = sorted(response[0], key=lambda x: x["openDate"])
-    threshold_list = response[1]
+    response = await asyncio.gather(get_trade_data(args, background_tasks, req_from="level_tool"), get_threshold_list(args))
 
-    trade_data = transform_trade_data(trade_data)
+    threshold_list = response[1]
+    trade_data = transform_trade_data(response[0])
 
     # this runs when there is no threshold in db
     if not threshold_list:
@@ -78,7 +77,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         params = params.model_dump()
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3), "buyVolume": ("$sum", 5), "sellVolume": ("$sum", 6)}
         exchange = ",".join(params["exchange"]).lower()
-        coin = params["coin"]
+        coin = params["coin"].lower()
         leverage = params["leverage"]
         timestamp = params["timestamp"]
         position = params["position"]
@@ -101,7 +100,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         }
         background_tasks.add_task(logger, request, params, 200)
         result = await fetch_data(args, background_tasks, request)
-        return result
+        return {"data": result, "metadata": {"exchanges": [args["exchange"]]}}
 
     except HTTPException:
-        raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+        raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

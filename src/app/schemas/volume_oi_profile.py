@@ -2,9 +2,11 @@ from fastapi import Query
 from pydantic import BaseModel, Field
 
 from src.app.core.enums import Lookback_Oi_Profile, Precision, ProfileType_OI, ProfileType_Volume
+from src.app.schemas.common.base_request import CoinExchangeModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class OIProfileRequest(BaseModel):
+class OIProfileRequest(CoinExchangeModel):
     exchange: str = Field(
         Query(
             ...,
@@ -63,3 +65,9 @@ class VolumeOIProfile(BaseModel):
 
 class VolumeOIProfileResponse(BaseModel):
     data: list[VolumeOIProfile]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {
+            "example": {"data": [{"startDate": 1678755600, "endDate": 1678842000, "currentPrice": 0.4039, "price": 0.3978, "size": -304510.68803635985}], "metadata": {"exchanges": ["binance"]}}
+        }

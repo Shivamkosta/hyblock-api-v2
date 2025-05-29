@@ -27,6 +27,7 @@ def find_start_time(end_datetime, args):
         return end_datetime - relativedelta(hours=int(args["lookback"].replace("h", "")))
     elif "y" in args["lookback"]:
         return end_datetime - relativedelta(years=int(args["lookback"].replace("yr", "").replace("y", "")))
+    return None
 
 
 def prepare_bucket_list(startBucket, endBucket, args):
@@ -119,7 +120,6 @@ def find_bucket_index(arr, target, bucket_size):
 def transform_trade_data(trade_list):
     if isinstance(trade_list, list):
         trade_list = trade_list[0]
-
     transformed_data = {
         "open": [],
         "low": [],

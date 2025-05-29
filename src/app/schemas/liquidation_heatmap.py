@@ -8,9 +8,11 @@ from pydantic_core.core_schema import ValidationInfo
 from src.app.core.constants import INTERVALS, LEVERAGE, LOOKBACK_MAPPER
 from src.app.core.enums import Lookback, Scaling
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.schemas.common.base_request import CoinExchangeModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class LiquidationHeatmapRequest(BaseModel):
+class LiquidationHeatmapRequest(CoinExchangeModel):
     exchange: str = Field(
         Query(
             ...,
@@ -33,7 +35,7 @@ class LiquidationHeatmapRequest(BaseModel):
     def check_leverage(cls, value: str):
         if value == "all":
             return LEVERAGE
-        leverage_list = [l.upper().strip() for l in value.split(",")]
+        leverage_list = [l.lower().strip() for l in value.split(",")]
         for idx, lev in enumerate(leverage_list):
             if lev not in LEVERAGE:
                 raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{lev} is not a valid leverage. It should be one of {LEVERAGE}.")
@@ -41,8 +43,7 @@ class LiquidationHeatmapRequest(BaseModel):
                 leverage_list[idx] = lev
         return leverage_list
 
-    @field_validator("timestamp", mode="before")
-    @classmethod
+    @field_validator("timestamp")
     def check_timestamp(cls, value: int | None, values: ValidationInfo):
         # Convert empty value to the current timestamp
         if value in (None, ""):
@@ -60,24 +61,28 @@ class LiquidationHeatmapRequest(BaseModel):
         lookback_seconds = INTERVALS.get(mapped_lookback)
 
         if not lookback_seconds:
-            raise_http_exception(status_code=422, error_code="INVALID_LOOKBACK", message=f"Lookback period '{lookback}' is not valid.")
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Lookback period '{lookback}' is not valid.")
 
         current_time = int(datetime.now(timezone.utc).timestamp())
 
         # Ensure timestamp is within valid range
         if value > current_time:
-            raise_http_exception(status_code=422, error_code="INVALID_TIMESTAMP", message=f"Timestamp {value} is out of range. It should be within the last {lookback} from the current time.")
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Timestamp {value} is out of range. It should be within the last {lookback} from the current time.")
 
         return value
 
     @field_validator("ohlcgraph")
     def check_ohlcgraph(cls, value: str, values):
-        exchanges = values.data["exchange"].lower().split(",")
+        value = value.strip() if value else value
+        exchanges = [ex.strip().lower() for ex in values.data["exchange"].split(",")]
+
         if value in (None, ""):
             return exchanges[0]
-        elif value not in exchanges:
-            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"'ohlcgraph' must be in provided exchange '{exchanges}'.")
-        return value
+
+        if value.lower() not in exchanges:
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"'ohlcgraph' must be one of the provided exchanges: {exchanges}.")
+
+        return value.lower()
 
     class Config:
         json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
@@ -98,3 +103,7 @@ class LiquidationHeatmap(BaseModel):
 
 class LiquidationHeatmapResponse(BaseModel):
     data: list[LiquidationHeatmap]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}], "metadata": {"exchanges": ["binance"]}}}
