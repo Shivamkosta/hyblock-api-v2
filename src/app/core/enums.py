@@ -73,7 +73,7 @@ class Interval(CaseInsensitiveStrEnum):
     ONE_DAY = "1d"
 
 
-class Dbs(str, Enum):
+class Database(str, Enum):
     ANALYTICS_DATA = "ANALYTICS_DATA"
     USERDB = "USERDB"
     SETTINGS = "SETTINGS"

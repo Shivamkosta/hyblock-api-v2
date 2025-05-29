@@ -1,7 +1,7 @@
 import asyncio
 
 from src.app.core.database import get_collection_instance
-from src.app.core.enums import Dbs
+from src.app.core.enums import Database
 
 
 class CatalogLoader:
@@ -118,7 +118,7 @@ class CatalogLoader:
         # are now handled by _perform_initial_async_loads, triggered from __init__.
         # No need to call them directly here again unless this method is also for refreshing them.
 
-        db_client_coin_info = await get_collection_instance(Dbs.SETTINGS, "products_coin_list")
+        db_client_coin_info = await get_collection_instance(Database.SETTINGS, "products_coin_list")
         exchange_info = self.exchange_info_store.get(request_type)
 
         if not exchange_info:

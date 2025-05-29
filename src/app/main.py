@@ -12,7 +12,7 @@ from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from src.app.api.v2.routers import router as v2_router
 from src.app.core.database import get_collection_instance
 from src.app.core.doc import description
-from src.app.core.enums import Dbs
+from src.app.core.enums import Database
 from src.app.core.middleware.auth import AuthMiddleware
 from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.security import custom_openapi
@@ -22,7 +22,7 @@ from src.app.core.utilities.exception_helper import ErrorCode, raise_http_except
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    db_client_exch_info = await get_collection_instance(Dbs.SETTINGS, "professional_apis")
+    db_client_exch_info = await get_collection_instance(Database.SETTINGS, "professional_apis")
     path_list = await db_client_exch_info.find({"map_key": {"$eq": "coin_details"}}).to_list(None)
     oi_path = await db_client_exch_info.find({"map_key": {"$eq": "oiprofile"}}).to_list(None)
     path_list.extend(oi_path)

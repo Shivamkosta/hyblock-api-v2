@@ -2,7 +2,7 @@ import traceback
 from datetime import datetime, timezone
 
 from src.app.core.database import get_collection_instance
-from src.app.core.enums import Dbs
+from src.app.core.enums import Database
 from src.app.core.logger import log_error
 from src.app.core.utilities.time_helper import get_utc_date, str_to_datetime
 
@@ -10,7 +10,7 @@ from src.app.core.utilities.time_helper import get_utc_date, str_to_datetime
 async def get_api_key_info(api_key: str):
     try:
         """Fetch user data from the database and check if the API key is valid."""
-        db_collection = await get_collection_instance(Dbs.USERDB.value, "professional_plan_user_info")
+        db_collection = await get_collection_instance(Database.USERDB.value, "professional_plan_user_info")
 
         pipeline = [
             {"$match": {"apiKeyInfo.api_key": api_key}},
