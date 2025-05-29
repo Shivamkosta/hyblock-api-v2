@@ -61,13 +61,13 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
         lookback_seconds = INTERVALS.get(mapped_lookback)
 
         if not lookback_seconds:
-            raise_http_exception(status_code=422, error_code="INVALID_LOOKBACK", message=f"Lookback period '{lookback}' is not valid.")
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Lookback period '{lookback}' is not valid.")
 
         current_time = int(datetime.now(timezone.utc).timestamp())
 
         # Ensure timestamp is within valid range
         if value > current_time:
-            raise_http_exception(status_code=422, error_code="INVALID_TIMESTAMP", message=f"Timestamp {value} is out of range. It should be within the last {lookback} from the current time.")
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Timestamp {value} is out of range. It should be within the last {lookback} from the current time.")
 
         return value
 

@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from src.app.core.constants import LEVERAGE, LIQ_LEVERAGE, POSITION
-from src.app.core.utilities.exception_helper import ErrorCode, raise_http_exception
+from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 from src.app.tools_controller.liq_level_tool.utils.util import date_floor
@@ -63,7 +63,6 @@ class LiquidationLevelRequest(CoinExchangeModel):
 
     @field_validator("timestamp")
     def check_timestamp(cls, value: int | None, values: ValidationInfo):
-        ERROR_CODE: ErrorCode = "INVALID_TIMESTAMP"
         # Convert empty value to the current timestamp
         if value in (None, ""):
             value = int(date_floor(datetime.now().timestamp(), 2).timestamp()) - 60
@@ -75,7 +74,7 @@ class LiquidationLevelRequest(CoinExchangeModel):
 
         # Ensure timestamp is within valid range
         if value > current_time:
-            raise raise_http_exception(status_code=422, error_code=ERROR_CODE, message=f"Timestamp {value} is out of range. It should be within the last from the current time.")
+            raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Timestamp {value} is out of range. It should be within the last from the current time.")
 
         return value
 
