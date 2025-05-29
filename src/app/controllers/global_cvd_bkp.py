@@ -26,12 +26,11 @@ def compute_volume_delta(entry, _):
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
-    global open_time
     field_mapper = {"buyVolume": ("$sum", 0), "sellVolume": ("$sum", 1)}
     outer_keys = params.bucket
     args = construct_args(params, field_mapper, Indicators.GLB_CVD.value, outer_keys) | {"aggregation_fields": aggregation_fields}
+    open_time = args["startTime"]
     if request.scope["path"] == "/v2/anchoredCVD":
-        open_time = args["startTime"]
         period_seconds = ANCHOR_SECONDS[params.anchor]
         last_anchor_time = open_time - (open_time % period_seconds)
         args["startTime"] = last_anchor_time

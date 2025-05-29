@@ -23,9 +23,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         indicator = Indicators.OKX_TTALU.value if request.scope["path"] == "/v2/averageLeverageUsed" else Indicators.OKX_TTALD.value
         args = construct_args(params, field_mapper, indicator)
         args["symbol"] = get_symbol(args["exchange"], params.coin)
-        args["collection_intervals"] = {"5m"}
-        args["is_single_coll"] = True
         args["path"] = request.scope["path"]
+        args["collection_interval_in_second"] = 300
 
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args)

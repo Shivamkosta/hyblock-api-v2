@@ -21,11 +21,10 @@ from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     outer_keys = ["fundingRate", "indicativeFundingRate"]
     field_mapper = {
-        "fundingRate": ("$sum", 0),
-        "indicativeFundingRate": ("$sum", 1),
+        "fundingRate": ("$last", 0),
+        "indicativeFundingRate": ("$last", 1),
     }
     args = construct_args(params, field_mapper, Indicators.GLB_FR.value)
-
     # Fetch from Redis
     redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
     redis_datas = await asyncio.gather(*redis_promise)
