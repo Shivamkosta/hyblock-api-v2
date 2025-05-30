@@ -44,6 +44,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             merged_data = normalize_response(redis_data)
 
         background_tasks.add_task(logger, request, params, 200)
+        if len(merged_data) > args["limit"]:
+            merged_data.pop(0)
         return sanitize_json_response(merged_data, args)
 
     except HTTPException:
