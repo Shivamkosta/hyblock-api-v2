@@ -2,6 +2,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field
 
 from src.app.schemas.common.base_request import CommonRequestModel
+from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class WBTCMintBurnRequest(CommonRequestModel):
@@ -29,3 +30,7 @@ class WBTCMintBurn(BaseModel):
 
 class WBTCMintBurnResponse(BaseModel):
     data: list[WBTCMintBurn]
+    metadata: MetaDataExchanges
+
+    class Config:
+        json_schema_extra = {"example": {"data": [{"openDate": 1693540800, "mint": 9984000000, "burn": 0}], "metadata": {"exchanges": ["bitmex"]}}}

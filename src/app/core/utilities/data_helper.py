@@ -278,6 +278,7 @@ def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_v
 
 
 def sanitize_json_response(data, args):
+    exchanges = [{"binance": "binancestable", "bybit": "bybitcoinmargin"}.get(e, e) for e in args.get("exchanges", [])]
     if isinstance(data, list) and args.get("sort") != "asc":
         data.reverse()
-    return {"data": data, "metadata": {"exchanges": args.get("exchanges", [])}}
+    return {"data": data, "metadata": {"exchanges": exchanges}}
