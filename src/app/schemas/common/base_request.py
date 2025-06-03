@@ -1,3 +1,4 @@
+import re
 from typing import Optional
 
 from fastapi import Query
@@ -20,7 +21,10 @@ class CoinExchangeModel(BaseModel):
 
     @model_validator(mode="before")
     def validate_coin_exchange(cls, values):
-        return {**values, "coin": values.get("coin", "").strip().lower(), "exchange": values.get("exchange", "").strip().lower()}
+        exchanges = values.get("exchange", "").strip().lower()
+        exchanges = re.sub(r"\bbinancestable\b", "binance", exchanges)
+        exchanges = re.sub(r"\bbybitcoinmargin\b", "bybit", exchanges)
+        return {**values, "coin": values.get("coin", "").strip().lower(), "exchange": exchanges}
 
 
 class CommonRequestModel(BaseModel):
