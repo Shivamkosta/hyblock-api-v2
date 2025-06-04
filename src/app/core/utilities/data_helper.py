@@ -183,7 +183,8 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
             if ptr < len(data) and data[ptr]["openDate"] == start_time:
                 matched = True
                 for key in outer_keys:
-                    result_data[key] += data[ptr].get(key, 0)
+                    value = data[ptr].get(key, 0)
+                    result_data[key] += value if value is not None else 0
                 ptr += 1
 
             pointers[i] = ptr

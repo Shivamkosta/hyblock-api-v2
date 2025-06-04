@@ -83,4 +83,120 @@ If the rate limit is exceeded, the API returns:
 }
 ```
 **📝 Note:** To avoid hitting rate limits, implement **exponential backoff** and monitor response headers.
+
+# 🔌 API Integration
+
+### Note:
+
+- 🔐 *You need client id, client secret and API key in order to access the APIs.*
+- 🔑 *This follows OAuth2.0 authorization flow.*
+- ⏳ *Access token expires in 1 day.*
+
+### Steps 1: 🔑 Get your access token from https://auth-api.dev.hyblockcapital.com/oauth2/token
+- Request type is POST
+- Request path: '/'
+- Send the below request body:
+    - `grant_type`: `"client_credentials"` _(this is constant)_
+    - `client_id`: `"<your-client-id>"`
+    - `client_secret`: `"<your-client-secret>"`
+- Send this request header:
+    - `Content-Type`: `"application/x-www-form-urlencoded" //it is constant`
+
+### Steps 2: 🌐 Hit your API with url https://api1.dev.hyblockcapital.com/v1
+- Request type is GET
+- Request path: '/bidAsk'
+- send following data as query parameter:
+     - `coin: "BTC"`,
+
+## 🐍 Python Code Snippet
+
+```
+import requests
+client_id = <your client id>
+client_secret = <your client secret>
+api_key = <your API Key>
+grant_type = "client_credentials" #this is constant
+amazon_auth_url = 'https://auth-api.dev.hyblockcapital.com/oauth2/token'
+auth_data = {
+     "grant_type": grant_type,
+     "client_id": client_id,
+     "client_secret": client_secret,
+}
+
+def update_access_token():
+       auth_response = requests.post(
+         amazon_auth_url, data=auth_data, headers={'Content-Type': "application/x-www-form-urlencoded"})
+       return auth_response.json()
+
+def get_data(path, base_url, query_params):
+       auth_response_json = update_access_token()
+       auth_token_header = {
+         "Authorization": "Bearer %s" % auth_response_json["access_token"],
+         "x-api-key": api_key
+       }
+
+       url = base_url + path
+       response = requests.get(url, params=query_params, headers=auth_token_header)
+       print(response.json())
+       return response.json()
+
+base_url = 'https://api1.dev.hyblockcapital.com/v1'
+orderbook_path = '/bidAsk'
+
+query = {
+    "timeframe": "1m",
+    "coin": "BTC",
+    "exchange": "Binance",
+    "limit": 5
+}
+
+get_data(orderbook_path, base_url, query)
+```
+
+## 🟨 JavaScript(Node Js) Code Snippet
+
+```
+const axios = require('axios')
+const client_id = <your client id>
+const client_secret = <your client secret>
+const api_key = <your api key>
+const grant_type = "client_credentials" //this is constant
+const amazon_auth_url = 'https://auth-api.dev.hyblockcapital.com/oauth2/token'
+
+async function get_access_token() {
+       const auth_data = {
+         "grant_type": grant_type,
+         "client_id": client_id,
+         "client_secret": client_secret,
+       }
+       const response = await axios({ method: 'post', url: amazon_auth_url, data: auth_data, headers: { 'Content-Type': "application/x-www-form-urlencoded" } })
+       return response.data
+}
+
+const getData = async (path, base_url, queries) => {
+       let auth_response_json = await get_access_token()
+       const url = base_url + path
+       const response = await axios({
+         method: "get",
+         url: url,
+         params: queries,
+         headers: {
+           "Authorization": `Bearer ${auth_response_json["access_token"]}`,
+           "x-api-key": api_key
+         }
+})
+console.log(response.data)
+}
+
+const base_url = 'https://api1.dev.hyblockcapital.com/v1'
+const orderbook_path = '/bidAsk'
+const query = {
+   "coin": "BTC",
+   "timeframe": "1m",
+   "exchange": "Binance",
+   "limit": 5
+}
+
+getData(orderbook_path, base_url, query);
+```
 """
