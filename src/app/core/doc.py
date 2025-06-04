@@ -23,7 +23,7 @@ To begin using the API, follow these steps:
 3. **Use RESTful endpoints** to fetch market data and analytics.
 
 📌 **Base URL:**
-`https://api.hyblockcapital.com/v2`
+{settings.base_url}
 
 ---
 
@@ -84,7 +84,7 @@ If the rate limit is exceeded, the API returns:
 ```
 **📝 Note:** To avoid hitting rate limits, implement **exponential backoff** and monitor response headers.
 
-# 🔌 API Integration
+# API Integration
 
 ### Note:
 
@@ -106,11 +106,17 @@ If the rate limit is exceeded, the API returns:
 - Request type is GET
 - Request path: '/bidAsk'
 - send following data as query parameter:
-     - `coin: "BTC"`,
-
-## 🐍 Python Code Snippet
-
+```json
+{
+    "coin": "BTC",
+    "timeframe": "1m",
+    "exchange": "Binance",
+    "limit": 5
+}
 ```
+---
+## Python Code Snippet
+```python
 import requests
 client_id = <your client id>
 client_secret = <your client secret>
@@ -152,10 +158,10 @@ query = {
 
 get_data(orderbook_path, base_url, query)
 ```
+---
 
-## 🟨 JavaScript(Node Js) Code Snippet
-
-```
+## JavaScript(Node Js) Code Snippet
+```javascript
 const axios = require('axios')
 const client_id = <your client id>
 const client_secret = <your client secret>
@@ -169,7 +175,7 @@ async function get_access_token() {
          "client_id": client_id,
          "client_secret": client_secret,
        }
-       const response = await axios({ method: 'post', url: amazon_auth_url, data: auth_data, headers: { 'Content-Type': "application/x-www-form-urlencoded" } })
+       const response = await axios({ method: 'post', url: amazon_auth_url, data: auth_data, headers: { "Content-Type": "application/x-www-form-urlencoded" }})
        return response.data
 }
 
@@ -181,15 +187,15 @@ const getData = async (path, base_url, queries) => {
          url: url,
          params: queries,
          headers: {
-           "Authorization": `Bearer ${auth_response_json["access_token"]}`,
+           "Authorization": "Bearer %s" % auth_response_json["access_token"],
            "x-api-key": api_key
          }
 })
 console.log(response.data)
 }
 
-const base_url = 'https://api1.dev.hyblockcapital.com/v1'
-const orderbook_path = '/bidAsk'
+const base_url = "https://api1.dev.hyblockcapital.com/v1"
+const orderbook_path = "/bidAsk"
 const query = {
    "coin": "BTC",
    "timeframe": "1m",
@@ -199,4 +205,5 @@ const query = {
 
 getData(orderbook_path, base_url, query);
 ```
+---
 """

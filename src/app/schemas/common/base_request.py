@@ -22,6 +22,13 @@ class CoinExchangeModel(BaseModel):
     @model_validator(mode="before")
     def validate_coin_exchange(cls, values):
         exchanges = values.get("exchange", "").strip().lower()
+        if re.match(r"\bbinance\b", exchanges) or re.match(r"\bbybit\b", exchanges):
+            return raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message="Invalid exchange 'binance' and 'bybit' are not available, instead use 'binancestable' and 'bybitcoinmargin'",
+            )
+
         exchanges = re.sub(r"\bbinancestable\b", "binance", exchanges)
         exchanges = re.sub(r"\bbybitcoinmargin\b", "bybit", exchanges)
         return {**values, "coin": values.get("coin", "").strip().lower(), "exchange": exchanges}
