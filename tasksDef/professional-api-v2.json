@@ -61,7 +61,7 @@
                 },
                 {
                     "name": "COIN_LIST_URL",
-                    "value": "$COIN_LIST_URL"
+                    "value": "$COIN_URL"
                 },
                 {
                     "name": "AUTH_TOKEN_URL",
