@@ -7,6 +7,8 @@ from src.app.controllers.true_retail_long_short import get_data as true_retail_d
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
 
+exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin"}
+
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
@@ -35,7 +37,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         background_tasks.add_task(logger, request, params, 200)
         if isinstance(result, list) and params.sort.value != "asc":
             result.reverse()
-        return {"data": result, "metadata": {"exchanges": params.exchange}}
+        exchanges = params.exchange
+        updated_exchanges = [exchange_mapping.get(exch, exch) for exch in exchanges]
+        return {"data": result, "metadata": {"exchanges": updated_exchanges}}
     except HTTPException:
         return raise_http_exception(
             status_code=400,

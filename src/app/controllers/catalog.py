@@ -14,6 +14,9 @@ invalid_endpoint_name = {
     "anchoredBinanceWhaleRetailDelta",
     "bitmexLeaderboardNotionalProfit",
     "bitmexLeaderboardROEProfit",
+    "okxGlobalAccounts",
+    "okxTopTraderAccounts",
+    "okxWhaleRetailDelta",
 }
 
 

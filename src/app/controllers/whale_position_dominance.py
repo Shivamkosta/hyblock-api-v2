@@ -5,6 +5,8 @@ from fastapi import BackgroundTasks, HTTPException, Request
 from src.app.controllers.toptrader import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 
+exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin"}
+
 
 async def get_result(request: Request, params, background_tasks: BackgroundTasks):
     try:
@@ -33,7 +35,9 @@ async def get_result(request: Request, params, background_tasks: BackgroundTasks
 
         if isinstance(result, list) and params.sort.value != "asc":
             result.reverse()
-        return {"data": result, "metadata": {"exchanges": params.exchange}}
+        exchanges = params.exchange
+        updated_exchanges = [exchange_mapping.get(exch, exch) for exch in exchanges]
+        return {"data": result, "metadata": {"exchanges": updated_exchanges}}
     except HTTPException:
         return raise_http_exception(
             status_code=400,
