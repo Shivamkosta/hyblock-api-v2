@@ -23,7 +23,7 @@ To begin using the API, follow these steps:
 3. **Use RESTful endpoints** to fetch market data and analytics.
 
 📌 **Base URL:**
-{settings.base_url}
+{base_url}
 
 ---
 
@@ -33,7 +33,7 @@ Hyblock API follows the **OAuth2 Client Credentials Flow** for secure authentica
 ### **🔑 Requesting an Access Token**
 To obtain an access token, send a **POST request** to:
 
-📌 **Endpoint:** `https://auth-api.hyblockcapital.com/oauth2/token`
+📌 **Endpoint:** {amazon_auth_url}
 
 #### **🔹 Request Headers:**
 ```http
@@ -92,7 +92,7 @@ If the rate limit is exceeded, the API returns:
 - 🔑 *This follows OAuth2.0 authorization flow.*
 - ⏳ *Access token expires in 1 day.*
 
-### Steps 1: 🔑 Get your access token from https://auth-api.dev.hyblockcapital.com/oauth2/token
+### Steps 1: 🔑 Get your access token from {amazon_auth_url}
 - Request type is POST
 - Request path: '/'
 - Send the below request body:
@@ -102,7 +102,7 @@ If the rate limit is exceeded, the API returns:
 - Send this request header:
     - `Content-Type`: `"application/x-www-form-urlencoded" //it is constant`
 
-### Steps 2: 🌐 Hit your API with url https://api1.dev.hyblockcapital.com/v1
+### Steps 2: 🌐 Hit your API with url {base_url}
 - Request type is GET
 - Request path: '/bidAsk'
 - send following data as query parameter:
@@ -122,7 +122,7 @@ client_id = <your client id>
 client_secret = <your client secret>
 api_key = <your API Key>
 grant_type = "client_credentials" #this is constant
-amazon_auth_url = 'https://auth-api.dev.hyblockcapital.com/oauth2/token'
+amazon_auth_url = '{amazon_auth_url}'
 auth_data = {
      "grant_type": grant_type,
      "client_id": client_id,
@@ -146,7 +146,7 @@ def get_data(path, base_url, query_params):
        print(response.json())
        return response.json()
 
-base_url = 'https://api1.dev.hyblockcapital.com/v1'
+base_url = '{base_url}'
 orderbook_path = '/bidAsk'
 
 query = {
@@ -167,7 +167,7 @@ const client_id = <your client id>
 const client_secret = <your client secret>
 const api_key = <your api key>
 const grant_type = "client_credentials" //this is constant
-const amazon_auth_url = 'https://auth-api.dev.hyblockcapital.com/oauth2/token'
+const amazon_auth_url = '{amazon_auth_url}'
 
 async function get_access_token() {
        const auth_data = {
@@ -194,7 +194,7 @@ const getData = async (path, base_url, queries) => {
 console.log(response.data)
 }
 
-const base_url = "https://api1.dev.hyblockcapital.com/v1"
+const base_url = '{base_url}'
 const orderbook_path = "/bidAsk"
 const query = {
    "coin": "BTC",
