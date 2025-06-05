@@ -158,7 +158,9 @@ def aggregate_orderbook(request, exchanges_data, outer_keys, args):
             if is_spread_mode:
                 if result_data is None:
                     result_data = {"openDate": start_time, **{key: 0 for key in depth_keys}}
-                result_data["max"] = max(result_data.get("max", 0), quote.get("max", 0))
+                current_max = result_data.get("max") or 0
+                quote_max = quote.get("max") or 0
+                result_data["max"] = max(current_max, quote_max)
                 result_data["count"] += quote.get("count", 0)
                 result_data["total"] += quote.get("totalSpread", 0)
             else:
