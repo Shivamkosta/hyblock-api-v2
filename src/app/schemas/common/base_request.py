@@ -22,7 +22,7 @@ class CoinExchangeModel(BaseModel):
     @model_validator(mode="before")
     def validate_coin_exchange(cls, values):
         exchanges = values.get("exchange", "").strip().lower()
-        if re.match(r"\bbinance\b", exchanges) or re.match(r"\bbybit\b", exchanges):
+        if re.search(r"\bbinance\b", exchanges) or re.search(r"\bbybit\b", exchanges):
             return raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
@@ -31,6 +31,16 @@ class CoinExchangeModel(BaseModel):
 
         exchanges = re.sub(r"\bbinancestable\b", "binance", exchanges)
         exchanges = re.sub(r"\bbybitcoinmargin\b", "bybit", exchanges)
+        exchange_list = [exchange.strip() for exchange in exchanges.split(",") if exchange.strip()]
+
+        # Check for duplicates
+        if len(exchange_list) != len(set(exchange_list)):
+            return raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message="Duplicate exchanges are not allowed.",
+            )
+
         return {**values, "coin": values.get("coin", "").strip().lower(), "exchange": exchanges}
 
 

@@ -27,6 +27,8 @@ from src.app.tools_controller.liquidation_heatmap_tool.utils.util import (
     transform_trade_data,
 )
 
+exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin"}
+
 
 def get_expiry_duration_sec(args):
     current_timestamp = datetime.now(timezone.utc).timestamp()
@@ -105,8 +107,9 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config):
     highest_coeff = 0
     lowest_coeff = 1
 
+    ohlcgraph = {"binancestable": "binance", "bybitcoinmargin": "bybit"}.get(args.get("ohlcgraph"), args.get("ohlcgraph"))
     for exchange in exchanges:
-        if args["ohlcgraph"] == exchange:
+        if ohlcgraph == exchange:
             args["ohlcgraph_trade_data"] = trade_data[trade_data_index]
         trade_data[trade_data_index]["exchange_x_index"] = 0
         trade_data[trade_data_index]["exchange"] = exchange
@@ -228,8 +231,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             "indicator": "TRADE",
         }
         result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config)
-        exchanges = exchange.split(",")
-        return {"data": result, "metadata": {"exchanges": exchanges}}
+        exchange = args.get("exchange", "")
+        exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
+        transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]
+        return {"data": result, "metadata": {"exchanges": transformed_exchanges}}
 
     except HTTPException:
         raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

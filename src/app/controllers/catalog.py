@@ -1,7 +1,15 @@
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 
-endpoints = {"userBotRatio", "fearAndGreed", "trollbox", "stablecoinPremiumP2P", "wbtcMintBurn"}
+endpoints = {
+    "userBotRatio",
+    "fearAndGreed",
+    "trollbox",
+    "stablecoinPremiumP2P",
+    "wbtcMintBurn",
+    "leaderboardNotionalProfit",
+    "leaderboardROEProfit",
+}
 invalid_endpoint_name = {
     "binanceGlobalAccounts",
     "anchoredBinanceGlobalAccount",
@@ -17,6 +25,8 @@ invalid_endpoint_name = {
     "okxGlobalAccounts",
     "okxTopTraderAccounts",
     "okxWhaleRetailDelta",
+    "huobiTopTraderAccounts",
+    "huobiTopTraderPositions",
 }
 
 

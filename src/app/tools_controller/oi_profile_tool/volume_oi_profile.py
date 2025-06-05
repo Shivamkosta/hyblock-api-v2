@@ -19,6 +19,8 @@ from src.app.tools_controller.oi_profile_tool.utils.util import (
     lookback_mapping,
 )
 
+exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin"}
+
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
@@ -77,8 +79,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             else {"_id": cached_key, **addData(combined_data_list, None), "currentPrice": trade_data[-1]["close"], "lastUpdated": combined_data_list[-1]["openDate"]}
         )
         result = format_response(args, request.scope["path"], return_obj, precise, return_obj["currentPrice"], return_obj["lastUpdated"], cached_data["startDate"] if cached_data else start_date)
-        return {"data": result, "metadata": {"exchanges": [args.get("exchange", [])]}}
+        exchange = exchange_mapping.get(args.get("exchange", []), args.get("exchange", []))
 
+        return {"data": result, "metadata": {"exchanges": [exchange]}}
     except HTTPException:
         raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 

@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -13,18 +14,6 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class LiquidationHeatmapRequest(CoinExchangeModel):
-    exchange: str = Field(
-        Query(
-            ...,
-            description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
-        )
-    )
-    coin: str = Field(
-        Query(
-            ...,
-            description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
-        )
-    )
     lookback: Lookback = Field(Query("12h", description="Please select the valid lookback."))
     leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. L1, L2, L3, L4, L5)."))
     ohlcgraph: str = Field(Query("", description="Please select the valid OHLCGrapph."))
@@ -74,13 +63,24 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
     @field_validator("ohlcgraph")
     def check_ohlcgraph(cls, value: str, values):
         value = value.strip() if value else value
+        exchange_list = [ex.strip().lower() for ex in value.split(",")]
         exchanges = [ex.strip().lower() for ex in values.data["exchange"].split(",")]
+
+        if re.search(r"\bbinance\b", value) or re.search(r"\bbybit\b", value):
+            return raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message="Invalid exchange 'binance' and 'bybit' are not available, instead use 'binancestable' and 'bybitcoinmargin'",
+            )
+        if len(set(exchange_list)) != len(exchange_list):
+            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Duplicate exchange is not allowed")
+        if len(exchange_list) > 1:
+            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Multiple exchanges are not allowed")
+
+        value = {"binance": "binancestable", "bybit": "bybitcoinmargin"}.get(value, value)
 
         if value in (None, ""):
             return exchanges[0]
-
-        if value.lower() not in exchanges:
-            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"'ohlcgraph' must be one of the provided exchanges: {exchanges}.")
 
         return value.lower()
 

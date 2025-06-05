@@ -13,12 +13,6 @@ class OIProfileRequest(CoinExchangeModel):
             description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
         )
     )
-    coin: str = Field(
-        Query(
-            ...,
-            description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
-        )
-    )
     lookback: Lookback_Oi_Profile = Field(Query("d", description="Please select the valid lookback."))
     profileType: ProfileType_OI = Field(Query(..., description="Please select the valid profile type."))
     precision: Precision = Field(Query("0", description="Please select the precision."))
@@ -29,17 +23,11 @@ class OIProfileRequest(CoinExchangeModel):
     pass
 
 
-class VolumeProfileRequest(BaseModel):
+class VolumeProfileRequest(CoinExchangeModel):
     exchange: str = Field(
         Query(
             ...,
             description="<small>Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via “/catalog” endpoint.</small>",
-        )
-    )
-    coin: str = Field(
-        Query(
-            ...,
-            description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.",
         )
     )
     lookback: Lookback_Oi_Profile = Field(Query("d", description="Please select the valid lookback."))
