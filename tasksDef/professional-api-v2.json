@@ -77,7 +77,7 @@
                 },
                 {
                     "name": "AMAZON_AUTH_URL",
-                    "value": "$AMAZON_AUTH_URL"
+                    "value": "$AUTH_TOKEN_URL"
                 },
                 {
                     "name": "BASE_URL",
