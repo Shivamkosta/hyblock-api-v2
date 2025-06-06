@@ -109,7 +109,7 @@ def get_orderbook_pipeline(args, db_start_date):
 def get_condition(args, db_start_date: int):
     timeframe_seconds = INTERVALS[args["timeframe"]]
     offset = args.get("collection_interval_in_second", 60)
-    diff_seconds = (get_utc_date(args["endTime"]) - get_utc_date(args["startTime"])).total_seconds()
+    diff_seconds = int((get_utc_date(args["endTime"]) - get_utc_date(args["startTime"])).total_seconds())
     end_time = (args["endTime"] + timeframe_seconds - offset) if diff_seconds >= offset else args["endTime"]
     pipeline = {
         "$match": {

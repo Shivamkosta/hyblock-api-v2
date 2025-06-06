@@ -129,10 +129,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             data["avgSpread"] = data["total"] / data["count"] if data["count"] > 0 else 0
             del data["total"], data["count"]
 
-    if agg_data and agg_data[0]["openDate"] < params.startTime:
-        agg_data.pop(0)
     background_tasks.add_task(logger, request, params, 200)
-    return sanitize_json_response(agg_data, args)
+    return sanitize_json_response(agg_data, args, False)
 
 
 def aggregate_orderbook(request, exchanges_data, outer_keys, args):

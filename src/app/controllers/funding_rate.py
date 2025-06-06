@@ -25,6 +25,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         "indicativeFundingRate": ("$last", 1),
     }
     args = construct_args(params, field_mapper, Indicators.GLB_FR.value)
+    # args["collection_interval_in_second"] = 60
     # Fetch from Redis
     redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
     redis_datas = await asyncio.gather(*redis_promise)
@@ -55,5 +56,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         for data in agg_data:
             data["fundingRate"] = data["fundingRate"] / len(params.exchange)
             data["indicativeFundingRate"] = data["indicativeFundingRate"] / len(params.exchange)
+
     background_tasks.add_task(logger, request, params, 200)
     return sanitize_json_response(agg_data, args)
