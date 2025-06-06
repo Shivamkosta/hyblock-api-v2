@@ -278,8 +278,11 @@ def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_v
     return data
 
 
-def sanitize_json_response(data, args):
+def sanitize_json_response(data, args, pop_last=True):
     exchanges = [{"binance": "binancestable", "bybit": "bybitcoinmargin"}.get(e, e) for e in args.get("exchanges", [])]
     if isinstance(data, list) and args.get("sort") != "asc":
         data.reverse()
+    if len(data) > args.get("limit"):
+        data.pop() if pop_last else data.pop(0)
+
     return {"data": data, "metadata": {"exchanges": exchanges}}

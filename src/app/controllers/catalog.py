@@ -28,13 +28,14 @@ invalid_endpoint_name = {
     "huobiTopTraderAccounts",
     "huobiTopTraderPositions",
 }
+allowed = {"btc", "eth"}
 
 
 async def get_data(params):
     request_type_value = "allExchanges" if params.endpointName == "all" else params.endpointName
     exchange_wise_coin = CatalogLoader.get_catalog(request_type=request_type_value)
-    if params.endpointName == "bvol":
-        return {"data": {"binance": ["btc", "eth"]}}
+    # if params.endpointName == "bvol":
+    #     return {"data": {"binance": ["btc", "eth"]}}
     if params.endpointName in endpoints:
         return {"data": {"message": ["Exchange and Coin fields are not available."]}}
     if params.endpointName in invalid_endpoint_name:
@@ -85,5 +86,6 @@ async def get_data(params):
             if exchange == "bybit":
                 exchange = "bybitcoinmargin"
             filtered_result[exchange] = filtered_symbols
-
+    if params.endpointName == "bvol":
+        filtered_result["binancestable"] = [coin for coin in filtered_result["binancestable"] if coin in allowed]
     return {"data": filtered_result}

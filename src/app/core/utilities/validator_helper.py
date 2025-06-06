@@ -110,7 +110,7 @@ def validate_market_types(params: BaseModel, exchange_list: list[str]) -> None:
                 raise_http_exception(
                     status_code=422,
                     error_code="INVALID_INPUT",
-                    message=f"{exchange} is not a valid exchange in the {params.marketTypes.value} market.",
+                    message=f"{exchange} is not a valid exchange in the {params.marketTypes.value} marketTypes.",
                 )
         params.marketTypes = params.marketTypes.value
 

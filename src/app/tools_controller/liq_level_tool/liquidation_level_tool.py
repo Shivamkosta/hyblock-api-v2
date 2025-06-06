@@ -21,6 +21,8 @@ from src.app.tools_controller.liq_level_tool.utils.util import (
     transform_trade_data,
 )
 
+exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin"}
+
 
 def get_cumulative_delta(trade_data):
     return [
@@ -100,7 +102,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         }
         background_tasks.add_task(logger, request, params, 200)
         result = await fetch_data(args, background_tasks, request)
-        return {"data": result, "metadata": {"exchanges": [args["exchange"]]}}
+        exchange = args.get("exchange", "")
+        exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
+        transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]
+        return {"data": result, "metadata": {"exchanges": transformed_exchanges}}
 
     except HTTPException:
         raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
