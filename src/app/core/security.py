@@ -91,6 +91,11 @@ def custom_openapi(app):
                 openapi_schema["paths"][path][method]["responses"].update(global_responses)
 
     app.openapi_schema = openapi_schema
-    app.openapi_schema["info"]["description"] = app.openapi_schema["info"]["description"].replace("{amazon_auth_url}", settings.amazon_auth_url).replace("{base_url}", settings.base_url)
+    app.openapi_schema["info"]["description"] = (
+        app.openapi_schema["info"]["description"]
+        .replace("{amazon_auth_url}", settings.amazon_auth_url)
+        .replace("{base_url}", settings.base_url)
+        .replace("{site_url}", settings.base_url.replace("api.", "").replace("/v2", ""))
+    )
 
     return openapi_schema

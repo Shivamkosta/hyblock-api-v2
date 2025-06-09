@@ -206,4 +206,11 @@ const query = {
 getData(orderbook_path, base_url, query);
 ```
 ---
+
+# Change Log
+
+---
+## API Change Log
+- You can find all the change log by following on this link: <a href='{site_url}/api-explorer/change-log' target='_blank'>Click here for change log↗️</a>
+---
 """
