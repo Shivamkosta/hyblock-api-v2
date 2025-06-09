@@ -16,7 +16,7 @@ top_trader_acc_router = APIRouter()
     description="This measures the total number of top trader accounts that are long (or short). Note, top traders do not necessarily mean the best traders or those with the highest profits, but rather classifies top traders as accounts with the top20% in margin. This indicator is similar to Global Long Accounts with the only difference being that it focuses on the top 20% accounts.",
     response_description="Request was successful",
 )
-async def top_trader_acc_handler(request: Request, background_tasks: BackgroundTasks, params: TTRequest = Depends(get_validator(TTRequest, is_multi_exchange=True))):
+async def top_trader_acc_handler(request: Request, background_tasks: BackgroundTasks, params: TTRequest = Depends(get_validator(TTRequest, is_multi_exchange=False))):
     try:
         return await get_data(request, params, background_tasks)
     except HTTPException:

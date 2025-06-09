@@ -12,8 +12,8 @@ endpoints = {
 }
 invalid_endpoint_name = {
     "binanceGlobalAccounts",
-    "anchoredBinanceGlobalAccount",
-    "binanceTopTraderAccount",
+    "anchoredBinanceGlobalAccounts",
+    "binanceTopTraderAccounts",
     "binanceTopTraderPositions",
     "anchoredBinanceTopTraderAccounts",
     "anchoredBinanceTopTraderPositions",
@@ -27,6 +27,7 @@ invalid_endpoint_name = {
     "okxWhaleRetailDelta",
     "huobiTopTraderAccounts",
     "huobiTopTraderPositions",
+    "bybitGlobalAccounts",
 }
 allowed = {"btc", "eth"}
 
