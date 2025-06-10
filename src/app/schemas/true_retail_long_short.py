@@ -1,10 +1,17 @@
-from pydantic import BaseModel
+from fastapi import Query
+from pydantic import BaseModel, Field
 
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class TrueRetailLongShortRequest(BaseRequestModel):
+    exchange: str = Field(
+        Query(
+            default=..., description="Please enter the valid exchange, you can enter single exchange. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint."
+        )
+    )
+
     class Config:
         json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
