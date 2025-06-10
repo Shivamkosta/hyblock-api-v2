@@ -9,8 +9,12 @@ from src.app.core.utilities.data_helper import get_default_exchanges
 
 
 # Define schemas for different error responses
+class ErrorDetail(BaseModel):
+    error_code: str
+    message: str
+
 class ErrorResponse(BaseModel):
-    detail: str
+    detail: ErrorDetail
 
 
 def custom_openapi(app):
