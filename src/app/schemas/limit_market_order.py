@@ -29,7 +29,7 @@ class LimitMarketOrderRequest(BaseRequestModel):
         return bucket_list
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class LimitMarketOrder(BaseModel):
@@ -48,4 +48,4 @@ class LimitMarketOrderResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}], "metadata": {"exchanges": ["binancestable"]}}}

@@ -27,4 +27,4 @@ class KlinesResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1692344580, "open": 56.31, "close": 56.27, "high": 56.32, "low": 56.27}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1692344580, "open": 56.31, "close": 56.27, "high": 56.32, "low": 56.27}], "metadata": {"exchanges": ["binancestable"]}}}

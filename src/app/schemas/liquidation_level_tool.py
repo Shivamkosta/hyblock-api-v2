@@ -79,7 +79,7 @@ class LiquidationLevelRequest(CoinExchangeModel):
         return value
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -105,7 +105,7 @@ class LiquidationLevelResponse(BaseModel):
         json_schema_extra = {
             "example": {
                 "data": [{"timestamp": 1665047820, "creationDate": 1664972100, "size": 5377000, "price": 20705.260499999997, "leverage": "25x", "side": "short", "openDuration": 81600}],
-                "metadata": {"exchanges": ["binance"]},
+                "metadata": {"exchanges": ["binancestable"]},
             }
         }
 
@@ -151,6 +151,6 @@ class CumulativeLiqLevelResponse(BaseModel):
                         "totalCountLiquidationDelta": 2,
                     }
                 ],
-                "metadata": {"exchanges": ["binance"]},
+                "metadata": {"exchanges": ["binancestable"]},
             }
         }

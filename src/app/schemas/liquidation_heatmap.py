@@ -85,7 +85,7 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
         return value.lower()
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -106,4 +106,6 @@ class LiquidationHeatmapResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {
+            "example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}], "metadata": {"exchanges": ["binancestable"]}}
+        }

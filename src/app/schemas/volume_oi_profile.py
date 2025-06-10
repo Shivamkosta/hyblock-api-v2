@@ -18,7 +18,7 @@ class OIProfileRequest(CoinExchangeModel):
     precision: Precision = Field(Query("0", description="Please select the precision."))
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -35,7 +35,7 @@ class VolumeProfileRequest(CoinExchangeModel):
     precision: Precision = Field(Query("0", description="Please select the precision."))
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -57,5 +57,5 @@ class VolumeOIProfileResponse(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"data": [{"startDate": 1678755600, "endDate": 1678842000, "currentPrice": 0.4039, "price": 0.3978, "size": -304510.68803635985}], "metadata": {"exchanges": ["binance"]}}
+            "example": {"data": [{"startDate": 1678755600, "endDate": 1678842000, "currentPrice": 0.4039, "price": 0.3978, "size": -304510.68803635985}], "metadata": {"exchanges": ["binancestable"]}}
         }

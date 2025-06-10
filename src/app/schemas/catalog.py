@@ -23,7 +23,7 @@ class CatalogRequest(BaseModel):
     )
 
     class Config:
-        json_schema_extra = {"example": {"endpointName": "buyVolume", "exchange": "binance", "symbol": "btc"}}
+        json_schema_extra = {"example": {"endpointName": "buyVolume", "exchange": "binancestable", "symbol": "btc"}}
 
     pass
 

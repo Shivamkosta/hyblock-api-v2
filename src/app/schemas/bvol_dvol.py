@@ -6,7 +6,7 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 class BvolDvolRequest(BaseRequestModel):
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -28,5 +28,5 @@ class BvolDvolResponse(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"data": [{"openDate": 1695892500, "open": 39.83476124, "low": 39.88290896, "high": 39.83478107, "close": 39.88290896}], "metadata": {"exchanges": ["binance"]}}
+            "example": {"data": [{"openDate": 1695892500, "open": 39.83476124, "low": 39.88290896, "high": 39.83478107, "close": 39.88290896}], "metadata": {"exchanges": ["binancestable"]}}
         }

@@ -8,7 +8,7 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 class OpenInterestRequest(BaseRequestModel):
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -22,7 +22,7 @@ class AnchoredOIDeltaRequest(BaseRequestModel):
     )
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class OpenInterest(BaseModel):
@@ -44,7 +44,7 @@ class OpenInterestResponse(BaseModel):
         json_schema_extra = {
             "example": {
                 "data": [{"openDate": 1665047820, "open": 3298101915.6755, "low": 3297517559.4792995, "high": 3297517559.4792995, "close": 3297517559.4792995}],
-                "metadata": {"exchanges": ["binance"]},
+                "metadata": {"exchanges": ["binancestable"]},
             }
         }
 
@@ -62,7 +62,7 @@ class OpenInterestDeltaResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "openInterestDelta": -390976.8887000084}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "openInterestDelta": -390976.8887000084}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class AnchoredOIDelta(BaseModel):
@@ -78,4 +78,4 @@ class AnchoredOIDeltaResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1731110400, "cumulativeOIDelta": -174231946.92699814}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1731110400, "cumulativeOIDelta": -174231946.92699814}], "metadata": {"exchanges": ["binancestable"]}}}

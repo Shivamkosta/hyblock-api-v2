@@ -6,7 +6,7 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 class TrueRetailLongShortRequest(BaseRequestModel):
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class TrueRetailLongShort(BaseModel):
@@ -23,4 +23,4 @@ class TrueRetailLongShortResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1724315400, "longPct": 54.99499999999999, "shortPct": 45.00500000000001}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1724315400, "longPct": 54.99499999999999, "shortPct": 45.00500000000001}], "metadata": {"exchanges": ["binancestable"]}}}
