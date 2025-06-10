@@ -219,4 +219,6 @@ SNAPSHOT_BASE_PATH = {
     "/v2/marginLendingRatio",
 }
 
+exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin"}
+
 ANCHOR_SECONDS = {"1h": 3600, "4h": 14400, "1d": 86400}
