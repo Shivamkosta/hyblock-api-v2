@@ -5,7 +5,7 @@ from typing import Any
 
 from fastapi import BackgroundTasks
 
-from src.app.core.constants import API_COLLECTION
+from src.app.core.constants import API_COLLECTION, exchange_mapping
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Database
 from src.app.core.utilities.catalog_loader import CatalogLoader
@@ -124,4 +124,8 @@ async def get_data(params, background_tasks: BackgroundTasks):
         data[idx]["symbol"] = meta.get("symbol", "NA")
         item.pop("ts", None)
         item.pop("metaData", None)
+
+    for item in data:
+        if item["exchange"] in exchange_mapping:
+            item["exchange"] = exchange_mapping[item["exchange"]]
     return data

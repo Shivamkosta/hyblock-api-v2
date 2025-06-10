@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
-from src.app.core.constants import INTERVAL
+from src.app.core.constants import INTERVAL, exchange_mapping
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
@@ -18,8 +18,6 @@ from src.app.tools_controller.oi_profile_tool.utils.util import (
     get_tf_from_lookback,
     lookback_mapping,
 )
-
-exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin"}
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):

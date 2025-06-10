@@ -7,7 +7,7 @@ from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.controllers.klines import trade_data as get_trade_data
 from src.app.core.config import settings
-from src.app.core.constants import INTERVALS, LOOKBACK_MAPPER
+from src.app.core.constants import INTERVALS, LOOKBACK_MAPPER, exchange_mapping
 from src.app.core.redis import connect_redis
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -26,8 +26,6 @@ from src.app.tools_controller.liquidation_heatmap_tool.utils.util import (
     prepare_bucket_list,
     transform_trade_data,
 )
-
-exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin"}
 
 
 def get_expiry_duration_sec(args):
