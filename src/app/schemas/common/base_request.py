@@ -16,7 +16,10 @@ from src.app.core.utilities.time_helper import round_down_timestamp
 class CoinExchangeModel(BaseModel):
     coin: str = Field(Query(..., description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint."))
     exchange: str = Field(
-        Query(default="", description="Please enter the valid exchange, you can enter single exchange. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.")
+        Query(
+            default="",
+            description="Please enter the valid exchange, you can enter single or multiple exchange with comma separated. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
+        )
     )
 
     @model_validator(mode="before")
