@@ -29,7 +29,7 @@ class CatalogRequest(BaseModel):
 
 
 class Catalog(RootModel[dict[str, list[str]]]):
-    model_config = {"json_schema_extra": {"example": {"binance": ["btc", "eth"]}}}
+    model_config = {"json_schema_extra": {"example": {"binancestable": ["btc", "eth"]}}}
 
 
 class CatalogResponse(BaseModel):

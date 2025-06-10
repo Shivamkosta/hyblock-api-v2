@@ -9,7 +9,7 @@ class CatalogLoader:
 
     _instance = None
     exchange_info_store: dict = {}
-    cache: dict[str, dict[str, set[str]]] = {}  # { "klines": {"binance": {'btc', 'eth', ....}} }
+    cache: dict[str, dict[str, set[str]]] = {}  # { "klines": {"binancestable": {'btc', 'eth', ....}} }
 
     def __new__(cls, *args, **kwargs):
         if cls._instance is None:
