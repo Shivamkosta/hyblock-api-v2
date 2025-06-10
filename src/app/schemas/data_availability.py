@@ -25,6 +25,6 @@ class DataAvailability(BaseModel):
             "example": {
                 "exchange": "binancestable",
                 "symbol": "btcusdt",
-                "availability_from": 1695892500,
+                "availability_from": "2023-12-06 10:15:00",
             }
         }
