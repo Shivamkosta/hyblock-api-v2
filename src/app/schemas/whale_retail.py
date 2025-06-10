@@ -8,7 +8,7 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 class WhaleRetailRequest(BaseRequestModel):
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -22,7 +22,7 @@ class AnchoredWhaleRetailRequest(BaseRequestModel):
     )
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -40,7 +40,7 @@ class WhaleRetailDeltaResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class AnchoredWhaleRetailDelta(BaseModel):
@@ -56,4 +56,4 @@ class AnchoredWhaleRetailDeltaResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}], "metadata": {"exchanges": ["binancestable"]}}}

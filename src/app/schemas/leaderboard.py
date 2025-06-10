@@ -32,4 +32,4 @@ class LeaderboardNotionalRoeResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "total": 5951677969310}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "total": 5951677969310}], "metadata": {"exchanges": ["binancestable"]}}}

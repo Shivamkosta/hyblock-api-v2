@@ -8,7 +8,7 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 class GlobalNetLongShortRequest(BaseRequestModel):
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -22,7 +22,7 @@ class AnchoredGlobalLongShortRequest(BaseRequestModel):
     )
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -41,7 +41,7 @@ class GlobalNetLongShortResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1691895600, "netLongs": 143148.06752739966, "netShorts": 1380851.9324726004}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1691895600, "netLongs": 143148.06752739966, "netShorts": 1380851.9324726004}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class GlobalNetLongShortDelta(BaseModel):
@@ -57,7 +57,7 @@ class GlobalNetLongShortDeltaResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1691747820, "netLongShortDelta": -1680200}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1691747820, "netLongShortDelta": -1680200}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class AnchoredCLSD(BaseModel):
@@ -73,7 +73,7 @@ class AnchoredCLSDResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1731499200, "cumulativeLongShortDelta": -695096.796802564}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1731499200, "cumulativeLongShortDelta": -695096.796802564}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class AnchoredCLS(BaseModel):
@@ -91,5 +91,5 @@ class AnchoredCLSResponse(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"data": [{"openDate": 1731110400, "cumulativeNetLongs": -12209539.330233138, "cumulativeNetShorts": 10690860.669766858}], "metadata": {"exchanges": ["binance"]}}
+            "example": {"data": [{"openDate": 1731110400, "cumulativeNetLongs": -12209539.330233138, "cumulativeNetShorts": 10690860.669766858}], "metadata": {"exchanges": ["binancestable"]}}
         }

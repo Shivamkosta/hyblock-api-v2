@@ -28,4 +28,4 @@ class FearAndGreedResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1691657100, "value": 53}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1691657100, "value": 53}], "metadata": {"exchanges": ["binancestable"]}}}

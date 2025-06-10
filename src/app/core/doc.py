@@ -110,7 +110,7 @@ If the rate limit is exceeded, the API returns:
 {
     "coin": "BTC",
     "timeframe": "1m",
-    "exchange": "Binance",
+    "exchange": "binancestable",
     "limit": 5
 }
 ```
@@ -152,7 +152,7 @@ orderbook_path = '/bidAsk'
 query = {
     "timeframe": "1m",
     "coin": "BTC",
-    "exchange": "Binance",
+    "exchange": "binancestable",
     "limit": 5
 }
 
@@ -199,7 +199,7 @@ const orderbook_path = "/bidAsk"
 const query = {
    "coin": "BTC",
    "timeframe": "1m",
-   "exchange": "Binance",
+   "exchange": "binancestable",
    "limit": 5
 }
 

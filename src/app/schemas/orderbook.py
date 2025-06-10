@@ -41,12 +41,12 @@ class OBRequest(BaseRequestModel):
         return depth_list
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class BidAskSpreadRequest(BaseRequestModel):
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class BidAsk(BaseModel):
@@ -63,7 +63,7 @@ class BidAskResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class BidAskRatio(BaseModel):
@@ -79,7 +79,7 @@ class BidAskRatioResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "bidAskRatio": 0.14752672038637354}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "bidAskRatio": 0.14752672038637354}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class BidAskDelta(BaseModel):
@@ -95,7 +95,7 @@ class BidAskDeltaResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1695711720, "bidAskDelta": -35945460.68240702}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1695711720, "bidAskDelta": -35945460.68240702}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class BidAskRatioDiff(BaseModel):
@@ -111,7 +111,7 @@ class BidAskRatioDiffResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "bidAskRatioDiff": -163215377.8376366}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "bidAskRatioDiff": -163215377.8376366}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class CombinedBook(BaseModel):
@@ -127,7 +127,7 @@ class CombinedBookResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "combinedBook": 589398610.0514098}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "combinedBook": 589398610.0514098}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class AsksIncreaseDecrease(BaseModel):
@@ -143,7 +143,7 @@ class AsksIncreaseDecreaseResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "asks_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "asks_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class BidsIncreaseDecrease(BaseModel):
@@ -159,7 +159,7 @@ class BidsIncreaseDecreaseResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "bids_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "bids_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class BidAskSpread(BaseModel):
@@ -176,4 +176,4 @@ class BidAskSpreadResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}], "metadata": {"exchanges": ["binancestable"]}}}

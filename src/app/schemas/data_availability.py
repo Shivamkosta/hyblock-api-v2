@@ -23,7 +23,7 @@ class DataAvailability(BaseModel):
     class Config:
         json_schema_extra = {
             "example": {
-                "exchange": "binance",
+                "exchange": "binancestable",
                 "symbol": "btcusdt",
                 "availability_from": 1695892500,
             }

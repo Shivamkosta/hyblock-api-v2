@@ -26,12 +26,43 @@ def custom_openapi(app):
 
     # Define detailed global responses
     global_responses = {
-        "422": {
-            "description": "Unprocessable Entity",
+        "400": {
+            "description": "Bad Request – invalid or missing input",
             "content": {
                 "application/json": {
                     "schema": ErrorResponse.model_json_schema(),
-                    "example": {"detail": "Invalid request params"},
+                    "example": {"detail": {"error_code": "BAD_REQUEST", "message": "endpoint_name is missing"}},
+                }
+            },
+        },
+        "401": {
+            "description": "Authentication error. Possible codes:\n"
+            "- INVALID_API_KEY: Unauthorized: Invalid API key\n"
+            "- TOKEN_EXPIRED: Unauthorized: Token expired\n"
+            "- MISSING_API_KEY: Unauthorized: Missing api key\n"
+            "- INVALID_TOKEN: Unauthorized: Invalid token",
+            "content": {
+                "application/json": {
+                    "schema": ErrorResponse.model_json_schema(),
+                    "example": {"detail": {"error_code": "TOKEN_EXPIRED", "message": "Unauthorized: Token expired"}},
+                }
+            },
+        },
+        "403": {
+            "description": "Forbidden – User not authorized",
+            "content": {
+                "application/json": {
+                    "schema": ErrorResponse.model_json_schema(),
+                    "example": {"detail": {"error_code": "SUBSCRIPTION_EXPIRED", "message": "Unauthorized: Your subscription has expired. Please upgrade or renew."}},
+                }
+            },
+        },
+        "422": {
+            "description": "Invalid input format",
+            "content": {
+                "application/json": {
+                    "schema": ErrorResponse.model_json_schema(),
+                    "example": {"detail": {"error_code": "INVALID_INPUT", "message": "Invalid coin: btcsd."}},
                 }
             },
         },
@@ -40,7 +71,7 @@ def custom_openapi(app):
             "content": {
                 "application/json": {
                     "schema": ErrorResponse.model_json_schema(),
-                    "example": {"detail": "Too many request"},
+                    "example": {"detail": {"error_code": "TOO_MANY_REQUESTS", "message": "Too many request!"}},
                 }
             },
         },
@@ -49,7 +80,7 @@ def custom_openapi(app):
             "content": {
                 "application/json": {
                     "schema": ErrorResponse.model_json_schema(),
-                    "example": {"detail": "Something went wrong!"},
+                    "example": {"detail": {"error_code": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error"}},
                 }
             },
         },

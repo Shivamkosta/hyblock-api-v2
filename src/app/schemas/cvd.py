@@ -31,7 +31,7 @@ class VolumeRequest(BaseRequestModel):
         return bucket_list
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class AnchoredCvdRequest(BaseRequestModel):
@@ -63,7 +63,7 @@ class AnchoredCvdRequest(BaseRequestModel):
         return bucket_list
 
     class Config:
-        json_schema_extra = {"example": {"exchange": "binance", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
 
 class BuyVolume(BaseModel):
@@ -79,7 +79,7 @@ class BuyVolumeResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "buyVolume": 39101.67570000001}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "buyVolume": 39101.67570000001}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class SellVolume(BaseModel):
@@ -95,7 +95,7 @@ class SellVolumeResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "sellVolume": 1798220.5481000019}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "sellVolume": 1798220.5481000019}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class VolumeDelta(BaseModel):
@@ -111,7 +111,7 @@ class VolumeDeltaResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1682269200, "volumeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1682269200, "volumeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binancestable"]}}}
 
 
 class AnchoredCVD(BaseModel):
@@ -127,4 +127,4 @@ class AnchoredCVDResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binancestable"]}}}

@@ -33,4 +33,4 @@ class TrollBoxResponse(BaseModel):
     metadata: MetaDataExchanges
 
     class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "long": 30000, "short": -50000}], "metadata": {"exchanges": ["binance"]}}}
+        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "long": 30000, "short": -50000}], "metadata": {"exchanges": ["binancestable"]}}}
