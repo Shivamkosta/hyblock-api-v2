@@ -2,13 +2,14 @@ from fastapi import Query
 from pydantic import BaseModel, Field, field_validator
 
 from src.app.core.constants import BUCKET
-from src.app.core.enums import Anchor
+from src.app.core.enums import Anchor, MarketType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class VolumeRequest(BaseRequestModel):
+    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
     bucket: str = Field(
         Query(
             "all",
