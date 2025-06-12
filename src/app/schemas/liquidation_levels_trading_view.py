@@ -133,7 +133,7 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
 
 class LiquidationLevelsTV(BaseModel):
     timestamp: int
-    creationDate: float
+    creationDate: int
     tier: int
     price: float
     leverage: str

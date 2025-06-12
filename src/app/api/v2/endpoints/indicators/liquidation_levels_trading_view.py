@@ -17,9 +17,9 @@ liquidation_levels_tv = APIRouter()
     response_description="Request was successful",
 )
 async def liquidation_levels_tv_handler(
-    request: Request, background_tasks: BackgroundTasks, params: LiquidationLevelsTVRequest = Depends(get_validator(LiquidationLevelsTVRequest, is_multi_exchange=True))
+    request: Request, background_tasks: BackgroundTasks, params: LiquidationLevelsTVRequest = Depends(get_validator(LiquidationLevelsTVRequest, is_multi_exchange=False))
 ):
     try:
-        return await get_data(request, params, background_tasks, aggregation_fields=["longLiqLevelCount", "shortLiqLevelCount", "liqLevelCountDelta"])
+        return await get_data(request, params, background_tasks)
     except HTTPException:
         raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
