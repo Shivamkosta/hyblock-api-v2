@@ -9,9 +9,6 @@ from src.app.core.enums import Interval, Limit, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
 
-# Assuming these enums/constants are defined elsewhere:
-# Interval, Limit, SortType, INTERVALS, round_down_timestamp, raise_http_exception
-
 
 class CoinExchangeModel(BaseModel):
     coin: str = Field(Query(..., description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint."))

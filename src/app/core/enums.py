@@ -184,3 +184,22 @@ class TradeType(CaseInsensitiveStrEnum):
     BUY = "buy"
     SELL = "sell"
     DELTA = "delta"
+
+
+class Leverage(CaseInsensitiveStrEnum):
+    All = "All"
+    LOW = "Low"
+    MEDIUM = "Medium"
+    HIGH = "High"
+
+
+class Position(CaseInsensitiveStrEnum):
+    ALL = "All"
+    LONG = "Long"
+    SHORT = "Short"
+
+
+class Tier(CaseInsensitiveStrEnum):
+    ONE = 1
+    TWO = 2
+    THREE = 3
