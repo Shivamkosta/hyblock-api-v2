@@ -17,6 +17,7 @@ from src.app.api.v2.endpoints.indicators.liquidation_levels import (
     anchored_liq_levels_count_delta_router,
     anchored_liq_levels_size_delta_router,
 )
+from src.app.api.v2.endpoints.indicators.liquidation_levels_trading_view import liquidation_levels_tv
 from src.app.api.v2.endpoints.indicators.margin_lending_ratio import margin_lending_ratio_router
 from src.app.api.v2.endpoints.indicators.open_interest import anchored_oi_delta_router, open_interest_delta_router, open_interest_router
 from src.app.api.v2.endpoints.indicators.orderbook import routers
@@ -66,8 +67,8 @@ router.include_router(routers["bid_ask_spread"], prefix="/bidsAskSpread", tags=[
 
 router.include_router(bot_tracker.router, prefix="/botTracker", tags=["Orderflow"])
 router.include_router(slippage_router, prefix="/slippage", tags=["Orderflow"])
-router.include_router(transfer_of_contracts_router, prefix="/transferofcontracts", tags=["Orderflow"])
-router.include_router(participation_ratio_router, prefix="/participationratio", tags=["Orderflow"])
+router.include_router(transfer_of_contracts_router, prefix="/transferOfContracts", tags=["Orderflow"])
+router.include_router(participation_ratio_router, prefix="/participationRatio", tags=["Orderflow"])
 router.include_router(limit_market_routers["market_order_count"], prefix="/marketOrderCount", tags=["Orderflow"])
 router.include_router(limit_market_routers["market_order_avg_size"], prefix="/marketOrderAverageSize", tags=["Orderflow"])
 router.include_router(limit_market_routers["limit_order_count"], prefix="/limitOrderCount", tags=["Orderflow"])
@@ -111,10 +112,9 @@ router.include_router(trader_sentiment_gap_router, prefix="/traderSentimentGap",
 
 
 router.include_router(global_liquidation_router, prefix="/liquidation", tags=["Liquidity"])
-# router.include_router(anchored_liq_levels_count_router, prefix="/anchoredLLC", tags=["Liquidity"])
-# router.include_router(anchored_liq_levels_size_router, prefix="/anchoredLLS", tags=["Liquidity"])
 router.include_router(anchored_liq_levels_count_delta_router, prefix="/anchoredLiqLevelsCount", tags=["Liquidity"])
 router.include_router(anchored_liq_levels_size_delta_router, prefix="/anchoredLiqLevelsSize", tags=["Liquidity"])
+router.include_router(liquidation_levels_tv, prefix="/liquidationLevelsTV", tags=["Liquidity"])
 router.include_router(average_leverage_used_router, prefix="/averageLeverageUsed", tags=["Liquidity"])
 router.include_router(average_leverage_delta_router, prefix="/averageLeverageDelta", tags=["Liquidity"])
 router.include_router(liquidation_heatmap_router, prefix="/liquidationHeatmap", tags=["Liquidity"])

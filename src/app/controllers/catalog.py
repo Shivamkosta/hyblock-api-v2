@@ -1,3 +1,4 @@
+from src.app.core.constants import exchange_mapping
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 
@@ -33,10 +34,9 @@ allowed = {"btc", "eth"}
 
 
 async def get_data(params):
+    modified_exchanges = {}
     request_type_value = "allExchanges" if params.endpointName == "all" else params.endpointName
     exchange_wise_coin = CatalogLoader.get_catalog(request_type=request_type_value)
-    # if params.endpointName == "bvol":
-    #     return {"data": {"binance": ["btc", "eth"]}}
     if params.endpointName in endpoints:
         return {"data": {"message": ["Exchange and Coin fields are not available."]}}
     if params.endpointName in invalid_endpoint_name:
@@ -48,15 +48,9 @@ async def get_data(params):
     if "not_found" in exchange_wise_coin:
         raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid Endpoint Name")
     exchange_wise_coins_list = {k: list(v) for k, v in exchange_wise_coin.items()}
-    modified_exchanges = {}
     for key, value in exchange_wise_coins_list.items():
-        if key == "binance":
-            modified_exchanges["binancestable"] = value
-        elif key == "bybit":
-            modified_exchanges["bybitcoinmargin"] = value
-        else:
-            modified_exchanges[key] = value
-
+        mapped_key = exchange_mapping.get(key, key)
+        modified_exchanges[mapped_key] = value
     if params.exchange == "all" and params.symbol == "all" and params.endpointName == "all":
         return {"data": modified_exchanges}
 
@@ -82,10 +76,7 @@ async def get_data(params):
 
         if filtered_symbols:
             exchange = exch.lower()
-            if exchange == "binance":
-                exchange = "binancestable"
-            if exchange == "bybit":
-                exchange = "bybitcoinmargin"
+            exchange = exchange_mapping.get(exchange, exchange)
             filtered_result[exchange] = filtered_symbols
     if params.endpointName == "bvol":
         filtered_result["binancestable"] = [coin for coin in filtered_result["binancestable"] if coin in allowed]

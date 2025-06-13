@@ -9,9 +9,6 @@ from src.app.core.enums import Interval, Limit, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
 
-# Assuming these enums/constants are defined elsewhere:
-# Interval, Limit, SortType, INTERVALS, round_down_timestamp, raise_http_exception
-
 
 class CoinExchangeModel(BaseModel):
     coin: str = Field(Query(..., description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint."))
@@ -25,15 +22,16 @@ class CoinExchangeModel(BaseModel):
     @model_validator(mode="before")
     def validate_coin_exchange(cls, values):
         exchanges = values.get("exchange", "").strip().lower()
-        if re.search(r"\bbinance\b", exchanges) or re.search(r"\bbybit\b", exchanges):
+        if re.search(r"\bbinance\b", exchanges) or re.search(r"\bbybit\b", exchanges) or re.search(r"\barkham\b", exchanges):
             return raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
-                message="Invalid exchange 'binance' and 'bybit' are not available, instead use 'binancestable' and 'bybitcoinmargin'",
+                message="Invalid exchange 'binance', 'bybit' and 'arkham are not available, instead use 'binancestable', 'bybitcoinmargin' and 'arkhamstable",
             )
 
         exchanges = re.sub(r"\bbinancestable\b", "binance", exchanges)
         exchanges = re.sub(r"\bbybitcoinmargin\b", "bybit", exchanges)
+        exchanges = re.sub(r"\barkhamstable\b", "arkham", exchanges)
         exchange_list = [exchange.strip() for exchange in exchanges.split(",") if exchange.strip()]
 
         # Check for duplicates

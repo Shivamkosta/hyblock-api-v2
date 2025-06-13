@@ -155,17 +155,8 @@ DATA_LIMIT_DAYS = {"yearly": {"1m": 1095, "5m": 1095, "15m": 1095, "1h": 1095, "
 DATA_LIMIT = {"yearly": "3 years", "monthly": "3 months"}
 
 MARKET_TYPE = {
-    "spot": {"binancespot", "coinbase", "gemini"},
-    "perpetuals": {
-        "binance",
-        "binancecoinmargin",
-        "bitmex",
-        "bybit",
-        "deribit",
-        "huobi",
-        "okx",
-        "bitfinex",
-    },
+    "spot": {"binancespot", "arkhamspot", "coinbase", "gemini"},
+    "perpetuals": {"binance", "binancecoinmargin", "bitmex", "bybit", "deribit", "huobi", "okx", "bitfinex", "arkham"},
     "all": {
         "arkham",
         "arkhamspot",
@@ -219,6 +210,6 @@ SNAPSHOT_BASE_PATH = {
     "/v2/marginLendingRatio",
 }
 
-exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin"}
+exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin", "arkham": "arkhamstable"}
 
 ANCHOR_SECONDS = {"1h": 3600, "4h": 14400, "1d": 86400}
