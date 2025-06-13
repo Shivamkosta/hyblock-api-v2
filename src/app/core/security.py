@@ -13,6 +13,7 @@ class ErrorDetail(BaseModel):
     error_code: str
     message: str
 
+
 class ErrorResponse(BaseModel):
     detail: ErrorDetail
 
@@ -119,6 +120,7 @@ def custom_openapi(app):
                 exchanges = get_default_exchanges(split_path[2])
                 exchanges = re.sub(r"\bbinance\b", "binancestable", exchanges)
                 exchanges = re.sub(r"\bbybit\b", "bybitcoinmargin", exchanges)
+                exchanges = re.sub(r"\barkham\b", "arkhamstable", exchanges)
                 if methods.get("get", {}).get("parameters")[index]["schema"].get("default") is not None:
                     methods.get("get", {}).get("parameters")[index]["schema"]["default"] = exchanges
         for method in methods:

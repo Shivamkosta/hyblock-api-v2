@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Database
 from src.app.core.utilities.data_helper import (
@@ -17,6 +18,8 @@ threshold_mapping = {"1": 5, "2": 6, "3": 7}
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     try:
+        results = []
+        promises = []
         args = {
             "exchange": params.exchange,
             "openDurationInDays": params.openDuration * 1440,  # 1 To 99 in days
@@ -29,9 +32,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         }
         leverage_values = {"high", "medium", "low"} if args["leverage"] == "all" else {args["leverage"]}
         positions = {"long", "short"} if args["position"] == "all" else {args["position"]}
-
-        results = []
-        promises = []
         for pos in positions:
             collection_name = f"liquidation_levels_{pos}"
             db_collection = await get_collection_instance(Database.ANALYTICS_DATA.value, collection_name)
@@ -66,7 +66,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
                             )
                 response_idx += 1
         background_tasks.add_task(logger, request, params, 200)
-        return {"data": results, "metadata": {"exchanges": ["binance"]}}
+        transformed_exchange = [exchange_mapping.get(ex, ex) for ex in params.exchange]
+        return {"data": results, "metadata": {"exchanges": transformed_exchange}}
 
     except HTTPException:
         return raise_http_exception(

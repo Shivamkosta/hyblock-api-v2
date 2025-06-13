@@ -67,8 +67,8 @@ router.include_router(routers["bid_ask_spread"], prefix="/bidsAskSpread", tags=[
 
 router.include_router(bot_tracker.router, prefix="/botTracker", tags=["Orderflow"])
 router.include_router(slippage_router, prefix="/slippage", tags=["Orderflow"])
-router.include_router(transfer_of_contracts_router, prefix="/transferofcontracts", tags=["Orderflow"])
-router.include_router(participation_ratio_router, prefix="/participationratio", tags=["Orderflow"])
+router.include_router(transfer_of_contracts_router, prefix="/transferOfContracts", tags=["Orderflow"])
+router.include_router(participation_ratio_router, prefix="/participationRatio", tags=["Orderflow"])
 router.include_router(limit_market_routers["market_order_count"], prefix="/marketOrderCount", tags=["Orderflow"])
 router.include_router(limit_market_routers["market_order_avg_size"], prefix="/marketOrderAverageSize", tags=["Orderflow"])
 router.include_router(limit_market_routers["limit_order_count"], prefix="/limitOrderCount", tags=["Orderflow"])

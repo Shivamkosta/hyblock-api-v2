@@ -22,15 +22,16 @@ class CoinExchangeModel(BaseModel):
     @model_validator(mode="before")
     def validate_coin_exchange(cls, values):
         exchanges = values.get("exchange", "").strip().lower()
-        if re.search(r"\bbinance\b", exchanges) or re.search(r"\bbybit\b", exchanges):
+        if re.search(r"\bbinance\b", exchanges) or re.search(r"\bbybit\b", exchanges) or re.search(r"\barkham\b", exchanges):
             return raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
-                message="Invalid exchange 'binance' and 'bybit' are not available, instead use 'binancestable' and 'bybitcoinmargin'",
+                message="Invalid exchange 'binance', 'bybit' and 'arkham are not available, instead use 'binancestable', 'bybitcoinmargin' and 'arkhamstable",
             )
 
         exchanges = re.sub(r"\bbinancestable\b", "binance", exchanges)
         exchanges = re.sub(r"\bbybitcoinmargin\b", "bybit", exchanges)
+        exchanges = re.sub(r"\barkhamstable\b", "arkham", exchanges)
         exchange_list = [exchange.strip() for exchange in exchanges.split(",") if exchange.strip()]
 
         # Check for duplicates

@@ -1,12 +1,14 @@
 from fastapi import Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class DataAvailabilityRequest(BaseModel):
-    endpoint_name: str = Query(..., description="Please enter valid endpoint-name.")
-    coin: str = Query(
-        ...,
-        description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via “/catalog” endpoint.",
+    endpoint_name: str = Field(Query(..., description="Please enter valid endpoint-name."))
+    coin: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
+        )
     )
 
     class Config:

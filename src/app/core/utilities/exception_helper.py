@@ -16,6 +16,7 @@ ErrorCode = Literal[
     "SUBSCRIPTION_EXPIRED",
     "MISSING_PARAMETER",
     "BAD_REQUEST",
+    "NOT_FOUND",
 ]
 
 StatusCode = Literal[200, 429, 422, 500, 401, 400]

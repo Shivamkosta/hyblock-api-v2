@@ -5,6 +5,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from src.app.core.enums import Leverage, Position, Tier
+from src.app.core.utilities.data_helper import is_numeric
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -26,12 +27,10 @@ def date_floor(date, timeframe_in_min):
         return datetime.fromtimestamp(int(date) - (int(date) % (timeframe_in_min * 60)))
 
 
-def is_non_numeric(value):
-    try:
-        float(value)
-        return False
-    except (ValueError, TypeError):
-        return True
+def floor_to_minute(ts: int) -> int:
+    dt = datetime.fromtimestamp(ts, tz=timezone.utc)
+    dt = dt.replace(second=0, microsecond=0)
+    return int(dt.timestamp())
 
 
 OIDV_EXPECTED_LENGTH = 2
@@ -45,8 +44,7 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
     )
     exchange: str = Field(
         Query(
-            default=...,
-            description="The valid exchange(s) for the coin. Multiple exchanges can be entered as a comma-separated list. All supported exchanges with their respective coins can be fetched via the “/catalog” endpoint.",
+            default=..., description="Please enter the valid exchange, you can enter single exchange. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint."
         )
     )
     timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp. Default will be the current time."))
@@ -90,7 +88,7 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
     @field_validator("oidv")
     def check_oidv(cls, value: str):
         values = [x.strip() for x in value.split(",") if x.strip()]
-        if len(values) != OIDV_EXPECTED_LENGTH or is_non_numeric(values[0]) or is_non_numeric(values[1]):
+        if len(values) != OIDV_EXPECTED_LENGTH or not is_numeric(values[0]) or not is_numeric(values[1]):
             return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid oidv: Must be exactly two comma-separated numbers in the range between -1 to 1.")
         values = sorted([float(x) for x in values])
         if values[0] < -1 or values[1] > 1:
@@ -99,28 +97,20 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
 
     @model_validator(mode="before")
     def check_timestamp(cls, values):
-        open_duration = values.get("openDuration", 0)
         timestamp = values.get("timestamp")
-
         current_time = int(datetime.now(timezone.utc).timestamp())
-        floored_now = int(date_floor(current_time, 2).timestamp())  # nearest 5 min
+        floored_now = int(date_floor(current_time, 2).timestamp())
 
-        if timestamp in (None, ""):
-            # Subtract openDuration in days (converted to seconds)
-            timestamp = floored_now - open_duration * 86400
+        if timestamp is None:
+            timestamp = floored_now
         else:
             if not validate_timestamp(timestamp):
                 raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid timestamp format: {timestamp}")
-            timestamp = int(date_floor(int(timestamp), 1).timestamp())  # nearest minute
+            timestamp = floor_to_minute(timestamp)
 
             # Ensure not in the future
             if timestamp > current_time:
                 raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Timestamp {timestamp} is in the future.")
-
-            # Ensure it's within openDuration days
-            min_valid_timestamp = floored_now - open_duration * 86400
-            if timestamp < min_valid_timestamp:
-                raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Timestamp {timestamp} is older than the allowed duration of {open_duration} days.")
 
         values["timestamp"] = timestamp
         return values
