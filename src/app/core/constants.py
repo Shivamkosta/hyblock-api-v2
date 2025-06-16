@@ -156,7 +156,7 @@ DATA_LIMIT = {"yearly": "3 years", "monthly": "3 months"}
 
 MARKET_TYPE = {
     "spot": {"binancespot", "arkhamspot", "coinbase", "gemini"},
-    "perpetuals": {"binance", "binancecoinmargin", "bitmex", "bybit", "deribit", "huobi", "okx", "bitfinex", "arkham"},
+    "perpetuals": {"binance", "binancecoinmargin", "bitmex", "bybit", "deribit", "huobi", "okx", "bitfinex", "arkham", "phemex"},
     "all": {
         "arkham",
         "arkhamspot",
