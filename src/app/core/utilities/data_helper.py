@@ -151,7 +151,6 @@ def aggregate_exchange_nested_data(exchanges_data, outer_keys, args):
             result.append(result_data)
 
         start_time += interval
-
     return result
 
 
@@ -274,7 +273,6 @@ def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_v
         if remove_keys:
             for key in remove_keys:
                 entry.pop(key, None)
-
     return data
 
 

@@ -1,14 +1,19 @@
 line-length = 200
+
 [lint]
 select = [
-    "F", "W",  # General linting
+    "F",       # Pyflakes
+    "W",       # Pycodestyle warnings
     "T201",    # Detect print()
     "F841",    # Unused variables
-    "S",       # Security checks (Bandit)
+    "S",       # Bandit security checks
     "PLR2004", # Magic numbers
     "SIM",     # Simplifications
     "PERF",    # Performance
-    "UP",      # Modern Python syntax (pyupgrade)
-    "C4",      # Optimize comprehensions (flake8-comprehensions)
-#    "B",       # Bug risks (flake8-bugbear)
+    "UP",      # Pyupgrade
+    "C4",      # Flake8-comprehensions
+    # "B",     # Bugbear (uncomment to enable)
 ]
+
+[lint.per-file-ignores]
+"src/test/*" = ["S101"]

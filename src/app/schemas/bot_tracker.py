@@ -9,8 +9,8 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 class BotTrackerRequest(BaseRequestModel):
     marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    # class Config:
+    #     json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
 
     pass
 
@@ -22,13 +22,13 @@ class BotTracker(BaseModel):
     sell: float
     delta: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1691658180, "total": 3, "buy": 3, "sell": 0, "delta": 3}}
+    # class Config:
+    #     json_schema_extra = {"example": {"openDate": 1691658180, "total": 3, "buy": 3, "sell": 0, "delta": 3}}
 
 
 class BotTrackerResponse(BaseModel):
     data: list[BotTracker]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1748236500, "total": 3, "buy": 3, "sell": 0, "delta": 3}], "metadata": {"exchanges": ["binancestable"]}}}
+    # class Config:
+    #     json_schema_extra = {"example": {"data": [{"openDate": 1748236500, "total": 3, "buy": 3, "sell": 0, "delta": 3}], "metadata": {"exchanges": ["binancestable"]}}}
