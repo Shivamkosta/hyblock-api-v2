@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DataAvailabilityRequest(BaseModel):
@@ -11,8 +11,7 @@ class DataAvailabilityRequest(BaseModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"endpoint_name": "slippage", "coin": "BTC"}}
+    model_config = ConfigDict(json_schema_extra={"example": {"endpoint_name": "slippage", "coin": "BTC"}})
 
     pass
 
@@ -22,11 +21,12 @@ class DataAvailability(BaseModel):
     exchange: str
     symbol: str
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "exchange": "binancestable",
                 "symbol": "btcusdt",
                 "availability_from": "2023-12-06 10:15:00",
             }
         }
+    )

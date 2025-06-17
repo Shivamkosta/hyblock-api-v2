@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.app.core.constants import DEPTH
 from src.app.core.enums import MarketType
@@ -40,13 +40,11 @@ class OBRequest(BaseRequestModel):
             raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid depth sequence. Depth values must be in sorted order.")
         return depth_list
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class BidAskSpreadRequest(BaseRequestModel):
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class BidAsk(BaseModel):
@@ -54,112 +52,98 @@ class BidAsk(BaseModel):
     bid: float
     ask: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}})
 
 
 class BidAskResponse(BaseModel):
     data: list[BidAsk]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class BidAskRatio(BaseModel):
     openDate: int
     bidAskRatio: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "bidAskRatio": 0.14752672038637354}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "bidAskRatio": 0.14752672038637354}})
 
 
 class BidAskRatioResponse(BaseModel):
     data: list[BidAskRatio]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "bidAskRatio": 0.14752672038637354}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "bidAskRatio": 0.14752672038637354}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class BidAskDelta(BaseModel):
     openDate: int
     bidAskDelta: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1695711720, "bidAskDelta": -35945460.68240702}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695711720, "bidAskDelta": -35945460.68240702}})
 
 
 class BidAskDeltaResponse(BaseModel):
     data: list[BidAskDelta]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1695711720, "bidAskDelta": -35945460.68240702}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1695711720, "bidAskDelta": -35945460.68240702}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class BidAskRatioDiff(BaseModel):
     openDate: int
     bidAskRatioDiff: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "bidAskRatioDiff": -163215377.8376366}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "bidAskRatioDiff": -163215377.8376366}})
 
 
 class BidAskRatioDiffResponse(BaseModel):
     data: list[BidAskRatioDiff]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "bidAskRatioDiff": -163215377.8376366}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "bidAskRatioDiff": -163215377.8376366}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class CombinedBook(BaseModel):
     openDate: int
     combinedBook: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1695717720, "combinedBook": 589398610.0514098}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "combinedBook": 589398610.0514098}})
 
 
 class CombinedBookResponse(BaseModel):
     data: list[CombinedBook]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "combinedBook": 589398610.0514098}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1695717720, "combinedBook": 589398610.0514098}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class AsksIncreaseDecrease(BaseModel):
     openDate: int
     asks_increase_decrease: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1695717720, "asks_increase_decrease": 5048640.743506074}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "asks_increase_decrease": 5048640.743506074}})
 
 
 class AsksIncreaseDecreaseResponse(BaseModel):
     data: list[AsksIncreaseDecrease]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "asks_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1695717720, "asks_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class BidsIncreaseDecrease(BaseModel):
     openDate: int
     bids_increase_decrease: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1695717720, "bids_increase_decrease": 5048640.743506074}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "bids_increase_decrease": 5048640.743506074}})
 
 
 class BidsIncreaseDecreaseResponse(BaseModel):
     data: list[BidsIncreaseDecrease]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1695717720, "bids_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1695717720, "bids_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class BidAskSpread(BaseModel):
@@ -167,13 +151,13 @@ class BidAskSpread(BaseModel):
     max: float
     avgSpread: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}})
 
 
 class BidAskSpreadResponse(BaseModel):
     data: list[BidAskSpread]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}], "metadata": {"exchanges": ["binancestable"]}}}
+    )

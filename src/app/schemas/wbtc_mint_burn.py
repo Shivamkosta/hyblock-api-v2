@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.schemas.common.base_request import CommonRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -15,8 +15,7 @@ class WBTCMintBurnRequest(CommonRequestModel):
     exchange: str = Field(Query(default="bitmex", include_in_schema=False))
     coin: str = Field(Query(default="btc", include_in_schema=False))
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "bitmex", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "bitmex", "timeframe": "1m", "limit": 50}})
 
 
 class WBTCMintBurn(BaseModel):
@@ -24,13 +23,11 @@ class WBTCMintBurn(BaseModel):
     mint: float
     burn: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1693540800, "mint": 9984000000, "burn": 0}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1693540800, "mint": 9984000000, "burn": 0}})
 
 
 class WBTCMintBurnResponse(BaseModel):
     data: list[WBTCMintBurn]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1693540800, "mint": 9984000000, "burn": 0}], "metadata": {"exchanges": ["bitmex"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1693540800, "mint": 9984000000, "burn": 0}], "metadata": {"exchanges": ["bitmex"]}}})

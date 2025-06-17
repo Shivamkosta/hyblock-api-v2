@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from src.app.core.constants import LEVERAGE, LIQ_LEVERAGE, POSITION
@@ -78,8 +78,7 @@ class LiquidationLevelRequest(CoinExchangeModel):
 
         return value
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -93,21 +92,23 @@ class LiquidationLevel(BaseModel):
     side: str
     openDuration: int
 
-    class Config:
-        json_schema_extra = {"example": {"timestamp": 1665047820, "creationDate": 1664972100, "size": 5377000, "price": 20705.260499999997, "leverage": "25x", "side": "short", "openDuration": 81600}}
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"timestamp": 1665047820, "creationDate": 1664972100, "size": 5377000, "price": 20705.260499999997, "leverage": "25x", "side": "short", "openDuration": 81600}}
+    )
 
 
 class LiquidationLevelResponse(BaseModel):
     data: list[LiquidationLevel]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "data": [{"timestamp": 1665047820, "creationDate": 1664972100, "size": 5377000, "price": 20705.260499999997, "leverage": "25x", "side": "short", "openDuration": 81600}],
                 "metadata": {"exchanges": ["binancestable"]},
             }
         }
+    )
 
 
 class CumulativeLiqLevel(BaseModel):
@@ -119,8 +120,8 @@ class CumulativeLiqLevel(BaseModel):
     totalSizeLiquidationDelta: float
     totalCountLiquidationDelta: float
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "timestamp": 1665047820,
                 "totalLongLiquidationSize": 19172200,
@@ -131,14 +132,15 @@ class CumulativeLiqLevel(BaseModel):
                 "totalCountLiquidationDelta": 2,
             }
         }
+    )
 
 
 class CumulativeLiqLevelResponse(BaseModel):
     data: list[CumulativeLiqLevel]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "data": [
                     {
@@ -154,3 +156,4 @@ class CumulativeLiqLevelResponse(BaseModel):
                 "metadata": {"exchanges": ["binancestable"]},
             }
         }
+    )

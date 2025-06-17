@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -12,8 +12,7 @@ class KlinesRequest(BaseRequestModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -25,13 +24,13 @@ class Klines(BaseModel):
     high: float
     low: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1692344580, "open": 56.31, "close": 56.27, "high": 56.32, "low": 56.27}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1692344580, "open": 56.31, "close": 56.27, "high": 56.32, "low": 56.27}})
 
 
 class KlinesResponse(BaseModel):
     data: list[Klines]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1692344580, "open": 56.31, "close": 56.27, "high": 56.32, "low": 56.27}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1692344580, "open": 56.31, "close": 56.27, "high": 56.32, "low": 56.27}], "metadata": {"exchanges": ["binancestable"]}}}
+    )

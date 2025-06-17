@@ -1,6 +1,8 @@
 import logging
 import traceback
 
+from motor.motor_asyncio import AsyncIOMotorClient
+
 from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS
 from src.app.core.database import get_collection_instance
 from src.app.core.enums import Database, Indicators
@@ -139,11 +141,11 @@ def get_condition(args, db_start_date: int):
     return pipeline
 
 
-async def get_db_data(args, db_start_date: int | None):
+async def get_db_data(args, db_start_date: int | None, db: AsyncIOMotorClient):
     try:
         if db_start_date is None:
             return []
-        db_collection = await get_collection_instance(Database.ANALYTICS_DATA.value, args["collection_name"])
+        db_collection = db[Database.ANALYTICS_DATA.value][args["collection_name"]]
         pipeline = get_orderbook_pipeline(args, db_start_date) if args["indicator"] == Indicators.BID_ASK.value else get_pipeline(args, db_start_date)
         response = await db_collection.aggregate(pipeline).to_list(None)
         sorted_data = sorted(response[0]["data"], key=lambda x: x["_id"])

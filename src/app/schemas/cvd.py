@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.app.core.constants import BUCKET
 from src.app.core.enums import Anchor, MarketType
@@ -32,8 +32,7 @@ class VolumeRequest(BaseRequestModel):
                 bucket_list[idx] = BUCKET[buc]
         return bucket_list
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class AnchoredCvdRequest(BaseRequestModel):
@@ -65,69 +64,60 @@ class AnchoredCvdRequest(BaseRequestModel):
                 bucket_list[idx] = BUCKET[buc]
         return bucket_list
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class BuyVolume(BaseModel):
     openDate: int
     buyVolume: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "buyVolume": 39101.67570000001}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "buyVolume": 39101.67570000001}})
 
 
 class BuyVolumeResponse(BaseModel):
     data: list[BuyVolume]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "buyVolume": 39101.67570000001}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "buyVolume": 39101.67570000001}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class SellVolume(BaseModel):
     openDate: int
     sellVolume: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "sellVolume": 1798220.5481000019}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "sellVolume": 1798220.5481000019}})
 
 
 class SellVolumeResponse(BaseModel):
     data: list[SellVolume]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "sellVolume": 1798220.5481000019}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "sellVolume": 1798220.5481000019}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class VolumeDelta(BaseModel):
     openDate: int
     volumeDelta: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1682269200, "volumeDelta": 512487.5497999983}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1682269200, "volumeDelta": 512487.5497999983}})
 
 
 class VolumeDeltaResponse(BaseModel):
     data: list[VolumeDelta]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1682269200, "volumeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1682269200, "volumeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class AnchoredCVD(BaseModel):
     openDate: int
     cumulativeDelta: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}})
 
 
 class AnchoredCVDResponse(BaseModel):
     data: list[AnchoredCVD]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1682269200, "cumulativeDelta": 512487.5497999983}], "metadata": {"exchanges": ["binancestable"]}}})

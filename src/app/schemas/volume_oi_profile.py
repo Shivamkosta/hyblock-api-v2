@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.enums import Lookback_Oi_Profile, Precision, ProfileType_OI, ProfileType_Volume
 from src.app.schemas.common.base_request import CoinExchangeModel
@@ -17,8 +17,7 @@ class OIProfileRequest(CoinExchangeModel):
     profileType: ProfileType_OI = Field(Query(..., description="Please select the valid profile type."))
     precision: Precision = Field(Query("0", description="Please select the precision."))
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -34,8 +33,7 @@ class VolumeProfileRequest(CoinExchangeModel):
     profileType: ProfileType_Volume = Field(Query(..., description="Please select the valid profile type."))
     precision: Precision = Field(Query("0", description="Please select the precision."))
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -47,15 +45,15 @@ class VolumeOIProfile(BaseModel):
     price: float
     size: float
 
-    class Config:
-        json_schema_extra = {"example": {"startDate": 1678755600, "endDate": 1678842000, "currentPrice": 0.4039, "price": 0.3978, "size": -304510.68803635985}}
+    model_config = ConfigDict(json_schema_extra={"example": {"startDate": 1678755600, "endDate": 1678842000, "currentPrice": 0.4039, "price": 0.3978, "size": -304510.68803635985}})
 
 
 class VolumeOIProfileResponse(BaseModel):
     data: list[VolumeOIProfile]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {"data": [{"startDate": 1678755600, "endDate": 1678842000, "currentPrice": 0.4039, "price": 0.3978, "size": -304510.68803635985}], "metadata": {"exchanges": ["binancestable"]}}
         }
+    )

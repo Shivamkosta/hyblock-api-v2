@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class CatalogRequest(BaseModel):
@@ -22,8 +22,7 @@ class CatalogRequest(BaseModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"endpointName": "buyVolume", "exchange": "binancestable", "symbol": "btc"}}
+    model_config = ConfigDict(json_schema_extra={"example": {"endpointName": "buyVolume", "exchange": "binancestable", "symbol": "btc"}})
 
     pass
 

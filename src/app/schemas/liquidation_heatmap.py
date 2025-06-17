@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from src.app.core.constants import INTERVALS, LEVERAGE, LOOKBACK_MAPPER
@@ -84,8 +84,7 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
 
         return value.lower()
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -97,15 +96,13 @@ class LiquidationHeatmap(BaseModel):
     endingPrice: float
     side: str
 
-    class Config:
-        json_schema_extra = {"example": {"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}}
+    model_config = ConfigDict(json_schema_extra={"example": {"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}})
 
 
 class LiquidationHeatmapResponse(BaseModel):
     data: list[LiquidationHeatmap]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {
-            "example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}], "metadata": {"exchanges": ["binancestable"]}}
-        }
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}], "metadata": {"exchanges": ["binancestable"]}}}
+    )
