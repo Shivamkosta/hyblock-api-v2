@@ -5,6 +5,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS, INTERVALS
 from src.app.core.enums import Indicators
@@ -133,7 +134,7 @@ COLLECTION_NAME = {Indicators.LIQ_LLLA.value: "long", Indicators.LIQ_LLSA.value:
 temp_timeframe = {"1h", "4h", "1d"}
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
     try:
         field_mapper = {"totalSize": ("$last", 0), "totalCount": ("$last", 2)}
         params.startTime = params.startTime - INTERVALS[params.timeframe]
@@ -180,7 +181,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                         }
                     )
                     db_start_date = find_first_missing_date(redis_data, args)
-                    db_tasks.append(get_db_data({**args}, db_start_date))
+                    db_tasks.append(get_db_data({**args}, db_start_date, db))
                     task_index += 1
 
             db_datas = await asyncio.gather(*db_tasks)

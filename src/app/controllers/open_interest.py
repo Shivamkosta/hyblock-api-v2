@@ -3,6 +3,7 @@ import bisect
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
@@ -27,7 +28,7 @@ def compute_oi_delta(entry, current):
     return {"cumulativeOIDelta": oi_delta}
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks):
     try:
         outer_keys = ["open", "high", "low", "close"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3)}
@@ -48,7 +49,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             args["exchange"] = params.exchange[index]
             args["symbol"] = get_symbol(params.exchange[index], params.coin)
             db_start_date = find_first_missing_date(redis_data, args)
-            db_data_promise.append(get_db_data({**args}, db_start_date))
+            db_data_promise.append(get_db_data({**args}, db_start_date, db))
         db_datas = await asyncio.gather(*db_data_promise)
 
         # updating redis with new db data

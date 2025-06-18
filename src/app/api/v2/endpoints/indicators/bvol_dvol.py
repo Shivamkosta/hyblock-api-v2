@@ -44,8 +44,13 @@ dvol_router = APIRouter()
     description="This deribit implied volatility index uses the implied volatility smile of the relevant expiries to output one number that gives a gauge of the 30 day annualised implied volatility. The DVOL is forward-looking volatility. What does the calculated value mean? It gives the 30 day (forward-looking) annualised expectation of volatilit.",
     response_description="Request was successful",
 )
-async def dvol_handler(request: Request, background_tasks: BackgroundTasks, params: BvolDvolRequest = Depends(get_validator(BvolDvolRequest, is_multi_exchange=False))):
+async def dvol_handler(
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: BvolDvolRequest = Depends(get_validator(BvolDvolRequest, is_multi_exchange=False)),
+):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(request, params, background_tasks, db)
     except HTTPException:
         raise raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

@@ -1,18 +1,19 @@
 import asyncio
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.toptrader import get_data
 from src.app.core.constants import exchange_mapping
 from src.app.core.utilities.exception_helper import raise_http_exception
 
 
-async def get_result(request: Request, params, background_tasks: BackgroundTasks):
+async def get_result(db: AsyncIOMotorClient, params, background_tasks: BackgroundTasks):
     try:
         request_1 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderPositions", "headers": []})
         request_2 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderAccounts", "headers": []})
 
-        response = await asyncio.gather(get_data(request_1, params, background_tasks), get_data(request_2, params, background_tasks))
+        response = await asyncio.gather(get_data(db, request_1, params, background_tasks), get_data(db, request_2, params, background_tasks))
         ttp = response[0]["data"]
         tta = response[1]["data"]
 

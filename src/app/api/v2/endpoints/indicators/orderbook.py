@@ -1,6 +1,10 @@
+from typing import Annotated
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.orderbook import get_data
+from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.orderbook import (
@@ -36,9 +40,11 @@ def create_router(name: str, summary: str, response_model: type(OBRequest), aggr
     router = APIRouter()
 
     @router.get("", status_code=status.HTTP_200_OK, response_model=response_model, summary=summary, response_description="Request was successful")
-    async def handler(request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))):
+    async def handler(
+        db: Annotated[AsyncIOMotorClient, Depends(get_db_client)], request: Request, background_tasks: BackgroundTasks, params: OBRequest = Depends(get_validator(OBRequest, is_multi_exchange=True))
+    ):
         try:
-            return await get_data(request, params, background_tasks, aggregation_fields)
+            return await get_data(db, request, params, background_tasks, aggregation_fields)
         except HTTPException:
             return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
@@ -54,9 +60,14 @@ bid_ask_spread_router = APIRouter()
 
 
 @bid_ask_spread_router.get("", status_code=status.HTTP_200_OK, response_model=BidAskSpreadResponse, summary="Get Bid Ask Spread data", response_description="Request was successful")
-async def bid_ask_spread_handler(request: Request, background_tasks: BackgroundTasks, params: BidAskSpreadRequest = Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True))):
+async def bid_ask_spread_handler(
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: BidAskSpreadRequest = Depends(get_validator(BidAskSpreadRequest, is_multi_exchange=True)),
+):
     try:
-        return await get_data(request, params, background_tasks, aggregation_fields=["max", "total", "count"])
+        return await get_data(db, request, params, background_tasks, aggregation_fields=["max", "total", "count"])
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 

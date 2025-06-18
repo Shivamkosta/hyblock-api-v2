@@ -1,6 +1,7 @@
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -17,7 +18,7 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks):
     try:
         field_mapper = {"longLeverage": ("$last", 3), "shortLeverage": ("$last", 4)}
         indicator = Indicators.OKX_TTALU.value if request.scope["path"] == "/v2/averageLeverageUsed" else Indicators.OKX_TTALD.value
@@ -33,7 +34,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         db_start_date = find_first_missing_date(redis_data, args)
 
         # Fetch missing data from the database
-        db_data = await get_db_data(args, db_start_date)
+        db_data = await get_db_data(args, db_start_date, db)
         # print("db_Data: ", db_data)
         if db_data:
             # Update Redis asynchronously in the background

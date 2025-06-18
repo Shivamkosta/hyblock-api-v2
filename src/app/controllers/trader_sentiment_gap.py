@@ -1,6 +1,7 @@
 import asyncio
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.toptrader import get_data as top_trader_acc_data
 from src.app.controllers.true_retail_long_short import get_data as true_retail_data
@@ -9,12 +10,12 @@ from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks):
     try:
         request_1 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderAccounts", "headers": []})
         request_2 = Request({"type": "http", "method": "GET", "path": "/v2/trueRetailLongShort", "headers": []})
 
-        response = await asyncio.gather(top_trader_acc_data(request_1, params, background_tasks), true_retail_data(request_2, params, background_tasks))
+        response = await asyncio.gather(top_trader_acc_data(db, request_1, params, background_tasks), true_retail_data(db, request_2, params, background_tasks))
         tta = response[0]["data"]
         trls = response[1]["data"]
         result = []

@@ -1,5 +1,9 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from typing import Annotated
 
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from motor.motor_asyncio import AsyncIOMotorClient
+
+from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.liquidation_level_tool import CumulativeLiqLevelResponse, LiquidationLevelRequest, LiquidationLevelResponse
@@ -16,9 +20,14 @@ liquidation_levels_router = APIRouter()
     description="Liquidation Levels are estimates of potential price levels where liquidation events may occur.",
     response_description="Request was successful",
 )
-async def liquidation_levels_handler(request: Request, background_tasks: BackgroundTasks, params: LiquidationLevelRequest = Depends(get_validator(LiquidationLevelRequest, is_multi_exchange=False))):
+async def liquidation_levels_handler(
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: LiquidationLevelRequest = Depends(get_validator(LiquidationLevelRequest, is_multi_exchange=False)),
+):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(db, request, params, background_tasks)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -34,8 +43,13 @@ cumulative_liq_level_router = APIRouter()
     description="Shows the general statistics of predicted liquidation levels, including the number of open long and short liquidation levels by size and count and the differences between them.",
     response_description="Request was successful",
 )
-async def cumulative_liq_level_handler(request: Request, background_tasks: BackgroundTasks, params: LiquidationLevelRequest = Depends(get_validator(LiquidationLevelRequest, is_multi_exchange=False))):
+async def cumulative_liq_level_handler(
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: LiquidationLevelRequest = Depends(get_validator(LiquidationLevelRequest, is_multi_exchange=False)),
+):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(db, request, params, background_tasks)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

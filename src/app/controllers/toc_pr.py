@@ -2,6 +2,7 @@ import asyncio
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -19,7 +20,7 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks):
     try:
         outer_keys = ["transferOfContracts", "participationRatio", "volume", "oiDelta"]
         field_mapper = {"transferOfContracts": ("$sum", 0), "participationRatio": ("$sum", 1), "oiDelta": ("$sum", 2), "volume": ("$sum", 3)}
@@ -35,7 +36,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             args["exchange"] = params.exchange[index]
             args["symbol"] = get_symbol(params.exchange[index], params.coin)
             db_start_date = find_first_missing_date(redis_data, args)
-            db_data_promise.append(get_db_data({**args}, db_start_date))
+            db_data_promise.append(get_db_data({**args}, db_start_date, db))
         db_datas = await asyncio.gather(*db_data_promise)
         # updating redis with new db data
         for index, db_data in enumerate(db_datas):

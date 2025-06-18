@@ -13,8 +13,4 @@ def test_bvol_dvol(client, headers):
     response = client.get(endpoint, headers=headers)
     assert response.status_code == OK
     data = response.json()["data"]
-
-    for resp, exp in zip(data, expected_data):
-        assert resp["openDate"] == exp["openDate"]
-        for key in ["open", "high", "low", "close"]:
-            assert float(resp[key]) == exp[key], f"{key} mismatch"
+    assert expected_data == data

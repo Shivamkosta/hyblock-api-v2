@@ -5,19 +5,20 @@ import json
 import math
 from datetime import date, datetime, timedelta
 
+from motor.motor_asyncio import AsyncIOMotorClient
+
 from src.app.core.constants import INTERVAL
 from src.app.core.database import get_collection_instance
 from src.app.core.redis import connect_redis
 
 cached_coin_list = None
-
 DAILY_LOOKBACK = 1
 WEEKLY_LOOKBACK = 7
 MONTHLY_LOOKBACK = 30
 QUARTERLY_LOOKBACK = 90
 
 
-async def fetch_apis_coinlist(db, collection, product_id):
+async def fetch_apis_coinlist(db: AsyncIOMotorClient, database, collection, product_id):
     global cached_coin_list
     if cached_coin_list is None:
         cached_coin_list = {}
@@ -27,14 +28,14 @@ async def fetch_apis_coinlist(db, collection, product_id):
     if cached_coin_list.get(f"{product_id}:{collection}") is not None:
         return copy.deepcopy(cached_coin_list.get(f"{product_id}:{collection}"))
 
-    redis_key = f"{db}:{collection}:{product_id}"
+    redis_key = f"{database}:{collection}:{product_id}"
     redis_data = await redis.get(redis_key)
 
     if redis_data:
         coinlist = json.loads(redis_data)
         cached_coin_list[f"{product_id}:{collection}"] = coinlist
-
-    collection_instance = await get_collection_instance(db, collection)
+    collection_instance = db[database][collection]
+    # collection_instance = await get_collection_instance(database, collection)
     cursor = collection_instance.find({"_id": product_id})
 
     while await cursor.fetch_next:
@@ -46,9 +47,9 @@ async def fetch_apis_coinlist(db, collection, product_id):
     return copy.deepcopy(coinlist)
 
 
-async def fetch_list(path):
+async def fetch_list(db: AsyncIOMotorClient, path):
     if path == "/v2/openInterestProfile" or path == "/v2/volumeProfile":
-        tasks = [fetch_apis_coinlist("SETTINGS", "professional_apis", path.split("/v2/")), fetch_apis_coinlist("SETTINGS", "products_coin_list", "oiprofile")]
+        tasks = [fetch_apis_coinlist(db, "SETTINGS", "professional_apis", path.split("/v2/")), fetch_apis_coinlist(db, "SETTINGS", "products_coin_list", "oiprofile")]
 
     results = await asyncio.gather(*tasks)
     return results
@@ -187,8 +188,8 @@ def get_intervals(lookback):
         }
 
 
-async def cached_cofficient(db, collection, cached_key):
-    collection = await get_collection_instance(db, collection)
+async def cached_cofficient(db: AsyncIOMotorClient, profile_db, coll, cached_key):
+    collection = db[profile_db][coll]
     document = await collection.find_one({"_id": cached_key})
     return document
 
@@ -203,7 +204,7 @@ def get_db_names(exchange):
         raise ValueError("Invalid Exchange")
 
 
-async def get_db_query(exchange, start_date, end_date, ticker, lookback):
+async def get_db_query(db: AsyncIOMotorClient, exchange, start_date, end_date, ticker, lookback):
     global trade_data, oi_data
     db_names = get_db_names(exchange)
     trade_db_name = db_names["tradeDbName"]
@@ -237,13 +238,14 @@ async def get_db_query(exchange, start_date, end_date, ticker, lookback):
         {"$project": {"close": 1, "open": 1, "high": 1, "low": 1, "_id": 1}},
     ]
     if exchange.upper() == "BINANCE":
-        trade_collection = await get_collection_instance(trade_db_name, f"binance_1m_{ticker}".lower())
+        trade_collection = db[trade_db_name][f"binance_1m_{ticker}".lower()]
         trade_data = trade_collection.aggregate(pipeline_trade)
         collection = await get_collection_instance(oi_db_name, f"binance_1m_{ticker}".lower())
         oi_data = collection.aggregate(pipeline_oi)
 
     if exchange.upper() in ["BITMEX", "BYBIT"]:
-        trade_collection = await get_collection_instance(trade_db_name, f"{exchange}_1m_{ticker}".lower())
+        trade_collection = db[trade_db_name][f"{exchange}_1m_{ticker}".lower()]
+        # trade_collection = await get_collection_instance(trade_db_name, f"{exchange}_1m_{ticker}".lower())
         trade_data = trade_collection.aggregate(pipeline_trade)
         collection = await get_collection_instance(oi_db_name, f"{exchange}_1m_{ticker}".lower())
         oi_data = collection.aggregate(pipeline_oi)

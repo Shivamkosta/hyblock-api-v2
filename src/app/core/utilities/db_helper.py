@@ -4,7 +4,6 @@ import traceback
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS
-from src.app.core.database import get_collection_instance
 from src.app.core.enums import Database, Indicators
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import get_utc_date, get_utc_timestamp
@@ -162,8 +161,8 @@ async def get_db_data(args, db_start_date: int | None, db: AsyncIOMotorClient):
         return raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
-async def fetch_leaderboard_db_data(args, params):
-    collection = await get_collection_instance(Database.BITMEX.value, args["collection_name"])
+async def fetch_leaderboard_db_data(args, params, db: AsyncIOMotorClient):
+    collection = db[Database.BITMEX.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
     if params.user != "all":
         match_query = {
@@ -213,8 +212,8 @@ async def fetch_leaderboard_db_data(args, params):
     return total_members
 
 
-async def fetch_wbtc_db_data(args, params):
-    collection = await get_collection_instance(Database.WBTC.value, args["collection_name"])
+async def fetch_wbtc_db_data(db: AsyncIOMotorClient, args, params):
+    collection = db[Database.WBTC.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
     if params.member != "all":
         match_query = {
@@ -256,8 +255,8 @@ async def fetch_wbtc_db_data(args, params):
     return total_members
 
 
-async def fetch_trollbox_db_data(args, params):
-    collection = await get_collection_instance(Database.BITMEX.value, args["collection_name"])
+async def fetch_trollbox_db_data(args, params, db: AsyncIOMotorClient):
+    collection = db[Database.BITMEX.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
     if params.user != "all":
         match_query = {

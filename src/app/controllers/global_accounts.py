@@ -2,6 +2,7 @@ import bisect
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
@@ -55,7 +56,7 @@ def accumulate_global_account(data, anchor_period):
     return data
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
     try:
         field_mapper = {"longAccountPct": ("$last", 0), "shortAccountPct": ("$last", 1), "longShortRatio": ("$last", 2)}
         args = construct_args(params, field_mapper, Indicators.GLSA.value)
@@ -75,7 +76,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         db_start_date = find_first_missing_date(redis_data, args)
 
         # Fetch missing data from the database
-        db_data = await get_db_data(args, db_start_date)
+        db_data = await get_db_data(args, db_start_date, db)
         if db_data:
             # Update Redis asynchronously in the background
             background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))

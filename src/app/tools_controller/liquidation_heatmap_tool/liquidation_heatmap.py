@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from aiohttp import ClientSession
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.klines import trade_data as get_trade_data
 from src.app.core.config import settings
@@ -78,7 +79,7 @@ async def network_calls():
     return await asyncio.gather(fetch_config(), connect_redis())
 
 
-async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config):
+async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, db):
     args["timeframe"] = LOOKBACK_MAPPER[args["lookback"]]
     args["timeframe"] = LOOKBACK_MAPPER[args["lookback"]]
     args["endTime"] = datetime.fromtimestamp(args["timestamp"], tz=timezone.utc)
@@ -93,7 +94,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config):
     exchange_symbol_map = {exchange.strip(): get_symbol(exchange.strip(), args.get("coin")) for exchange in exchanges}
 
     args["symbol_map"] = exchange_symbol_map
-    trade_data = await asyncio.gather(*[get_trade_data({**args, "exchange": exchange, "symbol": symbol}, background_tasks, "heatmap") for exchange, symbol in exchange_symbol_map.items()])
+    trade_data = await asyncio.gather(*[get_trade_data(db, {**args, "exchange": exchange, "symbol": symbol}, background_tasks, "heatmap") for exchange, symbol in exchange_symbol_map.items()])
     for data in trade_data:
         transform_trade_data(data)
 
@@ -200,7 +201,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config):
     return result
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks):
     try:
         background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
@@ -228,7 +229,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             "collection_name": "trade",
             "indicator": "TRADE",
         }
-        result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config)
+        result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, db)
         exchange = args.get("exchange", "")
         exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
         transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]

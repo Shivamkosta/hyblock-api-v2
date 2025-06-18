@@ -1,6 +1,10 @@
+from typing import Annotated
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.global_accounts import get_data
+from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.global_accounts import AnchoredGlobalAccountsRequest, AnchoredGlobalAccountsResponse, GlobalAccountRequest, GlobalAccountsResponse
@@ -16,9 +20,14 @@ global_accounts_router = APIRouter()
     description="",
     response_description="Request was successful",
 )
-async def global_accounts_handler(request: Request, background_tasks: BackgroundTasks, params: GlobalAccountRequest = Depends(get_validator(GlobalAccountRequest, is_multi_exchange=False))):
+async def global_accounts_handler(
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: GlobalAccountRequest = Depends(get_validator(GlobalAccountRequest, is_multi_exchange=False)),
+):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(request, params, background_tasks, db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -35,9 +44,12 @@ anchored_global_accounts_router = APIRouter()
     response_description="Request was successful",
 )
 async def anchored_global_accounts_handler(
-    request: Request, background_tasks: BackgroundTasks, params: AnchoredGlobalAccountsRequest = Depends(get_validator(AnchoredGlobalAccountsRequest, is_multi_exchange=False))
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: AnchoredGlobalAccountsRequest = Depends(get_validator(AnchoredGlobalAccountsRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(request, params, background_tasks, db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
