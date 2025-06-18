@@ -1,12 +1,11 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class MarginLendingRatioRequest(BaseRequestModel):
-    class Config:
-        json_schema_extra = {"example": {"exchange": "okx", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "okx", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -15,13 +14,11 @@ class MarginLendingRatio(BaseModel):
     openDate: int
     marginLendingRatio: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1691659200, "marginLendingRatio": 13.7318}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1691659200, "marginLendingRatio": 13.7318}})
 
 
 class MarginLendingRatioResponse(BaseModel):
     data: list[MarginLendingRatio]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1691659200, "marginLendingRatio": 13.7318}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1691659200, "marginLendingRatio": 13.7318}], "metadata": {"exchanges": ["binancestable"]}}})

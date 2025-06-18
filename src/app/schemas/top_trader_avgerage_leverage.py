@@ -1,12 +1,11 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class TopTraderAverageLeverageRequest(BaseRequestModel):
-    class Config:
-        json_schema_extra = {"example": {"exchange": "okx", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "okx", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class TopTraderAverageLeverageUsed(BaseModel):
@@ -14,29 +13,25 @@ class TopTraderAverageLeverageUsed(BaseModel):
     avgLongLev: float
     avgShortLev: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "avgLongLev": 8.591, "avgShortLev": 10.07}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "avgLongLev": 8.591, "avgShortLev": 10.07}})
 
 
 class TopTraderAverageLeverageUsedResponse(BaseModel):
     data: list[TopTraderAverageLeverageUsed]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "avgLongLev": 8.591, "avgShortLev": 10.07}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "avgLongLev": 8.591, "avgShortLev": 10.07}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class TopTraderAverageLeverageDelta(BaseModel):
     openDate: int
     avgLevDelta: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "avgLevDelta": -1.479}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "avgLevDelta": -1.479}})
 
 
 class TopTraderAverageLeverageDeltaResponse(BaseModel):
     data: list[TopTraderAverageLeverageDelta]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "avgLevDelta": -1.479}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "avgLevDelta": -1.479}], "metadata": {"exchanges": ["binancestable"]}}})

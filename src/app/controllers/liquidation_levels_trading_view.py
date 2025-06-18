@@ -2,9 +2,9 @@ import asyncio
 from datetime import timedelta
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import exchange_mapping
-from src.app.core.database import get_collection_instance
 from src.app.core.enums import Database
 from src.app.core.utilities.data_helper import (
     get_symbol,
@@ -16,7 +16,7 @@ from src.app.core.utilities.time_helper import get_utc_date, get_utc_timestamp
 threshold_mapping = {"1": 5, "2": 6, "3": 7}
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks):
     try:
         results = []
         promises = []
@@ -34,7 +34,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         positions = {"long", "short"} if args["position"] == "all" else {args["position"]}
         for pos in positions:
             collection_name = f"liquidation_levels_{pos}"
-            db_collection = await get_collection_instance(Database.ANALYTICS_DATA.value, collection_name)
+            db_collection = db[Database.ANALYTICS_DATA.value][collection_name]
             for lev in leverage_values:
                 query = {"ts": get_utc_date(args["timestamp"]), "metaData.exchange": ",".join(params.exchange), "metaData.symbol": args["symbol"], "metaData.type": lev}
                 projection = {"ts": 1, "metaData": 1, "l": 1, "_id": 0}

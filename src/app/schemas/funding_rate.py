@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.enums import AggregationType
 from src.app.schemas.common.base_request import BaseRequestModel
@@ -14,8 +14,7 @@ class FundingRateRequest(BaseRequestModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -25,13 +24,13 @@ class FundingRate(BaseModel):
     fundingRate: float
     indicativeFundingRate: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "fundingRate": 0.0001436, "indicativeFundingRate": 0.0007355}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "fundingRate": 0.0001436, "indicativeFundingRate": 0.0007355}})
 
 
 class FundingRateResponse(BaseModel):
     data: list[FundingRate]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "fundingRate": 0.0001436, "indicativeFundingRate": 0.0007355}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1665047820, "fundingRate": 0.0001436, "indicativeFundingRate": 0.0007355}], "metadata": {"exchanges": ["binancestable"]}}}
+    )

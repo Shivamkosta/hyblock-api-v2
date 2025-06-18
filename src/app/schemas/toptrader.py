@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
@@ -13,8 +13,7 @@ class TTRequest(BaseRequestModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class AnchoredTopTraderRequest(BaseRequestModel):
@@ -30,8 +29,7 @@ class AnchoredTopTraderRequest(BaseRequestModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class TopTrader(BaseModel):
@@ -40,18 +38,16 @@ class TopTrader(BaseModel):
     shortPct: float
     lsRatio: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}})
 
 
 class TopTraderResponse(BaseModel):
     data: list[TopTrader]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {
-            "example": {"data": [{"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}], "metadata": {"exchanges": ["binancestable"]}}
-        }
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}], "metadata": {"exchanges": ["binancestable"]}}}
+    )
 
 
 class AnchoredTopTraderAccountsPositions(BaseModel):
@@ -59,13 +55,11 @@ class AnchoredTopTraderAccountsPositions(BaseModel):
     cumulativeLongPct: float
     cumulativeShortPct: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}})
 
 
 class AnchoredTopTraderAccountsPositionsResponse(BaseModel):
     data: list[AnchoredTopTraderAccountsPositions]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}], "metadata": {"exchanges": ["binancestable"]}}})

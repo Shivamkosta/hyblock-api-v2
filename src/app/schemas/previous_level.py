@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -14,8 +14,7 @@ class PreviousLevelRequest(BaseRequestModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class PreviousLevel(BaseModel):
@@ -25,13 +24,13 @@ class PreviousLevel(BaseModel):
     pdLow: float
     pdEq: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1691366700, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1691366700, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4}})
 
 
 class PreviousLevelResponse(BaseModel):
     data: list[PreviousLevel]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1691366700, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1691366700, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4}], "metadata": {"exchanges": ["binancestable"]}}}
+    )

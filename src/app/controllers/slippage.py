@@ -2,6 +2,7 @@ import asyncio
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -74,7 +75,7 @@ def aggregate(exchanges_data, args, params):
     return result
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks):
     try:
         field_mapper = {"high": ("$max", 0), "total": ("$sum", 1), "sellhigh": ("$max", 2), "selltotal": ("$sum", 8), "buyhigh": ("$max", 4), "buytotal": ("$sum", 5)}
         args = construct_args(params, field_mapper, Indicators.GLB_SLP.value)
@@ -89,7 +90,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
             args["exchange"] = params.exchange[index]
             args["symbol"] = get_symbol(params.exchange[index], params.coin)
             db_start_date = find_first_missing_date(redis_data, args)
-            db_data_promise.append(get_db_data({**args}, db_start_date))
+            db_data_promise.append(get_db_data({**args}, db_start_date, db))
         db_datas = await asyncio.gather(*db_data_promise)
 
         # updating redis with new db data

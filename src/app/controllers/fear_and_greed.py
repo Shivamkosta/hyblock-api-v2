@@ -1,6 +1,7 @@
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -17,7 +18,7 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
     try:
         field_mapper = {"value": ("$last", 0)}
         args = construct_args(params, field_mapper, Indicators.FNG.value)
@@ -34,7 +35,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         db_start_date = find_first_missing_date(redis_data, args)
 
         # Fetch missing data from the database
-        db_data = await get_db_data(args, db_start_date)
+        db_data = await get_db_data(args, db_start_date, db)
         if db_data:
             # Update Redis asynchronously in the background
             background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))

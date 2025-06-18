@@ -2,6 +2,7 @@ import bisect
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
@@ -47,7 +48,7 @@ def accumulate_whale_retail_delta(data, anchor_period):
     return data
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks):
     try:
         field_mapper = {"rwValue": ("$last", 0)}
         args = construct_args(params, field_mapper, Indicators.BINANCE_RW.value)
@@ -67,7 +68,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         db_start_date = find_first_missing_date(redis_data, args)
 
         # Fetch missing data from the database
-        db_data = await get_db_data(args, db_start_date)
+        db_data = await get_db_data(args, db_start_date, db)
         if db_data:
             # Update Redis asynchronously in the background
             background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
@@ -88,7 +89,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
 
         background_tasks.add_task(logger, request, params, 200)
         return sanitize_json_response(merged_data, args)
-
     except HTTPException:
         return raise_http_exception(
             status_code=400,

@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.app.core.constants import BUCKET
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -29,8 +29,7 @@ class GlobalLiquidationRequest(BaseRequestModel):
                 bucket_list[idx] = BUCKET[buc]
         return bucket_list
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class GlobalLiquidation(BaseModel):
@@ -38,13 +37,11 @@ class GlobalLiquidation(BaseModel):
     longLiquidation: float
     shortLiquidation: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}})
 
 
 class GlobalLiquidationResponse(BaseModel):
     data: list[GlobalLiquidation]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}], "metadata": {"exchanges": ["binancestable"]}}})

@@ -1,6 +1,10 @@
+from typing import Annotated
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.toptrader import get_data
+from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.toptrader import AnchoredTopTraderAccountsPositionsResponse, AnchoredTopTraderRequest, TopTraderResponse, TTRequest
@@ -16,9 +20,11 @@ top_trader_acc_router = APIRouter()
     description="This measures the total number of top trader accounts that are long (or short). Note, top traders do not necessarily mean the best traders or those with the highest profits, but rather classifies top traders as accounts with the top20% in margin. This indicator is similar to Global Long Accounts with the only difference being that it focuses on the top 20% accounts.",
     response_description="Request was successful",
 )
-async def top_trader_acc_handler(request: Request, background_tasks: BackgroundTasks, params: TTRequest = Depends(get_validator(TTRequest, is_multi_exchange=False))):
+async def top_trader_acc_handler(
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)], request: Request, background_tasks: BackgroundTasks, params: TTRequest = Depends(get_validator(TTRequest, is_multi_exchange=False))
+):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(db, request, params, background_tasks)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -34,9 +40,11 @@ top_trader_pos_router = APIRouter()
     description="This measures the total number of top trader positions that are long (or short). The key difference here is that instead of looking at accounts, it instead looks at positions.",
     response_description="Request was successful",
 )
-async def top_trader_pos_handler(request: Request, background_tasks: BackgroundTasks, params: TTRequest = Depends(get_validator(TTRequest, is_multi_exchange=False))):
+async def top_trader_pos_handler(
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)], request: Request, background_tasks: BackgroundTasks, params: TTRequest = Depends(get_validator(TTRequest, is_multi_exchange=False))
+):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(db, request, params, background_tasks)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -53,10 +61,13 @@ anchored_top_trader_acc_router = APIRouter()
     response_description="Request was successful",
 )
 async def anchored_top_trader_acc_handler(
-    request: Request, background_tasks: BackgroundTasks, params: AnchoredTopTraderRequest = Depends(get_validator(AnchoredTopTraderRequest, is_multi_exchange=False))
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: AnchoredTopTraderRequest = Depends(get_validator(AnchoredTopTraderRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(db, request, params, background_tasks)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -73,9 +84,12 @@ anchored_top_trader_pos_router = APIRouter()
     response_description="Request was successful",
 )
 async def anchored_top_trader_pos_handler(
-    request: Request, background_tasks: BackgroundTasks, params: AnchoredTopTraderRequest = Depends(get_validator(AnchoredTopTraderRequest, is_multi_exchange=False))
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: AnchoredTopTraderRequest = Depends(get_validator(AnchoredTopTraderRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(db, request, params, background_tasks)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

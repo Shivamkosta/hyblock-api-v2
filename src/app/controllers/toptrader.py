@@ -2,6 +2,7 @@ import bisect
 import copy
 
 from fastapi import BackgroundTasks, HTTPException
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
@@ -57,7 +58,7 @@ def accumulate_top_trader_account_position(data, anchor_period):
     return data
 
 
-async def get_data(request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request, params, background_tasks: BackgroundTasks):
     try:
         field_mapper = {
             "longAccountPct": ("$last", 0),
@@ -85,7 +86,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks):
         db_start_date = find_first_missing_date(redis_data, args)
 
         # Fetch missing data from the database
-        db_data = await get_db_data(args, db_start_date)
+        db_data = await get_db_data(args, db_start_date, db)
 
         if db_data:
             # Update Redis asynchronously in the background

@@ -1,4 +1,5 @@
 from fastapi import BackgroundTasks, HTTPException, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -11,7 +12,7 @@ from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks):
     try:
         field_mapper = {"total": ("$sum", 0)}
         args = construct_args(params, field_mapper, Indicators.OKX_TTALU.value)
@@ -20,7 +21,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         else:
             args["collection_name"] = "leaderboard_roe"
         args["symbol"] = get_symbol(args["exchange"], params.coin)
-        result = await fetch_leaderboard_db_data(args, params)
+        result = await fetch_leaderboard_db_data(args, params, db)
         for data in result:
             if params.user != "all":
                 data["total"] = data["profit"]

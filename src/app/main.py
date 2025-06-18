@@ -11,7 +11,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 
 from src.app.api.v2.routers import router as v2_router
-from src.app.core.database import get_collection_instance
+
+# from src.app.core.database import get_collection_instance
+from src.app.core.database1 import get_db_client, shutdown_db_client, startup_db_client
 from src.app.core.doc import description
 from src.app.core.enums import Database
 from src.app.core.middleware.auth import AuthMiddleware
@@ -23,7 +25,8 @@ from src.app.core.utilities.exception_helper import ErrorCode, raise_http_except
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    db_client_exch_info = await get_collection_instance(Database.SETTINGS, "professional_apis")
+    await startup_db_client()
+    db_client_exch_info = get_db_client()[Database.SETTINGS]["professional_apis"]
     path_list = await db_client_exch_info.find({"map_key": {"$eq": "coin_details"}}).to_list(None)
     oi_path = await db_client_exch_info.find({"map_key": {"$eq": "oiprofile"}}).to_list(None)
     path_list.extend(oi_path)
@@ -32,7 +35,9 @@ async def lifespan(app: FastAPI):
     catalog_loader_promise = [catalog_loader.load_catalog(request_type=path["_id"]) for path in path_list]
     await asyncio.gather(*catalog_loader_promise)
     logging.info("✅ API metadata fetched successfully.")
+
     yield
+    await shutdown_db_client()
 
 
 app = FastAPI(

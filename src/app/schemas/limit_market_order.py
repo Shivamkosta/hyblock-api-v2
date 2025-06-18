@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.app.core.constants import BUCKET
 from src.app.core.enums import MarketType
@@ -28,8 +28,7 @@ class LimitMarketOrderRequest(BaseRequestModel):
                 bucket_list[idx] = BUCKET[buc]
         return bucket_list
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class LimitMarketOrder(BaseModel):
@@ -39,13 +38,11 @@ class LimitMarketOrder(BaseModel):
     total: float
     delta: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}})
 
 
 class LimitMarketOrderResponse(BaseModel):
     data: list[LimitMarketOrder]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}], "metadata": {"exchanges": ["binancestable"]}}})

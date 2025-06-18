@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import Query
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from src.app.core.enums import Leverage, Position, Tier
 from src.app.core.utilities.data_helper import is_numeric
@@ -115,8 +115,7 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
         values["timestamp"] = timestamp
         return values
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -130,16 +129,17 @@ class LiquidationLevelsTV(BaseModel):
     side: str
     openDuration: int
 
-    class Config:
-        json_schema_extra = {"example": {"timestamp": 1665047820, "creationDate": 1664972100, "tier": 1, "price": 90705.260499999997, "leverage": "high", "side": "long", "openDuration": 81600}}
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"timestamp": 1665047820, "creationDate": 1664972100, "tier": 1, "price": 90705.260499999997, "leverage": "high", "side": "long", "openDuration": 81600}}
+    )
 
 
 class LiquidationLevelsTVResponse(BaseModel):
     data: list[LiquidationLevelsTV]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "data": [
                     {"timestamp": 1665047820, "creationDate": 1664972100, "tier": 1, "price": 90705.260499999997, "leverage": "high", "side": "long", "openDuration": 81600},
@@ -147,3 +147,4 @@ class LiquidationLevelsTVResponse(BaseModel):
                 "metadata": {"exchanges": ["binancestable"]},
             }
         }
+    )

@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.schemas.common.base_request import CommonRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -15,21 +15,18 @@ class LeaderBoardRequest(CommonRequestModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "bitmex", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "bitmex", "timeframe": "1m", "limit": 50}})
 
 
 class LeaderboardNotionalRoe(BaseModel):
     openDate: int
     total: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1665047820, "total": 5951677969310}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "total": 5951677969310}})
 
 
 class LeaderboardNotionalRoeResponse(BaseModel):
     data: list[LeaderboardNotionalRoe]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1665047820, "total": 5951677969310}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "total": 5951677969310}], "metadata": {"exchanges": ["binancestable"]}}})

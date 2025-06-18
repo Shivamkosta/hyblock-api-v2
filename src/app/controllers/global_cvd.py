@@ -2,6 +2,7 @@ import asyncio
 from typing import Any
 
 from fastapi import BackgroundTasks, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
@@ -19,13 +20,8 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
-# --- Configuration ---
-
 FIELD_MAPPER = {"buyVolume": ("$sum", 0), "sellVolume": ("$sum", 1)}
 INDICATOR = Indicators.GLB_CVD.value
-
-
-# --- Helper Functions ---
 
 
 def _compute_volume_delta(entry: dict[str, Any]):
@@ -49,7 +45,7 @@ async def _fetch_data_from_redis(params, common_args):
     return await asyncio.gather(*redis_tasks)
 
 
-async def _fetch_missing_data_from_db(params, redis_data_list, common_args):
+async def _fetch_missing_data_from_db(params, redis_data_list, common_args, db):
     """Identifies and fetches missing data from the database."""
     db_tasks = []
     for i, redis_data in enumerate(redis_data_list):
@@ -58,7 +54,7 @@ async def _fetch_missing_data_from_db(params, redis_data_list, common_args):
         args_with_exchange = {**common_args, "exchange": exchange, "symbol": symbol}
 
         db_start_date = find_first_missing_date(redis_data, args_with_exchange)
-        db_tasks.append(get_db_data(args_with_exchange, db_start_date))
+        db_tasks.append(get_db_data(args_with_exchange, db_start_date, db))
 
     return await asyncio.gather(*db_tasks)
 
@@ -89,7 +85,7 @@ def _handle_anchored_cvd_calculation(aggregated_data: list[dict[str, Any]], para
 # --- Main Handler ---
 
 
-async def get_data(request: Request, params: Any, background_tasks: BackgroundTasks, aggregation_fields: list[str]):
+async def get_data(db: AsyncIOMotorClient, request: Request, params: Any, background_tasks: BackgroundTasks, aggregation_fields: list[str]):
     """
     Orchestrates the fetching, processing, and aggregation of financial data.
 
@@ -110,7 +106,7 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
 
     # --- Data Fetching and Processing ---
     redis_data = await _fetch_data_from_redis(params, common_args)
-    db_data = await _fetch_missing_data_from_db(params, redis_data, common_args)
+    db_data = await _fetch_missing_data_from_db(params, redis_data, common_args, db)
 
     # --- Background Task to populate redis ---
     for data in db_data:

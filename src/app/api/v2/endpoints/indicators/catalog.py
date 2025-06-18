@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from src.app.controllers.catalog import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -17,7 +17,7 @@ catalog_router = APIRouter()
     description="List of supported symbols, endpoinNames, and exchanges.",
     response_description="Request was successful.",
 )
-async def handler(request: Request, background_tasks: BackgroundTasks, params: CatalogRequest = Depends(CatalogRequest)):
+async def handler(params: CatalogRequest = Depends(CatalogRequest)):
     try:
         return await get_data(params)
     except HTTPException as e:

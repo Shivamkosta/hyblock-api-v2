@@ -2,6 +2,7 @@ import asyncio
 import copy
 
 from fastapi import BackgroundTasks, Request
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.enums import Indicators
 from src.app.core.utilities.data_helper import (
@@ -18,7 +19,7 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
     outer_keys = ["fundingRate", "indicativeFundingRate"]
     field_mapper = {
         "fundingRate": ("$last", 0),
@@ -26,6 +27,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
     }
     args = construct_args(params, field_mapper, Indicators.GLB_FR.value)
     # args["collection_interval_in_second"] = 60
+
     # Fetch from Redis
     redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
     redis_datas = await asyncio.gather(*redis_promise)
@@ -36,7 +38,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks):
         args["exchange"] = params.exchange[index]
         args["symbol"] = get_symbol(params.exchange[index], params.coin)
         db_start_date = find_first_missing_date(redis_data, args)
-        db_data_promise.append(get_db_data({**args}, db_start_date))
+        db_data_promise.append(get_db_data({**args}, db_start_date, db))
     db_datas = await asyncio.gather(*db_data_promise)
 
     # updating redis with new db data

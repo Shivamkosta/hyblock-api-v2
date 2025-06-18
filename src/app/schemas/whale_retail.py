@@ -1,5 +1,5 @@
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
@@ -13,8 +13,7 @@ class WhaleRetailRequest(BaseRequestModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -32,8 +31,7 @@ class AnchoredWhaleRetailRequest(BaseRequestModel):
         )
     )
 
-    class Config:
-        json_schema_extra = {"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}}
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -42,29 +40,25 @@ class WhaleRetailDelta(BaseModel):
     openDate: int
     whaleRetailDelta: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}})
 
 
 class WhaleRetailDeltaResponse(BaseModel):
     data: list[WhaleRetailDelta]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}], "metadata": {"exchanges": ["binancestable"]}}})
 
 
 class AnchoredWhaleRetailDelta(BaseModel):
     openDate: int
     cumulativeWhaleRetailDelta: float
 
-    class Config:
-        json_schema_extra = {"example": {"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}}
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}})
 
 
 class AnchoredWhaleRetailDeltaResponse(BaseModel):
     data: list[AnchoredWhaleRetailDelta]
     metadata: MetaDataExchanges
 
-    class Config:
-        json_schema_extra = {"example": {"data": [{"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}], "metadata": {"exchanges": ["binancestable"]}}}
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}], "metadata": {"exchanges": ["binancestable"]}}})
