@@ -1,6 +1,8 @@
 import asyncio
 
-from src.app.core.database import get_collection_instance
+from motor.motor_asyncio import AsyncIOMotorClient
+
+from src.app.core.database1 import get_db_client
 from src.app.core.enums import Database
 
 
@@ -54,7 +56,8 @@ class CatalogLoader:
 
     async def wbtc_members_list(self):
         """Fetch and cache the WBTC members list asynchronously."""
-        collection = await get_collection_instance("WBTC", "members")
+        db = get_db_client()
+        collection = db["WBTC"]["members"]
         cursor = collection.find({}, {"name": 1, "_id": 0}).sort("name", 1)
         data = await cursor.to_list(length=None)  # PERF402 optimized
         members_data = ["all"] + [item["name"] for item in data if item.get("name") != "Unknown"]
@@ -62,14 +65,16 @@ class CatalogLoader:
         return self.cache_members
 
     async def endpoint_name_list(self):
-        collection = await get_collection_instance("SETTINGS", "professional_apis")
+        db = get_db_client()
+        collection = db["SETTINGS"]["professional_apis"]
         cursor = collection.aggregate([{"$project": {"_id": 0, "endpoint_name": "$_id"}}])
         data = await cursor.to_list(length=None)
         self.cache_endpoint_name = [endpoint.get("endpoint_name") for endpoint in data]
         return self.cache_endpoint_name
 
     async def trollbox_users_list(self):
-        collection = await get_collection_instance("BITMEX", "troll_box_raw")
+        db = get_db_client()
+        collection = db["BITMEX"]["troll_box_raw"]
         cursor = collection.aggregate(
             [
                 {"$group": {"_id": "$user", "positions": {"$sum": 1}, "sizeSum": {"$sum": "$size"}}},
@@ -87,7 +92,8 @@ class CatalogLoader:
         return self.cache_trollbox_users
 
     async def leaderboard_users_list(self):
-        collection = await get_collection_instance("BITMEX", "leaderboard_notional")
+        db = get_db_client()
+        collection = db["BITMEX"]["leaderboard_notional"]
         cursor = collection.aggregate(
             [
                 {"$unwind": {"path": "$board", "preserveNullAndEmptyArrays": True}},
@@ -106,7 +112,7 @@ class CatalogLoader:
         self.cache_users = users_list
         return self.cache_users
 
-    async def load_catalog(self, request_type: str):
+    async def load_catalog(self, request_type: str, db: AsyncIOMotorClient):
         """Fetch exchange and coin lists from the API and cache them efficiently."""
         # Ensure initial caches (members, users, endpoints) are loaded
         await self.ensure_initial_data_loaded()
@@ -117,8 +123,7 @@ class CatalogLoader:
         # The initial loads of wbtc_members_list, leaderboard_users_list, endpoint_name_list
         # are now handled by _perform_initial_async_loads, triggered from __init__.
         # No need to call them directly here again unless this method is also for refreshing them.
-
-        db_client_coin_info = await get_collection_instance(Database.SETTINGS, "products_coin_list")
+        db_client_coin_info = db[Database.SETTINGS.value]["products_coin_list"]
         exchange_info = self.exchange_info_store.get(request_type)
 
         if not exchange_info:
@@ -185,5 +190,15 @@ class CatalogLoader:
             "bitmex": {"btc", "eth"},
             "bybit": {"btc", "eth"},
             "okxqtrly": {"btc", "eth"},
+            "okx": {"btc", "eth"},
+            "binancespot": {"btc", "eth"},
+            "binancecoinmargin": {"btc", "eth"},
+            "huobi": {"btc", "eth"},
+            "bitfinex": {"btc", "eth"},
+            "deribit": {"btc", "eth"},
+            "arkham": {"btc", "eth"},
+            "arkhamspot": {"btc", "eth"},
+            "coinbase": {"btc", "eth"},
+            "gemini": {"btc", "eth"},
             "not_found": True,
         }

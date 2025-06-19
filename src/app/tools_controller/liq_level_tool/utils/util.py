@@ -3,9 +3,9 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from aiohttp import ClientSession
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.config import settings
-from src.app.core.database import get_collection_instance
 
 coefficient_data_store = None
 import heapq
@@ -29,22 +29,22 @@ def get_utc_timestamp(date=None):
     return int(datetime.now(timezone.utc).timestamp())
 
 
-async def calculate_threshold(trade_data, empty_threshold, args):
+async def calculate_threshold(trade_data, empty_threshold, args, db: AsyncIOMotorClient):
     bv = heapq.nlargest(210, trade_data["buyVolume"])
     sv = heapq.nlargest(210, trade_data["sellVolume"])
     trade_start_timestamp = args["startTime"]
     trade_start_date = get_utc_date(trade_start_timestamp - (trade_start_timestamp % 3600))
     empty_threshold.append({"_id": trade_start_date.timestamp(), "tier1": (bv[-1] + sv[-1]) / 2})
-    dbo = await get_collection_instance("PRODUCTS_CONFIG", f"liqlvl_{args['exchange']}_{args['coin']}_threshold")
+    dbo = db["PRODUCTS_CONFIG"][f"liqlvl_{args['exchange']}_{args['coin']}_threshold"]
     await dbo.insert_one({"_id": trade_start_date, "tier1": (bv[-1] + sv[-1]) / 2})
 
 
-async def get_threshold_list(args):
+async def get_threshold_list(args, db: AsyncIOMotorClient):
     trade_start_timestamp = int(args["startTime"])
     trade_start_date = get_utc_date(trade_start_timestamp - (trade_start_timestamp % 3600))
     coll_name = f"liqlvl_{args['exchange']}_{args['coin']}_threshold"
-    db = "PRODUCTS_CONFIG"
-    collection = await get_collection_instance(db, coll_name)
+    dbs = "PRODUCTS_CONFIG"
+    collection = db[dbs][coll_name]
     response = await collection.find(
         {"_id": {"$gte": trade_start_date, "$lte": get_utc_date(args["endTime"])}},
         {"tier1": 1},

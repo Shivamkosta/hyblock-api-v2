@@ -8,7 +8,6 @@ from datetime import date, datetime, timedelta
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import INTERVAL
-from src.app.core.database import get_collection_instance
 from src.app.core.redis import connect_redis
 
 cached_coin_list = None
@@ -35,7 +34,6 @@ async def fetch_apis_coinlist(db: AsyncIOMotorClient, database, collection, prod
         coinlist = json.loads(redis_data)
         cached_coin_list[f"{product_id}:{collection}"] = coinlist
     collection_instance = db[database][collection]
-    # collection_instance = await get_collection_instance(database, collection)
     cursor = collection_instance.find({"_id": product_id})
 
     while await cursor.fetch_next:
@@ -240,14 +238,13 @@ async def get_db_query(db: AsyncIOMotorClient, exchange, start_date, end_date, t
     if exchange.upper() == "BINANCE":
         trade_collection = db[trade_db_name][f"binance_1m_{ticker}".lower()]
         trade_data = trade_collection.aggregate(pipeline_trade)
-        collection = await get_collection_instance(oi_db_name, f"binance_1m_{ticker}".lower())
+        collection = db[oi_db_name][f"binance_1m_{ticker}".lower()]
         oi_data = collection.aggregate(pipeline_oi)
 
     if exchange.upper() in ["BITMEX", "BYBIT"]:
         trade_collection = db[trade_db_name][f"{exchange}_1m_{ticker}".lower()]
-        # trade_collection = await get_collection_instance(trade_db_name, f"{exchange}_1m_{ticker}".lower())
         trade_data = trade_collection.aggregate(pipeline_trade)
-        collection = await get_collection_instance(oi_db_name, f"{exchange}_1m_{ticker}".lower())
+        collection = db[oi_db_name][f"{exchange}_1m_{ticker}".lower()]
         oi_data = collection.aggregate(pipeline_oi)
 
     all_data = await asyncio.gather(trade_data.to_list(length=None), oi_data.to_list(length=None))

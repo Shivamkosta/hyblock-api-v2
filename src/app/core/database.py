@@ -28,12 +28,12 @@ async def get_mongo_client():
         return cached_db_client
 
 
-async def get_collection_instance(db_name: str, collection_name: str):
-    """Retrieve a specific collection instance from MongoDB.
-    Returns None if the connection fails.
-    """
-    client = await get_mongo_client()
-    if client:
-        return client[db_name][collection_name]
-    logging.error(f"❌ Error: Failed to get collection {db_name}.{collection_name}")
-    return None
+# async def get_collection_instance(db_name: str, collection_name: str):
+#     """Retrieve a specific collection instance from MongoDB.
+#     Returns None if the connection fails.
+#     """
+#     client = await get_mongo_client()
+#     if client:
+#         return client[db_name][collection_name]
+#     logging.error(f"❌ Error: Failed to get collection {db_name}.{collection_name}")
+#     return None
