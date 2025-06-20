@@ -2,7 +2,7 @@ OK = 200
 
 
 def test_fundingrate(client, headers):
-    endpoint = "/v2/fundingRate?exchange=bitmex&coin=btc&timeframe=1m&limit=5&aggregationType=sum&marketTypes=all&startTime=1750250820"
+    endpoint = "/v2/fundingRate?exchange=bitmex&coin=btc&timeframe=1m&limit=5&aggregationType=sum&startTime=1750250820"
     expected_data = [
         {"openDate": 1750250820, "fundingRate": -0.0157, "indicativeFundingRate": -0.0084},
         {"openDate": 1750250880, "fundingRate": -0.0157, "indicativeFundingRate": -0.0086},
