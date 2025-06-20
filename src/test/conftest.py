@@ -1,7 +1,22 @@
+import os
+
 import pytest
+import requests
+from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 
+from src.app.core.config import settings
 from src.app.main import app
+
+load_dotenv(".env.test", override=True)
+
+# Example: fetch secrets (or load dynamically later)
+CLIENT_ID = os.getenv("CLIENT_ID")
+CLIENT_SECRET = os.getenv("CLIENT_SECRET")
+X_API_KEY = os.getenv("X_API_KEY")
+
+AUTH_URL = settings.amazon_auth_url
+OK = 200
 
 
 @pytest.fixture
@@ -10,19 +25,22 @@ def client():
         yield c
 
 
+def get_access_token():
+    params = {"grant_type": "client_credentials", "client_id": CLIENT_ID, "client_secret": CLIENT_SECRET, "response_type": "token"}
+
+    response = requests.post(AUTH_URL, data=params, timeout=10)
+
+    if response.status_code != OK:
+        raise Exception(f"Failed to get token: {response.status_code}, {response.text}")
+
+    data = response.json()
+    return data["access_token"]
+
+
 @pytest.fixture
 def headers():
+    token = get_access_token()
     return {
-        "Authorization": (
-            "Bearer eyJraWQiOiJNRTJEZmdCeThRZWQ3WmdlcUdlYjJMNTkwd2tXc2tIdzE5S2k5VVZreXhVPSIsImFsZyI6IlJTMjU2In0."
-            "eyJzdWIiOiIzOXRocDd1b3ZyczFxOHAxOXMxMTZ0cWprYiIsInRva2VuX3VzZSI6ImFjY2VzcyIsInNjb3BlIjoiYXBpXC9wcm9m"
-            "ZXNzaW9uYWwtcGxhbi1hcGkiLCJhdXRoX3RpbWUiOjE3NTAxNjI3NTYsImlzcyI6Imh0dHBzOlwvXC9jb2duaXRvLWlkcC51cy1l"
-            "YXN0LTIuYW1hem9uYXdzLmNvbVwvdXMtZWFzdC0yX0d1aFF2ck9nZyIsImV4cCI6MTc1MDE3MzU1NiwiaWF0IjoxNzUwMTYyNzU2"
-            "LCJ2ZXJzaW9uIjoyLCJqdGkiOiJjNTU3NGY0ZS05ZmQ0LTQ3NzMtOTY4YS1hMjM2ZWM4NDE0YjIiLCJjbGllbnRfaWQiOiIzOXRo"
-            "cDd1b3ZyczFxOHAxOXMxMTZ0cWprYiJ9.n3BcprK9LvXj4s8tEDm7S6yYu0raD61Gtf5NmdObAl-WJTa9e2mg5DpKQ-fUCC0RJU"
-            "Ysrmpc9pbPhWKzbF6itW54wnrPqZlfHN1zKpV5Jw4fBCCyKodTuDIyM9aCNkquIdaMdYeX8QhjQORj2djSTyGpM6DqUkM3Ty1w87"
-            "y68MToo3OksvanNuHDX-seWOkLMJWrywHa2iv7_uHnZB4rUaQId45PSEvrCMdJGVocckGhA3QFcYfU7cbGeS-bFgVKAxW6lZng07"
-            "xcKRFmrLwOrDc-PBCckh1BWnzJe2aEgwvWukVucErxL-sI9Ep8_Hj2YcMMLu3ed0ouFE26H_AbDg"
-        ),
-        "x-api-key": "UaAXvhVGdF8sVttUJaQEl61xiUkOQEUmadglndpU",
+        "Authorization": (f"Bearer {token}"),
+        "x-api-key": X_API_KEY,
     }

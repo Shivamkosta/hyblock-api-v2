@@ -95,7 +95,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             merged_data = accumulate_global_account(merged_data, params.anchor)
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
         background_tasks.add_task(logger, request, params, 200)
-
         return sanitize_json_response(merged_data, args)
 
     except HTTPException:

@@ -53,14 +53,14 @@ async def fetch_data(db, args, background_tasks, request):
     args["outer_keys"] = args.get("outer_keys") or ["d"]
     args["timelist"] = get_time_list({"startTime": int(args["startTime"]), "endTime": int(args["endTime"]), "interval": INTERVALS[args["timeframe"]]})
 
-    response = await asyncio.gather(get_trade_data(db, args, background_tasks, req_from="level_tool"), get_threshold_list(args))
+    response = await asyncio.gather(get_trade_data(db, args, background_tasks, req_from="level_tool"), get_threshold_list(args, db))
 
     threshold_list = response[1]
     trade_data = transform_trade_data(response[0])
 
     # this runs when there is no threshold in db
     if not threshold_list:
-        await calculate_threshold(trade_data, threshold_list, args)
+        await calculate_threshold(trade_data, threshold_list, args, db)
 
     mark_liquidation_candles(threshold_list, trade_data)
 

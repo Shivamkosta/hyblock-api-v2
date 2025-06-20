@@ -136,7 +136,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, db):
     if args["coin"] in ["eth", "btc"]:
         args["bucketSize"] = bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"]
     else:
-        await get_bucket_size(args, bucket_config, LIQ_CONFIG)
+        await get_bucket_size(args, bucket_config, LIQ_CONFIG, db)
         args["roundCnt2"] = args["roundCnt"] + 1
     add_liquidation_values(trade_data, args, LIQ_CONFIG)
     for i, data in enumerate(trade_data):

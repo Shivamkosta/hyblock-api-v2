@@ -32,7 +32,8 @@ async def get_data(db: AsyncIOMotorClient, request: Request, params, background_
                 data["short"] = float(0)
                 data["user"] = data["user"]
         background_tasks.add_task(logger, request, params, 200)
-        return sanitize_json_response(result, args)
+        sorted_data = sorted(result, key=lambda x: x["openDate"])
+        return sanitize_json_response(sorted_data, args)
 
     except HTTPException:
         return raise_http_exception(

@@ -26,9 +26,7 @@ async def get_api_data_availability(db: AsyncIOMotorClient, endpoint_name, excha
         if endpoint_name in dual_collection_map:
             col_1_name, col_2_name = dual_collection_map[endpoint_name]
             col_1 = db[Database.ANALYTICS_DATA.value][col_1_name]
-            # col_1 = await get_collection_instance(Database.ANALYTICS_DATA, col_1_name)
             col_2 = db[Database.ANALYTICS_DATA.value][col_2_name]
-            # col_2 = await get_collection_instance(Database.ANALYTICS_DATA, col_2_name)
 
             for exchange, symbol in zip(exchanges, symbols):
                 for collection in (col_1, col_2):
@@ -42,19 +40,16 @@ async def get_api_data_availability(db: AsyncIOMotorClient, endpoint_name, excha
         # Case 2: Other static endpoints
         elif endpoint_name in {"leaderboardNotionalProfit", "leaderboardROEProfit", "stablecoinPremiumP2P", "userBotRatio"}:
             db_collection = db[Database.ANALYTICS_DATA.value][collection]
-            # db_collection = await get_collection_instance(Database.ANALYTICS_DATA, collection)
             availability_tasks.append(db_collection.find({}, {"ts": 1, "_id": 0}).sort("ts", 1).limit(1).to_list(length=1))
 
         # Case 3: wbtcMintBurn
         elif endpoint_name == "wbtcMintBurn":
             db_collection = db[Database.WBTC.value][collection]
-            # db_collection = await get_collection_instance(Database.WBTC, collection)
             availability_tasks.append(db_collection.find({}, {"_id": 1}).sort("_id", 1).limit(1).to_list(length=1))
 
         # Case 4: Default - single collection for each exchange/symbol
         else:
             db_collection = db[Database.ANALYTICS_DATA.value][collection]
-            # db_collection = await get_collection_instance(Database.ANALYTICS_DATA, collection)
             for exchange, symbol in zip(exchanges, symbols):
                 availability_tasks.append(
                     db_collection.find({"metaData.symbol": symbol, "metaData.exchange": exchange}, {"ts": 1, "metaData.symbol": 1, "metaData.exchange": 1, "_id": 0})
