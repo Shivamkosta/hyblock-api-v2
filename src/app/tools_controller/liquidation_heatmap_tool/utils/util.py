@@ -2,7 +2,7 @@ from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException
 
 from src.app.core.constants import RELATIVE_SCALING_FACTOR, TIMEFRAME_MAPPING
-from src.app.core.database import get_collection_instance
+from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 
 
@@ -56,9 +56,10 @@ async def update_bucket_size_db(args, bucket_config, LIQ_CONFIG):
         temp_bucket = calculate_alt_bucket_sizes(args)
         if args["coin"] not in bucket_config:
             bucket_config[args["coin"]] = {}
+        db = get_db_client()
         bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"] = temp_bucket
         if len(bucket_config[args["coin"]]) == SIX:
-            collection = await get_collection_instance("SETTINGS", "products_coin_list")
+            collection = db["SETTINGS"]["products_coin_list"]
             await collection.update_one(
                 {"_id": "liquidationHeatmaptool"},
                 {

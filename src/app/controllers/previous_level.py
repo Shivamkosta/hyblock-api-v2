@@ -1,6 +1,7 @@
 import asyncio
 import copy
 
+from dateutil.relativedelta import relativedelta
 from fastapi import BackgroundTasks, HTTPException, Request
 from motor.motor_asyncio import AsyncIOMotorClient
 
@@ -17,6 +18,13 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
+from src.app.core.utilities.time_helper import get_utc_date
+
+
+def add_a_month(open_date):
+    open_date = get_utc_date(open_date)
+    new_date = open_date + relativedelta(months=1)
+    return int(new_date.timestamp()) - 60
 
 
 async def get_data(db: AsyncIOMotorClient, request: Request, params, background_tasks: BackgroundTasks, aggregation_fields):
@@ -28,10 +36,13 @@ async def get_data(db: AsyncIOMotorClient, request: Request, params, background_
         args = construct_args(
             params, field_mapper, Indicators.PDL.value if request.scope["path"] == "/v2/pdLevels" else Indicators.PWL.value if request.scope["path"] == "/v2/pwLevels" else Indicators.PML.value
         ) | {"aggregation_fields": aggregation_fields, "type": type}
+        start_time = args["startTime"] - 86400
         args["collection_intervals"] = {"1m", "5m", "15m", "1h", "4h", "1d"}
         args["path"] = request.scope["path"]
         args["is_single_coll"] = True
         args["collection_interval_in_second"] = 86400
+        if request.scope["path"] == "/v2/pdLevels":
+            args["startTime"] = start_time
 
         # Fetch from Redis
         redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
@@ -57,12 +68,18 @@ async def get_data(db: AsyncIOMotorClient, request: Request, params, background_
 
         # Merge and aggregate data
         merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
+        if request.scope["path"] == "/v2/pdLevels":
+            shifted_db_datas = [[{**item, "openDate": item["openDate"] + 86400} for item in inner_list] for inner_list in merged_data]
+            merged_data = shifted_db_datas
+        if request.scope["path"] == "/v2/pwLevels":
+            for idx, item in enumerate(merged_data[0]):
+                merged_data[0][idx]["closeDate"] = item["openDate"] + 604800
+        if request.scope["path"] == "/v2/pmLevels":
+            for idx, item in enumerate(merged_data[0]):
+                merged_data[0][idx]["closeDate"] = add_a_month(item["openDate"])
+
         background_tasks.add_task(logger, request, params, 200)
         return sanitize_json_response(merged_data[0], args)
 
     except HTTPException:
-        return raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

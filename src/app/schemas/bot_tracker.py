@@ -21,8 +21,6 @@ class BotTracker(BaseModel):
     sell: float
     delta: float
 
-    # class Config:
-    #     json_schema_extra = {"example": {"openDate": 1691658180, "total": 3, "buy": 3, "sell": 0, "delta": 3}}
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1691658180, "total": 3, "buy": 3, "sell": 0, "delta": 3}})
 
 

@@ -3,6 +3,8 @@ from typing import Literal
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 
+from src.app.core.config import settings
+
 # Define the allowed error codes
 ErrorCode = Literal[
     "SUCCESS",
@@ -31,11 +33,12 @@ def raise_http_exception(status_code: StatusCode, error_code: ErrorCode, message
         message (str, optional): A human-readable error message.
 
     """
+    message = f"{message}" or f"An error occurred: {error_code}"
     raise HTTPException(
         status_code=status_code,
         detail={
             "error_code": error_code,
-            "message": message or f"An error occurred: {error_code}",
+            "message": message + f" Refer to documentation for more details: {settings.base_url}/api-explorer or {settings.base_url}/doc",
         },
     )
 
@@ -54,7 +57,7 @@ def return_json_response(status_code: StatusCode, error_code: ErrorCode, message
         content={
             "detail": {
                 "error_code": error_code,
-                "message": message or f"An error occurred: {error_code}",
+                "message": f"{message}" or f"An error occurred: {error_code}" + f" Refer to documentation for more details: {settings.base_url}/api-explorer or {settings.base_url}/doc",
             }
         },
     )
