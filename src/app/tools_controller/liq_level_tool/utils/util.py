@@ -43,8 +43,7 @@ async def get_threshold_list(args, db: AsyncIOMotorClient):
     trade_start_timestamp = int(args["startTime"])
     trade_start_date = get_utc_date(trade_start_timestamp - (trade_start_timestamp % 3600))
     coll_name = f"liqlvl_{args['exchange']}_{args['coin']}_threshold"
-    dbs = "PRODUCTS_CONFIG"
-    collection = db[dbs][coll_name]
+    collection = db["PRODUCTS_CONFIG"][coll_name]
     response = await collection.find(
         {"_id": {"$gte": trade_start_date, "$lte": get_utc_date(args["endTime"])}},
         {"tier1": 1},

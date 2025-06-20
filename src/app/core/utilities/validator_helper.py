@@ -115,8 +115,19 @@ def validate_market_types(params: BaseModel, exchange_list: list[str]) -> None:
         params.marketTypes = params.marketTypes.value
 
 
+def validate_extra_fields(req_dict: dict, params_dict: dict):
+    extra_keys = [key for key in req_dict if key not in params_dict]
+    if extra_keys:
+        raise_http_exception(
+            status_code=422,
+            error_code="INVALID_INPUT",
+            message=f"Extra inputs {extra_keys} {'are' if len(extra_keys) > 1 else 'is'} not permitted, allowed fields are {list(params_dict.keys())}",
+        )
+
+
 def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:
     """Validate the request parameters, including exchange, coin, and date range."""
+    validate_extra_fields(dict(request.query_params), params.model_dump())
     interval_name = request.state.user["plan_details"]["interval"]
     if hasattr(params, "timeframe"):
         validate_date_range(params, interval_name)

@@ -22,7 +22,7 @@ from src.app.api.v2.endpoints.indicators.margin_lending_ratio import margin_lend
 from src.app.api.v2.endpoints.indicators.open_interest import anchored_oi_delta_router, open_interest_delta_router, open_interest_router
 from src.app.api.v2.endpoints.indicators.orderbook import routers
 from src.app.api.v2.endpoints.indicators.p2p_premium import premium_p2p_router
-from src.app.api.v2.endpoints.indicators.previous_level import previous_level_router
+from src.app.api.v2.endpoints.indicators.previous_level import previous_day_level_router, previous_month_level_router, previous_week_level_router
 from src.app.api.v2.endpoints.indicators.slippage import slippage_router
 from src.app.api.v2.endpoints.indicators.toc_pr import participation_ratio_router, transfer_of_contracts_router
 from src.app.api.v2.endpoints.indicators.top_trader_avgerage_leverage import average_leverage_delta_router, average_leverage_used_router
@@ -73,9 +73,9 @@ router.include_router(limit_market_routers["market_order_count"], prefix="/marke
 router.include_router(limit_market_routers["market_order_avg_size"], prefix="/marketOrderAverageSize", tags=["Orderflow"])
 router.include_router(limit_market_routers["limit_order_count"], prefix="/limitOrderCount", tags=["Orderflow"])
 router.include_router(limit_market_routers["limit_order_avg_size"], prefix="/limitOrderAverageSize", tags=["Orderflow"])
-router.include_router(previous_level_router["previous_day_level"], prefix="/pdLevels", tags=["Orderflow"])
-router.include_router(previous_level_router["previous_week_level"], prefix="/pwLevels", tags=["Orderflow"])
-router.include_router(previous_level_router["previous_mon_level"], prefix="/pmLevels", tags=["Orderflow"])
+router.include_router(previous_day_level_router, prefix="/pdLevels", tags=["Orderflow"])
+router.include_router(previous_week_level_router, prefix="/pwLevels", tags=["Orderflow"])
+router.include_router(previous_month_level_router, prefix="/pmLevels", tags=["Orderflow"])
 
 
 router.include_router(open_interest_router, prefix="/openInterest", tags=["Open Interest"])
