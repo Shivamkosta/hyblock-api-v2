@@ -13,6 +13,7 @@ load_dotenv(".env.test", override=True)
 # Example: fetch secrets (or load dynamically later)
 CLIENT_ID = os.getenv("CLIENT_ID")
 CLIENT_SECRET = os.getenv("CLIENT_SECRET")
+X_API_KEY = os.getenv("X_API_KEY")
 
 AUTH_URL = settings.amazon_auth_url
 OK = 200
@@ -41,5 +42,5 @@ def headers():
     token = get_access_token()
     return {
         "Authorization": (f"Bearer {token}"),
-        "x-api-key": "UaAXvhVGdF8sVttUJaQEl61xiUkOQEUmadglndpU",
+        "x-api-key": X_API_KEY,
     }
