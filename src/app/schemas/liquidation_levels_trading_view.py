@@ -62,7 +62,7 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
     )
     tier: Tier = Field(
         Query(
-            default=1,
+            default="1",
             description="The size tier of the liquidation levels, with tier 1 being the smallest (most granular) and tier 3 being the largest (least granular).",
         )
     )
