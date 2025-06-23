@@ -1,4 +1,4 @@
-docker build -t liq-pro:latest .
+docker build -t professional-api-v2:latest .
 docker run --env-file .env -it -p 5000:5000 -e PY_ENV=local -v $(pwd):/app professional-api-v2:latest
 uvicorn src.app.main:app --reload --port 5000
 
