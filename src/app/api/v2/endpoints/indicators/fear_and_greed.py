@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from src.app.controllers.fear_and_greed import get_data
+from src.app.controllers.indicators.fear_and_greed import get_data
 from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.fear_and_greed import FearAndGreedRequest, FearAndGreedResponse
+from src.app.schemas.indicators.fear_and_greed import FearAndGreedRequest, FearAndGreedResponse
 
 fear_and_greed_router = APIRouter()
 

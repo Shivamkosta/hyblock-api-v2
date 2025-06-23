@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from src.app.controllers.true_retail_long_short import get_data
+from src.app.controllers.indicators.true_retail_long_short import get_data
 from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.true_retail_long_short import TrueRetailLongShortRequest, TrueRetailLongShortResponse
+from src.app.schemas.indicators.true_retail_long_short import TrueRetailLongShortRequest, TrueRetailLongShortResponse
 
 true_retail_long_short_router = APIRouter()
 
@@ -27,6 +27,6 @@ async def top_trader_acc_handler(
     params: TrueRetailLongShortRequest = Depends(get_validator(TrueRetailLongShortRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(db, request, params, background_tasks)
+        return await get_data(request, params, background_tasks, db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

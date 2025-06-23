@@ -1,12 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from src.app.controllers.data_availability import get_data
+from src.app.controllers.indicators.data_availability import get_data
 from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.schemas.data_availability import DataAvailability, DataAvailabilityRequest
+from src.app.schemas.indicators.data_availability import DataAvailability, DataAvailabilityRequest
 
 data_availability = APIRouter()
 HTTP_STATUS_UNPROCESSABLE_ENTITY = 422
@@ -20,9 +20,9 @@ HTTP_STATUS_UNPROCESSABLE_ENTITY = 422
     description="",
     response_description="Request was successful",
 )
-async def data_availability_handler(db: Annotated[AsyncIOMotorClient, Depends(get_db_client)], background_tasks: BackgroundTasks, params: DataAvailabilityRequest = Depends(DataAvailabilityRequest)):
+async def data_availability_handler(db: Annotated[AsyncIOMotorClient, Depends(get_db_client)], params: DataAvailabilityRequest = Depends(DataAvailabilityRequest)):
     try:
-        return await get_data(db, params, background_tasks)
+        return await get_data(params, db)
     except HTTPException as e:
         if e.status_code == HTTP_STATUS_UNPROCESSABLE_ENTITY:
             raise raise_http_exception(status_code=HTTP_STATUS_UNPROCESSABLE_ENTITY, error_code="INVALID_INPUT", message=e.detail.get("message"))

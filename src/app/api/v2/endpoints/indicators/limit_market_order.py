@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from src.app.controllers.limit_market_order import get_data
+from src.app.controllers.indicators.limit_market_order import get_data
 from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.limit_market_order import LimitMarketOrderRequest, LimitMarketOrderResponse
+from src.app.schemas.indicators.limit_market_order import LimitMarketOrderRequest, LimitMarketOrderResponse
 
 # Define route metadata to avoid repetition
 route_configs = [
@@ -33,7 +33,7 @@ def create_router(name: str, summary: str, response_model: LimitMarketOrderReque
         params: LimitMarketOrderRequest = Depends(get_validator(LimitMarketOrderRequest, is_multi_exchange=True)),
     ):
         try:
-            return await get_data(db, request, params, background_tasks, aggregation_fields)
+            return await get_data(request, params, background_tasks, aggregation_fields, db=db)
         except HTTPException:
             return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 

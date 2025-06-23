@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from src.app.controllers.whale_position_dominance import get_result
+from src.app.controllers.indicators.whale_position_dominance import get_result
 from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.whale_position_dominance import WhalePositionDominanceRequest, WhalePositionDominanceResponse
+from src.app.schemas.indicators.whale_position_dominance import WhalePositionDominanceRequest, WhalePositionDominanceResponse
 
 whale_position_dominance_router = APIRouter()
 
@@ -26,6 +26,6 @@ async def whale_position_dominance_handler(
     params: WhalePositionDominanceRequest = Depends(get_validator(WhalePositionDominanceRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_result(db, params, background_tasks)
+        return await get_result(params, background_tasks, db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

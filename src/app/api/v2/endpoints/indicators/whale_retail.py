@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from src.app.controllers.whale_retail import get_data
+from src.app.controllers.indicators.whale_retail import get_data
 from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.whale_retail import AnchoredWhaleRetailDeltaResponse, AnchoredWhaleRetailRequest, WhaleRetailDeltaResponse, WhaleRetailRequest
+from src.app.schemas.indicators.whale_retail import AnchoredWhaleRetailDeltaResponse, AnchoredWhaleRetailRequest, WhaleRetailDeltaResponse, WhaleRetailRequest
 
 whale_retail_router = APIRouter()
 
@@ -27,7 +27,7 @@ async def whale_retail_handler(
     params: WhaleRetailRequest = Depends(get_validator(WhaleRetailRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(db, request, params, background_tasks)
+        return await get_data(request, params, background_tasks, db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -44,9 +44,12 @@ anchored_whale_retail_router = APIRouter()
     response_description="Request was successful",
 )
 async def anchored_whale_retail_handler(
-    request: Request, background_tasks: BackgroundTasks, params: AnchoredWhaleRetailRequest = Depends(get_validator(AnchoredWhaleRetailRequest, is_multi_exchange=False))
+    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: AnchoredWhaleRetailRequest = Depends(get_validator(AnchoredWhaleRetailRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(request, params, background_tasks)
+        return await get_data(request, params, background_tasks, db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
