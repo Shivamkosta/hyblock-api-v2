@@ -16,9 +16,9 @@ Ensure the following are installed on your system:
   ```bash
   python3.12 --version
   ```
-* **pip** (Python package manager)
-* **Git**
-* **Docker** (optional, for containerized execution)
+- **pip** (Python package manager)
+- **Git**
+- **Docker** (optional, for containerized execution)
 
 ---
 
@@ -36,8 +36,8 @@ cd professional-api-v2
 ### 🔹 Option 1: With Docker
 
 ```bash
-docker build -t liq-pro:latest .
-docker run --env-file .env -it -p 5000:5000 -v $(pwd):/app liq-pro:latest
+docker build -t professional-api-v2:latest .
+docker run --env-file .env -it -p 5000:5000 -v $(pwd):/app professional-api-v2:latest
 ```
 
 ### 🔹 Option 2: With Virtual Environment
@@ -50,12 +50,12 @@ docker run --env-file .env -it -p 5000:5000 -v $(pwd):/app liq-pro:latest
 
 2. **Activate the Environment**
 
-   * On **Linux/macOS**:
+   - On **Linux/macOS**:
 
      ```bash
      source venv/bin/activate
      ```
-   * On **Windows**:
+   - On **Windows**:
 
      ```cmd
      venv\Scripts\activate
