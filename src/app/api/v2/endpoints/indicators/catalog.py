@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from src.app.controllers.catalog import get_data
+from src.app.controllers.indicators.catalog import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.schemas.catalog import CatalogRequest, CatalogResponse
+from src.app.schemas.indicators.catalog import CatalogRequest, CatalogResponse
 
 HTTP_STATUS_UNPROCESSABLE_ENTITY = 422
 

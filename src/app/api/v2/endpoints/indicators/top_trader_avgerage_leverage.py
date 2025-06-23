@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from src.app.controllers.top_trader_avgerage_leverage import get_data
+from src.app.controllers.indicators.top_trader_avgerage_leverage import get_data
 from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.top_trader_avgerage_leverage import TopTraderAverageLeverageDeltaResponse, TopTraderAverageLeverageRequest, TopTraderAverageLeverageUsedResponse
+from src.app.schemas.indicators.top_trader_avgerage_leverage import TopTraderAverageLeverageDeltaResponse, TopTraderAverageLeverageRequest, TopTraderAverageLeverageUsedResponse
 
 average_leverage_used_router = APIRouter()
 
@@ -27,7 +27,7 @@ async def average_leverage_used_handler(
     params: TopTraderAverageLeverageRequest = Depends(get_validator(TopTraderAverageLeverageRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(db, request, params, background_tasks)
+        return await get_data(request, params, background_tasks, db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -50,6 +50,6 @@ async def average_leverage_delta_handler(
     params: TopTraderAverageLeverageRequest = Depends(get_validator(TopTraderAverageLeverageRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(db, request, params, background_tasks)
+        return await get_data(request, params, background_tasks, db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

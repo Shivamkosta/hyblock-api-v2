@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from src.app.controllers.global_cvd import get_data
+from src.app.controllers.indicators.global_cvd import get_data
 from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.cvd import AnchoredCvdRequest, AnchoredCVDResponse, BuyVolumeResponse, SellVolumeResponse, VolumeDeltaResponse, VolumeRequest
+from src.app.schemas.indicators.cvd import AnchoredCvdRequest, AnchoredCVDResponse, BuyVolumeResponse, SellVolumeResponse, VolumeDeltaResponse, VolumeRequest
 
 buy_volume_router = APIRouter()
 
@@ -27,7 +27,7 @@ async def buy_volume_handler(
     params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(db, request, params, background_tasks, aggregation_fields=["buyVolume"])
+        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume"], db=db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -50,7 +50,7 @@ async def sell_volume_handler(
     params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(db, request, params, background_tasks, aggregation_fields=["sellVolume"])
+        return await get_data(request, params, background_tasks, aggregation_fields=["sellVolume"], db=db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -73,7 +73,7 @@ async def volume_delta_handler(
     params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(db, request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"])
+        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"], db=db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -96,6 +96,6 @@ async def anchored_cvd_handler(
     params: AnchoredCvdRequest = Depends(get_validator(AnchoredCvdRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(db, request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"])
+        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"], db=db)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

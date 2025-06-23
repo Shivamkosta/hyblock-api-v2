@@ -3,11 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from src.app.controllers.funding_rate import get_data
+from src.app.controllers.indicators.funding_rate import get_data
 from src.app.core.database1 import get_db_client
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.funding_rate import FundingRateRequest, FundingRateResponse
+from src.app.schemas.indicators.funding_rate import FundingRateRequest, FundingRateResponse
 
 router = APIRouter()
 
