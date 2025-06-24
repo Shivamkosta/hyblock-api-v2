@@ -4,7 +4,7 @@ from typing import Any, TypeVar
 from fastapi import Depends, Request
 from pydantic import BaseModel
 
-from src.app.core.constants import DATA_LIMIT, DATA_LIMIT_DAYS, MARKET_TYPE
+from src.app.core.constants import DATA_LIMIT, DATA_LIMIT_DAYS, MARKET_TYPE, exchange_mapping
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import (
@@ -44,6 +44,7 @@ def validate_exchange_and_coin(
         exchange = exchange.strip()
         normalized_exchange = exchange.replace("_", "").lower() if exchange == "okx_qtrly" else exchange
         if normalized_exchange not in exchange_coin_info:
+            exchange = exchange_mapping.get(exchange, exchange)
             return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{exchange}' for this API.")
 
         if params.coin not in exchange_coin_info[normalized_exchange]:
