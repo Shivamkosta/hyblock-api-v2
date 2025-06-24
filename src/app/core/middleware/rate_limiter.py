@@ -6,7 +6,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
 from src.app.core.logger import log_error
-from src.app.core.redis import auth_redis
+
+# from src.app.core.redis import auth_redis
 from src.app.core.utilities.exception_helper import return_json_response
 
 
@@ -34,7 +35,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             if request.url.path in self.excluded_paths:
                 return await call_next(request)
 
-            redis = await auth_redis()
+            # redis = await auth_redis()
+            redis = request.app.auth_redis
             key = f"rate_limit:{request.state.user['api_key']}"
 
             # Use Redis Pipeline to execute TTL & GET together

@@ -1,8 +1,6 @@
 import logging
 import traceback
 
-from motor.motor_asyncio import AsyncIOMotorClient
-
 from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS
 from src.app.core.enums import Database, Indicators
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -140,7 +138,7 @@ def get_condition(args, db_start_date: int):
     return pipeline
 
 
-async def get_db_data(args, db_start_date: int | None, db: AsyncIOMotorClient):
+async def get_db_data(args, db_start_date: int | None, db):
     try:
         if db_start_date is None:
             return []
@@ -161,7 +159,7 @@ async def get_db_data(args, db_start_date: int | None, db: AsyncIOMotorClient):
         return raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
-async def fetch_leaderboard_db_data(args, params, db: AsyncIOMotorClient):
+async def fetch_leaderboard_db_data(args, params, db):
     collection = db[Database.BITMEX.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
     if params.user != "all":
@@ -212,7 +210,7 @@ async def fetch_leaderboard_db_data(args, params, db: AsyncIOMotorClient):
     return total_members
 
 
-async def fetch_wbtc_db_data(db: AsyncIOMotorClient, args, params):
+async def fetch_wbtc_db_data(db, args, params):
     collection = db[Database.WBTC.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
     if params.member != "all":
@@ -255,7 +253,7 @@ async def fetch_wbtc_db_data(db: AsyncIOMotorClient, args, params):
     return total_members
 
 
-async def fetch_trollbox_db_data(args, params, db: AsyncIOMotorClient):
+async def fetch_trollbox_db_data(args, params, db):
     collection = db[Database.BITMEX.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
     if params.user != "all":

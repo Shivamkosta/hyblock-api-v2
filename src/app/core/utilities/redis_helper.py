@@ -1,21 +1,20 @@
 import traceback
 from typing import Any
 
+import redis.asyncio as redis_client
 from dateutil.parser import isoparse
 from orjson import orjson
 
 from src.app.core.logger import log_error
-from src.app.core.redis import connect_redis
 
 
 def get_redis_key(args):
     return f"{args.get('indicator')}:{args.get('exchange')}:{args.get('symbol')}:{args.get('timeframe')}".upper()
 
 
-async def populate_redis(args, data) -> None:
+async def populate_redis(args, data, redis: redis_client.client.Redis) -> None:
     """
     try:
-        redis = await connect_redis()
         key = get_redis_key(args)
         cache_data = []
         for d in data:
@@ -36,9 +35,8 @@ def format_redis_data(data):
     return data
 
 
-async def get_redis_data(args) -> Any | None:
+async def get_redis_data(args, redis: redis_client.client.Redis) -> Any | None:
     try:
-        redis = await connect_redis()
         key = get_redis_key(args)
         redisdata = await redis.zrangebyscore(
             key,

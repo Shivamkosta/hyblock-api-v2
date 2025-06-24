@@ -2,7 +2,6 @@ import asyncio
 
 from dateutil.relativedelta import relativedelta
 from fastapi import BackgroundTasks, HTTPException, Request
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.indicators.klines import trade_data as get_trade_data
 from src.app.controllers.tools.liq_level_tool.utils.util import (
@@ -17,6 +16,7 @@ from src.app.controllers.tools.liq_level_tool.utils.util import (
     transform_trade_data,
 )
 from src.app.core.constants import INTERVALS, exchange_mapping
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
@@ -37,7 +37,7 @@ def get_cumulative_delta(trade_data):
     ]
 
 
-async def fetch_data(db, args, background_tasks, request):
+async def fetch_data(args, background_tasks, request, db, redis):
     backend_config = await get_coefficient()
     args["exchanges"] = args["exchange"]
     args["exchange"] = args["exchange"]
@@ -53,7 +53,7 @@ async def fetch_data(db, args, background_tasks, request):
     args["outer_keys"] = args.get("outer_keys") or ["d"]
     args["timelist"] = get_time_list({"startTime": int(args["startTime"]), "endTime": int(args["endTime"]), "interval": INTERVALS[args["timeframe"]]})
 
-    response = await asyncio.gather(get_trade_data(db, args, background_tasks, req_from="level_tool"), get_threshold_list(args, db))
+    response = await asyncio.gather(get_trade_data(args, background_tasks, db, redis, req_from="level_tool"), get_threshold_list(args, db))
 
     threshold_list = response[1]
     trade_data = transform_trade_data(response[0])
@@ -72,7 +72,7 @@ async def fetch_data(db, args, background_tasks, request):
     return result
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
@@ -100,7 +100,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             "position": position,
         }
         background_tasks.add_task(logger, request, params, 200)
-        result = await fetch_data(db, args, background_tasks, request)
+        result = await fetch_data(args, background_tasks, request, resources.mongo, resources.redis)
         exchange = args.get("exchange", "")
         exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
         transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]

@@ -3,10 +3,10 @@ import bisect
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
     accumulate_anchor,
     aggregate_non_nested_data,
@@ -28,7 +28,7 @@ def compute_oi_delta(entry, current):
     return {"cumulativeOIDelta": oi_delta}
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         outer_keys = ["open", "high", "low", "close"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3)}
@@ -40,7 +40,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             args["startTime"] = last_anchor_time
 
         # Fetch from Redis
-        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
+        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}, resources.redis) for exchange in params.exchange]
         redis_datas = await asyncio.gather(*redis_promise)
 
         # fetching the missing data from db
@@ -49,7 +49,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             args["exchange"] = params.exchange[index]
             args["symbol"] = get_symbol(params.exchange[index], params.coin)
             db_start_date = find_first_missing_date(redis_data, args)
-            db_data_promise.append(get_db_data({**args}, db_start_date, db))
+            db_data_promise.append(get_db_data({**args}, db_start_date, resources.mongo))
         db_datas = await asyncio.gather(*db_data_promise)
 
         # updating redis with new db data

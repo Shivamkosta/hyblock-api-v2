@@ -2,10 +2,10 @@ import bisect
 import copy
 
 from fastapi import BackgroundTasks, HTTPException
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
     construct_args,
     find_first_missing_date,
@@ -58,7 +58,7 @@ def accumulate_top_trader_account_position(data, anchor_period):
     return data
 
 
-async def get_data(request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
+async def get_data(request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         field_mapper = {
             "longAccountPct": ("$last", 0),
@@ -80,17 +80,17 @@ async def get_data(request, params, background_tasks: BackgroundTasks, db: Async
             args["startTime"] = last_anchor_time
 
         # Attempt to retrieve data from Redis
-        redis_data = await get_redis_data(args)
+        redis_data = await get_redis_data(args, resources.redis)
 
         # Identify the first missing timestamp in Redis data
         db_start_date = find_first_missing_date(redis_data, args)
 
         # Fetch missing data from the database
-        db_data = await get_db_data(args, db_start_date, db)
+        db_data = await get_db_data(args, db_start_date, resources.mongo)
 
         if db_data:
             # Update Redis asynchronously in the background
-            background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
+            background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data), resources.redis)
             # Merge Redis and DB data
             merged_data = normalize_response(merge_db_redis_data(redis_data, db_data))
         else:

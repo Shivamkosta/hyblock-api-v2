@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import INTERVAL
-from src.app.core.redis import connect_redis
+from src.app.core.resource import Resources
 
 cached_coin_list = None
 DAILY_LOOKBACK = 1
@@ -17,11 +17,11 @@ MONTHLY_LOOKBACK = 30
 QUARTERLY_LOOKBACK = 90
 
 
-async def fetch_apis_coinlist(db: AsyncIOMotorClient, database, collection, product_id):
+async def fetch_apis_coinlist(resources: Resources, database, collection, product_id):
     global cached_coin_list
     if cached_coin_list is None:
         cached_coin_list = {}
-    redis = await connect_redis()
+    redis = resources.redis
     coinlist = None  # Define coinlist outside of the loop
 
     if cached_coin_list.get(f"{product_id}:{collection}") is not None:
@@ -29,11 +29,10 @@ async def fetch_apis_coinlist(db: AsyncIOMotorClient, database, collection, prod
 
     redis_key = f"{database}:{collection}:{product_id}"
     redis_data = await redis.get(redis_key)
-
     if redis_data:
         coinlist = json.loads(redis_data)
         cached_coin_list[f"{product_id}:{collection}"] = coinlist
-    collection_instance = db[database][collection]
+    collection_instance = resources.mongo[database][collection]
     cursor = collection_instance.find({"_id": product_id})
 
     while await cursor.fetch_next:
@@ -45,12 +44,11 @@ async def fetch_apis_coinlist(db: AsyncIOMotorClient, database, collection, prod
     return copy.deepcopy(coinlist)
 
 
-async def fetch_list(db: AsyncIOMotorClient, path):
+async def fetch_list(path, resources: Resources):
     if path == "/v2/openInterestProfile" or path == "/v2/volumeProfile":
-        tasks = [fetch_apis_coinlist(db, "SETTINGS", "professional_apis", path.split("/v2/")), fetch_apis_coinlist(db, "SETTINGS", "products_coin_list", "oiprofile")]
-
-    results = await asyncio.gather(*tasks)
-    return results
+        tasks = [fetch_apis_coinlist(resources, "SETTINGS", "professional_apis", path.split("/v2/")), fetch_apis_coinlist(resources, "SETTINGS", "products_coin_list", "oiprofile")]
+        return await asyncio.gather(*tasks)
+    return []
 
 
 def lookback_mapping(lookback):
@@ -63,6 +61,7 @@ def get_tf_from_lookback(lookback):
         return "5m"
     if lookback == QUARTERLY_LOOKBACK:
         return "15m"
+    return None
 
 
 def start_of_day(date=None):
