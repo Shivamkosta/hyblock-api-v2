@@ -19,7 +19,7 @@ AUTH_URL = settings.amazon_auth_url
 OK = 200
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def client():
     with TestClient(app) as c:
         yield c
@@ -37,7 +37,7 @@ def get_access_token():
     return data["access_token"]
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def headers():
     token = get_access_token()
     return {

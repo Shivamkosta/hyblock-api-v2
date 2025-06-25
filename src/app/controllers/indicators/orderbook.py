@@ -17,7 +17,7 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
-exceptions = {"/v2/bidAskRatioDiff", "/v2/asksIncreaseDecrease", "/v2/bidIncreaseDecrease"}
+exceptions = {"/v2/bidAskRatioDiff", "/v2/asksIncreaseDecrease", "/v2/bidsIncreaseDecrease"}
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields, resources: Resources):
@@ -125,7 +125,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         for data in agg_data:
             data["avgSpread"] = data["total"] / data["count"] if data["count"] > 0 else 0
             del data["total"], data["count"]
-
     background_tasks.add_task(logger, request, params, 200)
     return sanitize_json_response(agg_data, args, False)
 
