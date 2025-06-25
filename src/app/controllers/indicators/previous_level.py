@@ -3,9 +3,9 @@ import copy
 
 from dateutil.relativedelta import relativedelta
 from fastapi import BackgroundTasks, HTTPException, Request
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.enums import Indicators
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
     construct_args,
     find_first_missing_date,
@@ -27,7 +27,7 @@ def add_a_month(open_date):
     return int(new_date.timestamp()) - 60
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields, db: AsyncIOMotorClient):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields, resources: Resources):
     try:
         field_mapper = {"pdOpen": ("$last", 0), "pdHigh": ("$last", 1), "pdLow": ("$last", 2), "pdEq": ("$last", 4)}
         path_to_type = {"/v2/pdLevels": "day", "/v2/pmLevels": "month", "/v2/pwLevels": "week"}
@@ -45,7 +45,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             args["startTime"] = start_time
 
         # Fetch from Redis
-        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
+        redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}, resources.redis) for exchange in params.exchange]
         redis_datas = await asyncio.gather(*redis_promise)
 
         # fetching the missing data from db
@@ -54,17 +54,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             args["exchange"] = params.exchange[index]
             args["symbol"] = get_symbol(params.exchange[index], params.coin)
             db_start_date = find_first_missing_date(redis_data, args)
-            db_data_promise.append(get_db_data({**args}, db_start_date, db))
+            db_data_promise.append(get_db_data({**args}, db_start_date, resources))
         db_datas = await asyncio.gather(*db_data_promise)
 
         # updating redis with new db data
         for index, db_data in enumerate(db_datas):
             args["exchange"] = params.exchange[index]
-            background_tasks.add_task(
-                populate_redis,
-                {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)},
-                copy.deepcopy(db_data),
-            )
+            background_tasks.add_task(populate_redis, {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)}, copy.deepcopy(db_data), resources.redis)
 
         # Merge and aggregate data
         merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]

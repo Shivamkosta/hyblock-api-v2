@@ -4,7 +4,6 @@ from datetime import datetime, timezone
 
 from aiohttp import ClientSession
 from fastapi import BackgroundTasks, HTTPException, Request
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.indicators.klines import trade_data as get_trade_data
 from src.app.controllers.tools.liquidation_heatmap_tool.utils.util import (
@@ -22,7 +21,8 @@ from src.app.controllers.tools.liquidation_heatmap_tool.utils.util import (
 )
 from src.app.core.config import settings
 from src.app.core.constants import INTERVALS, LOOKBACK_MAPPER, exchange_mapping
-from src.app.core.redis import connect_redis
+from src.app.core.redis1 import startup_redis_client
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
@@ -43,12 +43,13 @@ async def fetch_config():
         return await response.json()
 
 
-async def get_from_cache(args, event):
+async def get_from_cache(args, event, resources: Resources):
     FIVE = 5
     if len(args["leverage"]) == FIVE and event["queryStringParameters"].get("timestamp") is None:
         key, lock_key = get_redis_keys(args)
         args["redis_key"] = key
-        redis = await connect_redis()
+        redis = resources.redis
+
         # Use asyncio.gather to parallelize getting cached data and lock TTL
         cached_data, lock_duration = await asyncio.gather(redis.get(key), redis.ttl(lock_key))
         # Return cached data if it exists
@@ -57,7 +58,7 @@ async def get_from_cache(args, event):
         # If lock is not set (-2 means no key, -1 means no expiration)
         if lock_duration in [-2, -1]:
             # Set a lock for 8 seconds to prevent concurrent calculations
-            await redis.set(key=lock_key, value="", expire=8)
+            await redis.set(name=lock_key, value="", ex=8)
             return None
         else:
             # Wait for the calculation to complete
@@ -76,10 +77,10 @@ def get_redis_keys(args):
 
 
 async def network_calls():
-    return await asyncio.gather(fetch_config(), connect_redis())
+    return await asyncio.gather(fetch_config(), startup_redis_client())
 
 
-async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, db):
+async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resources: Resources):
     args["timeframe"] = LOOKBACK_MAPPER[args["lookback"]]
     args["timeframe"] = LOOKBACK_MAPPER[args["lookback"]]
     args["endTime"] = datetime.fromtimestamp(args["timestamp"], tz=timezone.utc)
@@ -94,7 +95,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, db):
     exchange_symbol_map = {exchange.strip(): get_symbol(exchange.strip(), args.get("coin")) for exchange in exchanges}
 
     args["symbol_map"] = exchange_symbol_map
-    trade_data = await asyncio.gather(*[get_trade_data(db, {**args, "exchange": exchange, "symbol": symbol}, background_tasks, "heatmap") for exchange, symbol in exchange_symbol_map.items()])
+    trade_data = await asyncio.gather(*[get_trade_data({**args, "exchange": exchange, "symbol": symbol}, background_tasks, resources, "heatmap") for exchange, symbol in exchange_symbol_map.items()])
     for data in trade_data:
         transform_trade_data(data)
 
@@ -136,7 +137,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, db):
     if args["coin"] in ["eth", "btc"]:
         args["bucketSize"] = bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"]
     else:
-        await get_bucket_size(args, bucket_config, LIQ_CONFIG, db)
+        await get_bucket_size(args, bucket_config, LIQ_CONFIG, resources)
         args["roundCnt2"] = args["roundCnt"] + 1
     add_liquidation_values(trade_data, args, LIQ_CONFIG)
     for i, data in enumerate(trade_data):
@@ -196,12 +197,12 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, db):
     find_level_intersecting_candle_index(trade_data, next_greater_index, "long", args, result)
     if args.get("redis_key"):
         duration = get_expiry_duration_sec(args)
-        redis = await connect_redis()
-        await redis.set(key=args["redis_key"], value=json.dumps(result), expire=duration)
+        redis = resources.redis
+        await redis.set(name=args["redis_key"], value=json.dumps(result), ex=duration)
     return result
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
@@ -229,7 +230,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             "collection_name": "trade",
             "indicator": "TRADE",
         }
-        result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, db)
+        result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resources)
         exchange = args.get("exchange", "")
         exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
         transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]

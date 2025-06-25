@@ -5,10 +5,10 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 from fastapi import BackgroundTasks, HTTPException, Request
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS, INTERVALS
 from src.app.core.enums import Indicators
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
     construct_args,
     find_first_missing_date,
@@ -134,7 +134,7 @@ COLLECTION_NAME = {Indicators.LIQ_LLLA.value: "long", Indicators.LIQ_LLSA.value:
 temp_timeframe = {"1h", "4h", "1d"}
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields, db: AsyncIOMotorClient):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields, resources: Resources):
     try:
         field_mapper = {"totalSize": ("$last", 0), "totalCount": ("$last", 2)}
         params.startTime = params.startTime - INTERVALS[params.timeframe]
@@ -158,7 +158,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                         "indicator": ind,
                         "collection_name": (f"liquidation_levels_{COLLECTION_NAME[ind]}_1h" if params.timeframe in temp_timeframe else f"liquidation_levels_{COLLECTION_NAME[ind]}"),
                         "symbol": get_symbol(",".join(params.exchange), params.coin),
-                    }
+                    },
+                    resources.redis,
                 )
                 for mt in META_TYPES
                 for ind in INDICATORS
@@ -181,14 +182,14 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                         }
                     )
                     db_start_date = find_first_missing_date(redis_data, args)
-                    db_tasks.append(get_db_data({**args}, db_start_date, db))
+                    db_tasks.append(get_db_data({**args}, db_start_date, resources))
                     task_index += 1
 
             db_datas = await asyncio.gather(*db_tasks)
 
             # Update Redis with new DB data
             for db_data in db_datas:
-                background_tasks.add_task(populate_redis, args.copy(), copy.deepcopy(db_data))
+                background_tasks.add_task(populate_redis, args.copy(), copy.deepcopy(db_data), resources.redis)
 
             # Merge and normalize data
             merged_data = [normalize_response(merge_db_redis_data(redis_data, db_data)) for redis_data, db_data in zip(redis_datas, db_datas)]

@@ -1,8 +1,8 @@
 from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import RELATIVE_SCALING_FACTOR, TIMEFRAME_MAPPING
+from src.app.core.resource import Resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 
 
@@ -50,7 +50,7 @@ def calculate_alt_bucket_sizes(args):
     return round((args["highest_y"] - args["lowest_y"]) * 0.1, args["roundCnt"]) if rounded_val == 0 else rounded_val
 
 
-async def update_bucket_size_db(args, bucket_config, LIQ_CONFIG, db: AsyncIOMotorClient):
+async def update_bucket_size_db(args, bucket_config, LIQ_CONFIG, db):
     try:
         SIX = 6
         temp_bucket = calculate_alt_bucket_sizes(args)
@@ -84,11 +84,11 @@ def find_precision(args):
     return max(low_decimals, high_decimals)
 
 
-async def get_bucket_size(args, bucket_config, LIQ_CONFIG, db):
+async def get_bucket_size(args, bucket_config, LIQ_CONFIG, resources: Resources):
     try:
         args["roundCnt"] = find_precision(args)
         if not bucket_config.get(args["coin"]) or not bucket_config.get(args["coin"], {}).get(f"bucket_size_{args['timeframe'].replace('m', '')}"):
-            await update_bucket_size_db(args, bucket_config, LIQ_CONFIG, db)
+            await update_bucket_size_db(args, bucket_config, LIQ_CONFIG, resources.mongo)
         args["bucketSize"] = bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"]
     except HTTPException:
         raise_http_exception(

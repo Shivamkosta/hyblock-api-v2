@@ -7,6 +7,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import API_COLLECTION, exchange_mapping
 from src.app.core.enums import Database
+from src.app.core.resource import Resources
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 
@@ -107,7 +108,7 @@ def validate_exchange_and_coin(params, exchange_coin_info) -> Any | None:
     return None
 
 
-async def get_data(params, db: AsyncIOMotorClient):
+async def get_data(params, resources: Resources):
     res = CatalogLoader.get_catalog(request_type=params.endpoint_name)
     if "not_found" in res:
         raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid Endpoint Name")
@@ -115,7 +116,7 @@ async def get_data(params, db: AsyncIOMotorClient):
     exchange_list = list(res.keys())
     validate_exchange_and_coin(params, res)
     symbol = get_coinlist(res, params.coin)
-    data = await get_api_data_availability(db, params.endpoint_name, exchange_list, symbol, collection)
+    data = await get_api_data_availability(resources.mongo, params.endpoint_name, exchange_list, symbol, collection)
     for idx, item in enumerate(data):
         meta = item.get("metaData", {})
         data[idx]["availability_from"] = item.get("ts").strftime("%Y-%m-%d %H:%M:%S") if item.get("ts") else item.get("_id").strftime("%Y-%m-%d %H:%M:%S")

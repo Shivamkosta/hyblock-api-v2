@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta
 
 from fastapi import BackgroundTasks, HTTPException, Request
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.tools.oi_profile_tool.utils.util import (
     addData,
@@ -16,12 +15,13 @@ from src.app.controllers.tools.oi_profile_tool.utils.util import (
     lookback_mapping,
 )
 from src.app.core.constants import INTERVAL, exchange_mapping
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         background_tasks.add_task(logger, request, params, 200)
         profile_db, collection_name = "toolsGraphs", "OIProfile"
@@ -35,7 +35,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["symbol"] = get_symbol(args["exchange"], args["coin"])
 
         # Fetch precision data
-        resp = await fetch_list(db, request.scope["path"])
+        resp = await fetch_list(request.scope["path"], resources)
         precision_data = resp[1].get("precision")
         if args["symbol"] == "xbtusd":
             args["symbol"] = "btcusd"
@@ -52,7 +52,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         # Cache logic
         cached_key = f"{args['exchange']}_{new_lookback}_{args['symbol']}"
-        cached_data = await cached_cofficient(db, profile_db, collection_name, cached_key)
+        cached_data = await cached_cofficient(profile_db, collection_name, cached_key, resources)
         if cached_data and datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z" <= cached_data["expirationDate"].strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z":
             tf_in_ms = INTERVAL[get_tf_from_lookback(new_lookback)]
             start_date = cached_data["lastUpdated"] + timedelta(milliseconds=tf_in_ms)
@@ -60,7 +60,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             cached_data = None
 
         # Fetch trade and OI data
-        trade_data, oi_data = await get_db_query(db, args["exchange"], start_date, end_date, args["symbol"], new_lookback)
+        trade_data, oi_data = await get_db_query(args["exchange"], start_date, end_date, args["symbol"], new_lookback, resources)
         trade_map = {str(record["_id"].timestamp()): {"volume": record["volume"], "buyVolume": record["buyVolume"], "close": record["close"], "openDate": record["_id"]} for record in trade_data}
 
         # Combine trade and OI data
@@ -82,7 +82,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         return {"data": result, "metadata": {"exchanges": [exchange]}}
     except HTTPException:
-        raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
+        raise raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
 
 def format_response(args, path, data, precise, current_price, last_updated, start_date):

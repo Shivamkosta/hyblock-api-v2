@@ -1,9 +1,9 @@
 import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.enums import Indicators
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
     construct_args,
     find_first_missing_date,
@@ -18,17 +18,17 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def trade_data(db, args, background_tasks, req_from=None):
+async def trade_data(args, background_tasks, resources: Resources, req_from=None):
     # Attempt to retrieve data from Redis
-    redis_data = await get_redis_data(args)
+    redis_data = await get_redis_data(args, resources.redis)
 
     # Identify the first missing timestamp in Redis data
     db_start_date = find_first_missing_date(redis_data, args)
     # Fetch missing data from the database
-    db_data = await get_db_data(args, db_start_date, db)
+    db_data = await get_db_data(args, db_start_date, resources)
     if db_data:
         # Update Redis asynchronously in the background
-        background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
+        background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data), resources.redis)
         # Merge Redis and DB data
         merged_data = normalize_response(merge_db_redis_data(redis_data, db_data))
     else:
@@ -38,7 +38,7 @@ async def trade_data(db, args, background_tasks, req_from=None):
     return merged_data
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3)}
         args = construct_args(params, field_mapper, Indicators.TRADE.value)
@@ -46,7 +46,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         # Add logging to background tasks with appropriate arguments
         background_tasks.add_task(logger, request, params, 200)
-        data = await trade_data(db, args, background_tasks)
+        data = await trade_data(args, background_tasks, resources)
         return sanitize_json_response(data, args)
 
     except HTTPException:

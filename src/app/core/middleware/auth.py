@@ -9,7 +9,7 @@ from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.app.core.config import settings
-from src.app.core.redis import auth_redis
+from src.app.core.redis1 import get_auth_redis_client
 from src.app.core.utilities.auth_helper import get_api_key_info
 from src.app.core.utilities.exception_helper import (
     raise_http_exception,
@@ -40,9 +40,9 @@ async def get_cached_jwks():
     return jwks_cache["keys"]
 
 
-async def validate_api_key(api_key: str):
+async def validate_api_key(api_key: str, redis_client):
     """Validates an API key using Redis caching for performance optimization."""
-    redis_conn = await auth_redis()
+    redis_conn = redis_client
     cache_key = f"api_key:{api_key}"
 
     # Try getting user info from Redis cache
@@ -99,6 +99,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
     def __init__(self, app, excluded_paths: set = None):
         super().__init__(app)
+        self.app = app
         self.excluded_paths = excluded_paths or set()
 
     async def dispatch(self, request: Request, call_next):
@@ -127,7 +128,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
         try:
             # Store user info in request state for route access
-            request.state.user = await validate_api_key(api_key)
+            redis = get_auth_redis_client()
+            request.state.user = await validate_api_key(api_key, redis)
 
             # validate OAuth token
             await validate_token(token)

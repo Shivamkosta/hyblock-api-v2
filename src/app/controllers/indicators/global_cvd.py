@@ -2,10 +2,10 @@ import asyncio
 from typing import Any
 
 from fastapi import BackgroundTasks, Request
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
     accumulate_anchor,
     aggregate_exchange_nested_data,
@@ -30,7 +30,7 @@ def _compute_volume_delta(entry: dict[str, Any]):
     return {"cumulativeDelta": delta}
 
 
-async def _fetch_data_from_redis(params, common_args):
+async def _fetch_data_from_redis(params, common_args, resources: Resources):
     """Fetches data from Redis for all specified exchanges."""
     redis_tasks = [
         get_redis_data(
@@ -38,14 +38,15 @@ async def _fetch_data_from_redis(params, common_args):
                 **common_args,
                 "exchange": exchange,
                 "symbol": get_symbol(exchange, params.coin),
-            }
+            },
+            resources.redis,
         )
         for exchange in common_args["exchanges"]
     ]
     return await asyncio.gather(*redis_tasks)
 
 
-async def _fetch_missing_data_from_db(params, redis_data_list, common_args, db):
+async def _fetch_missing_data_from_db(params, redis_data_list, common_args, resources: Resources):
     """Identifies and fetches missing data from the database."""
     db_tasks = []
     for i, redis_data in enumerate(redis_data_list):
@@ -54,7 +55,7 @@ async def _fetch_missing_data_from_db(params, redis_data_list, common_args, db):
         args_with_exchange = {**common_args, "exchange": exchange, "symbol": symbol}
 
         db_start_date = find_first_missing_date(redis_data, args_with_exchange)
-        db_tasks.append(get_db_data(args_with_exchange, db_start_date, db))
+        db_tasks.append(get_db_data(args_with_exchange, db_start_date, resources))
 
     return await asyncio.gather(*db_tasks)
 
@@ -85,7 +86,7 @@ def _handle_anchored_cvd_calculation(aggregated_data: list[dict[str, Any]], para
 # --- Main Handler ---
 
 
-async def get_data(request: Request, params: Any, background_tasks: BackgroundTasks, aggregation_fields: list[str], db: AsyncIOMotorClient):
+async def get_data(request: Request, params: Any, background_tasks: BackgroundTasks, aggregation_fields: list[str], resources: Resources):
     """
     Orchestrates the fetching, processing, and aggregation of financial data.
 
@@ -105,13 +106,13 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
         common_args["startTime"] = last_anchor_time
 
     # --- Data Fetching and Processing ---
-    redis_data = await _fetch_data_from_redis(params, common_args)
-    db_data = await _fetch_missing_data_from_db(params, redis_data, common_args, db)
+    redis_data = await _fetch_data_from_redis(params, common_args, resources)
+    db_data = await _fetch_missing_data_from_db(params, redis_data, common_args, resources)
 
     # --- Background Task to populate redis ---
     for data in db_data:
         if data:  # Only populate if there's new data
-            background_tasks.add_task(populate_redis, common_args, data)
+            background_tasks.add_task(populate_redis, common_args, data, resources.redis)
 
     # --- Data Merging and Aggregation ---
     merged_data = [normalize_response(merge_db_redis_data(r, d)) for r, d in zip(redis_data, db_data)]

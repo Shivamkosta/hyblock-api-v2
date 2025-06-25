@@ -1,10 +1,9 @@
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.tools.oi_profile_tool.volume_oi_profile import get_data
-from src.app.core.database1 import get_db_client
+from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.tools.volume_oi_profile import OIProfileRequest, VolumeOIProfileResponse, VolumeProfileRequest
@@ -21,13 +20,13 @@ open_interest_profile_router = APIRouter()
     response_description="Request was successful",
 )
 async def oi_profile_handler(
-    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
     params: OIProfileRequest = Depends(get_validator(OIProfileRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(request, params, background_tasks, db)
+        return await get_data(request, params, background_tasks, resources)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -44,12 +43,12 @@ volume_profile_router = APIRouter()
     response_description="Request was successful",
 )
 async def volume_profile_handler(
-    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
     params: VolumeProfileRequest = Depends(get_validator(VolumeProfileRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_data(request, params, background_tasks, db)
+        return await get_data(request, params, background_tasks, resources)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

@@ -1,10 +1,9 @@
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.controllers.indicators.global_cvd import get_data
-from src.app.core.database1 import get_db_client
+from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.indicators.cvd import AnchoredCvdRequest, AnchoredCVDResponse, BuyVolumeResponse, SellVolumeResponse, VolumeDeltaResponse, VolumeRequest
@@ -21,13 +20,13 @@ buy_volume_router = APIRouter()
     response_description="Request was successful",
 )
 async def buy_volume_handler(
-    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
     params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume"], db=db)
+        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume"], resources=resources)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -44,13 +43,13 @@ sell_volume_router = APIRouter()
     response_description="Request was successful",
 )
 async def sell_volume_handler(
-    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
     params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(request, params, background_tasks, aggregation_fields=["sellVolume"], db=db)
+        return await get_data(request, params, background_tasks, aggregation_fields=["sellVolume"], resources=resources)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -67,13 +66,13 @@ volume_delta_router = APIRouter()
     response_description="Request was successful",
 )
 async def volume_delta_handler(
-    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
     params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"], db=db)
+        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"], resources=resources)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
@@ -90,12 +89,12 @@ anchored_cvd_router = APIRouter()
     response_description="Request was successful",
 )
 async def anchored_cvd_handler(
-    db: Annotated[AsyncIOMotorClient, Depends(get_db_client)],
+    resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
     params: AnchoredCvdRequest = Depends(get_validator(AnchoredCvdRequest, is_multi_exchange=True)),
 ):
     try:
-        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"], db=db)
+        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"], resources=resources)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

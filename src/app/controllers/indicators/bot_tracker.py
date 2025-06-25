@@ -2,9 +2,9 @@ import asyncio
 import copy
 
 from fastapi import BackgroundTasks, Request
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.enums import Indicators
+from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
     aggregate_non_nested_data,
     construct_args,
@@ -19,13 +19,13 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
-async def get_data(request: Request, params, background_tasks: BackgroundTasks, db: AsyncIOMotorClient):
+async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     outer_keys = ["totalBotTrade", "buy", "sell", "delta"]
     field_mapper = {"totalBotTrade": ("$sum", 0), "buy": ("$sum", 1), "sell": ("$sum", 2), "delta": ("$sum", 3)}
     args = construct_args(params, field_mapper, Indicators.GLB_BT.value)
 
     # Fetch from Redis
-    redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}) for exchange in params.exchange]
+    redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(args["exchange"], params.coin)}, resources.redis) for exchange in params.exchange]
     redis_datas = await asyncio.gather(*redis_promise)
 
     # fetching the missing data from db
@@ -34,7 +34,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["exchange"] = params.exchange[index]
         args["symbol"] = get_symbol(params.exchange[index], params.coin)
         db_start_date = find_first_missing_date(redis_data, args)
-        db_data_promise.append(get_db_data({**args}, db_start_date, db))
+        db_data_promise.append(get_db_data({**args}, db_start_date, resources))
     db_datas = await asyncio.gather(*db_data_promise)
 
     # updating redis with new db data
@@ -44,6 +44,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             populate_redis,
             {**args, "exchange": params.exchange[index], "symbol": get_symbol(params.exchange[index], params.coin)},
             copy.deepcopy(db_data),
+            resources.redis,
         )
 
     # Merge and aggregate data
