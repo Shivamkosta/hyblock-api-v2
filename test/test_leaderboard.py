@@ -12,7 +12,7 @@ OK = 200
         ),
         (
             "/v2/leaderboardROEProfit?coin=btc&timeframe=1h&limit=50&exchange=bitmex&user=all&startTime=1750636800",
-            [{"openDate":1750636800,"total":229522.01778355878},{"openDate":1750723200,"total":237492.70085046225}],
+            [{"openDate":1750636800,"total":229522.01778355878},{"openDate":1750723200,"total":237492.70085046225},{"openDate":1750809600,"total":237574.2403341874}],
         ),
     ],
     ids=["validate_leaderboardNotionalProfit", "validate_leaderboardROEProfit"],

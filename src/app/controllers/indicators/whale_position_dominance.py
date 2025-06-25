@@ -13,7 +13,7 @@ async def get_result(params, background_tasks: BackgroundTasks, resources: Resou
         request_1 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderPositions", "headers": []})
         request_2 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderAccounts", "headers": []})
 
-        response = await asyncio.gather(get_data(request_1, params, background_tasks, resources.mongo), get_data(request_2, params, background_tasks, resources.mongo))
+        response = await asyncio.gather(get_data(request_1, params, background_tasks, resources), get_data(request_2, params, background_tasks, resources))
         ttp = response[0]["data"]
         tta = response[1]["data"]
 

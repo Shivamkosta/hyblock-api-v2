@@ -15,7 +15,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         request_1 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderAccounts", "headers": []})
         request_2 = Request({"type": "http", "method": "GET", "path": "/v2/trueRetailLongShort", "headers": []})
 
-        response = await asyncio.gather(top_trader_acc_data(request_1, params, background_tasks, resources.mongo), true_retail_data(request_2, params, background_tasks, resources.mongo))
+        response = await asyncio.gather(top_trader_acc_data(request_1, params, background_tasks, resources), true_retail_data(request_2, params, background_tasks, resources))
         tta = response[0]["data"]
         trls = response[1]["data"]
         result = []

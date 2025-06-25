@@ -30,7 +30,7 @@ def _compute_volume_delta(entry: dict[str, Any]):
     return {"cumulativeDelta": delta}
 
 
-async def _fetch_data_from_redis(params, common_args, redis):
+async def _fetch_data_from_redis(params, common_args, resources: Resources):
     """Fetches data from Redis for all specified exchanges."""
     redis_tasks = [
         get_redis_data(
@@ -39,14 +39,14 @@ async def _fetch_data_from_redis(params, common_args, redis):
                 "exchange": exchange,
                 "symbol": get_symbol(exchange, params.coin),
             },
-            redis,
+            resources.redis,
         )
         for exchange in common_args["exchanges"]
     ]
     return await asyncio.gather(*redis_tasks)
 
 
-async def _fetch_missing_data_from_db(params, redis_data_list, common_args, db):
+async def _fetch_missing_data_from_db(params, redis_data_list, common_args, resources: Resources):
     """Identifies and fetches missing data from the database."""
     db_tasks = []
     for i, redis_data in enumerate(redis_data_list):
@@ -55,7 +55,7 @@ async def _fetch_missing_data_from_db(params, redis_data_list, common_args, db):
         args_with_exchange = {**common_args, "exchange": exchange, "symbol": symbol}
 
         db_start_date = find_first_missing_date(redis_data, args_with_exchange)
-        db_tasks.append(get_db_data(args_with_exchange, db_start_date, db))
+        db_tasks.append(get_db_data(args_with_exchange, db_start_date, resources))
 
     return await asyncio.gather(*db_tasks)
 
@@ -106,8 +106,8 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
         common_args["startTime"] = last_anchor_time
 
     # --- Data Fetching and Processing ---
-    redis_data = await _fetch_data_from_redis(params, common_args, resources.redis)
-    db_data = await _fetch_missing_data_from_db(params, redis_data, common_args, resources.mongo)
+    redis_data = await _fetch_data_from_redis(params, common_args, resources)
+    db_data = await _fetch_missing_data_from_db(params, redis_data, common_args, resources)
 
     # --- Background Task to populate redis ---
     for data in db_data:

@@ -182,14 +182,14 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                         }
                     )
                     db_start_date = find_first_missing_date(redis_data, args)
-                    db_tasks.append(get_db_data({**args}, db_start_date, resources.mongo))
+                    db_tasks.append(get_db_data({**args}, db_start_date, resources))
                     task_index += 1
 
             db_datas = await asyncio.gather(*db_tasks)
 
             # Update Redis with new DB data
             for db_data in db_datas:
-                background_tasks.add_task(populate_redis, args.copy(), copy.deepcopy(db_data))
+                background_tasks.add_task(populate_redis, args.copy(), copy.deepcopy(db_data), resources.redis)
 
             # Merge and normalize data
             merged_data = [normalize_response(merge_db_redis_data(redis_data, db_data)) for redis_data, db_data in zip(redis_datas, db_datas)]

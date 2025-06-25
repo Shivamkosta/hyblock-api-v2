@@ -21,7 +21,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         args["symbol"] = get_symbol(args["exchange"], params.coin)
 
-        db_data = await fetch_wbtc_db_data(resources.mongo, args, params)
+        db_data = await fetch_wbtc_db_data(args, params, resources)
         result = []
         for item in db_data:
             if "" not in item:

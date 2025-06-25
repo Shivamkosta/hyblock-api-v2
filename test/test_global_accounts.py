@@ -17,13 +17,13 @@ OK = 200
             ],
         ),
         (
-            "/v2/anchoredGlobalAccounts?exchange=binancecoinmargin&coin=btc&timeframe=5m&limit=5&anchor=1h&startTime=1750682700",
-            [{"openDate":1750682700,"cumulativeLongPct":0.01999999999999602,"cumulativeShortPct":-0.01999999999999602},{"openDate":1750683000,"cumulativeLongPct":0.06999999999999318,"cumulativeShortPct":-0.07000000000000028},{"openDate":1750683300,"cumulativeLongPct":0.11999999999999034,"cumulativeShortPct":-0.11999999999999744},{"openDate":1750683600,"cumulativeLongPct":0.0,"cumulativeShortPct":0.0},{"openDate":1750683900,"cumulativeLongPct":-0.05999999999998806,"cumulativeShortPct":0.060000000000002274}],
+            "/v2/anchoredGlobalAccounts?exchange=binancestable&coin=btc&timeframe=15m&limit=5&anchor=1h&startTime=1750829400",
+            [{"openDate":1750829400,"cumulativeLongPct":0.020000000000003126,"cumulativeShortPct":-0.020000000000003126},{"openDate":1750830300,"cumulativeLongPct":0.14999999999999858,"cumulativeShortPct":-0.15000000000000568},{"openDate":1750831200,"cumulativeLongPct":0.0,"cumulativeShortPct":0.0},{"openDate":1750832100,"cumulativeLongPct":0.010000000000005116,"cumulativeShortPct":-0.010000000000005116},{"openDate":1750833000,"cumulativeLongPct":0.0,"cumulativeShortPct":0.0}],
         ),
     ],
     ids=["validate_globalAccounts", "validate_anchoredGlobalAccounts"],
 )
-def test_globalaccounts(client, headers, endpoint, expected_data):
+def test_global_accounts(client, headers, endpoint, expected_data):
     response = client.get(endpoint, headers=headers)
     assert response.status_code == OK
     data = response.json()["data"]

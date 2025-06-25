@@ -34,7 +34,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         db_start_date = find_first_missing_date(redis_data, args)
 
         # Fetch missing data from the database
-        db_data = await get_db_data(args, db_start_date, resources.mongo)
+        db_data = await get_db_data(args, db_start_date, resources)
         # print("db_Data: ", db_data)
         if db_data:
             # Update Redis asynchronously in the background

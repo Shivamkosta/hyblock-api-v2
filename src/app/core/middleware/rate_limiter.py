@@ -6,9 +6,18 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
 from src.app.core.logger import log_error
+from src.app.core.redis1 import get_auth_redis_client
 
 # from src.app.core.redis import auth_redis
 from src.app.core.utilities.exception_helper import return_json_response
+
+
+async def get_ttl_and_value(key: str, redis_client):
+    async with redis_client.pipeline() as pipeline:
+        pipeline.ttl(key)
+        pipeline.get(key)
+        ttl, value = await pipeline.execute()
+        return ttl, value
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
@@ -35,16 +44,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             if request.url.path in self.excluded_paths:
                 return await call_next(request)
 
-            # redis = await auth_redis()
-            redis = request.app.auth_redis
+            redis = get_auth_redis_client()
             key = f"rate_limit:{request.state.user['api_key']}"
-
-            # Use Redis Pipeline to execute TTL & GET together
-            pipeline = redis.pipeline()
-            pipeline.ttl(key)
-            pipeline.get(key)
-            ttl, count = await pipeline.execute()
-
+            ttl, count = await get_ttl_and_value(key, redis)
             reset_time = int(time.time()) + (ttl if ttl > 0 else self.window)
             remaining = self.limit - int(count) if count else self.limit
             if count is None:

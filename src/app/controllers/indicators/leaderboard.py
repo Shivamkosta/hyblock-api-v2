@@ -21,7 +21,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         else:
             args["collection_name"] = "leaderboard_roe"
         args["symbol"] = get_symbol(args["exchange"], params.coin)
-        result = await fetch_leaderboard_db_data(args, params, resources.mongo)
+        result = await fetch_leaderboard_db_data(args, params, resources)
         for data in result:
             if params.user != "all":
                 data["total"] = data["profit"]

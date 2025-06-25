@@ -5,8 +5,6 @@ import json
 import math
 from datetime import date, datetime, timedelta
 
-from motor.motor_asyncio import AsyncIOMotorClient
-
 from src.app.core.constants import INTERVAL
 from src.app.core.resource import Resources
 
@@ -151,7 +149,7 @@ def get_intervals(lookback):
     start_of_current_day = start_of_day(current_date)
     res = {"end_date": current_date.strftime("%Y-%m-%dT%H:%M:%S.000Z")}
     end_date_modified = datetime.fromtimestamp(current_date.timestamp() - (current_date.timestamp() * 1000 % tf_in_ms) / 1000)
-    res.update({"end_date": end_date_modified})
+    res = {"end_date": end_date_modified}
 
     if lookback == DAILY_LOOKBACK:
         return {
@@ -185,8 +183,8 @@ def get_intervals(lookback):
         }
 
 
-async def cached_cofficient(db: AsyncIOMotorClient, profile_db, coll, cached_key):
-    collection = db[profile_db][coll]
+async def cached_cofficient(profile_db, coll, cached_key, resources: Resources):
+    collection = resources.mongo[profile_db][coll]
     document = await collection.find_one({"_id": cached_key})
     return document
 
@@ -201,25 +199,33 @@ def get_db_names(exchange):
         raise ValueError("Invalid Exchange")
 
 
-async def get_db_query(db: AsyncIOMotorClient, exchange, start_date, end_date, ticker, lookback):
-    global trade_data, oi_data
+async def get_db_query(exchange: str, start_date: int, end_date: int, ticker: str, lookback: str, resources: Resources):
     db_names = get_db_names(exchange)
     trade_db_name = db_names["tradeDbName"]
     oi_db_name = db_names["oiDbName"]
+
+    exchange_upper = exchange.upper()
     tf_in_ms = INTERVAL[get_tf_from_lookback(lookback)]
+
+    is_binance = exchange_upper == "BINANCE"
+    volume_field = "$quoteAssetVol" if is_binance else "$volume"
+    buy_volume_field = "$buyQuoteAssetVolume" if is_binance else "$buyVolume"
+    suffix = f"{exchange}_1m_{ticker}".lower()
+
     pipeline_trade = [
         {"$match": {"_id": {"$gte": start_date, "$lt": end_date}}},
         {
             "$group": {
                 "_id": {"$toDate": {"$subtract": [{"$toLong": "$_id"}, {"$mod": [{"$toLong": "$_id"}, tf_in_ms]}]}},
                 "close": {"$last": "$close"},
-                "volume": {"$sum": "$quoteAssetVol" if exchange.upper() == "BINANCE" else "$volume"},
-                "buyVolume": {"$sum": "$buyQuoteAssetVolume" if exchange.upper() == "BINANCE" else "$buyVolume"},
+                "volume": {"$sum": volume_field},
+                "buyVolume": {"$sum": buy_volume_field},
             }
         },
         {"$sort": {"_id": 1}},
         {"$project": {"close": 1, "volume": 1, "buyVolume": 1}},
     ]
+
     pipeline_oi = [
         {"$match": {"_id": {"$gte": start_date, "$lt": end_date}}},
         {
@@ -232,22 +238,15 @@ async def get_db_query(db: AsyncIOMotorClient, exchange, start_date, end_date, t
             }
         },
         {"$sort": {"_id": 1}},
-        {"$project": {"close": 1, "open": 1, "high": 1, "low": 1, "_id": 1}},
+        {"$project": {"close": 1, "open": 1, "high": 1, "low": 1}},
     ]
-    if exchange.upper() == "BINANCE":
-        trade_collection = db[trade_db_name][f"binance_1m_{ticker}".lower()]
-        trade_data = trade_collection.aggregate(pipeline_trade)
-        collection = db[oi_db_name][f"binance_1m_{ticker}".lower()]
-        oi_data = collection.aggregate(pipeline_oi)
 
-    if exchange.upper() in ["BITMEX", "BYBIT"]:
-        trade_collection = db[trade_db_name][f"{exchange}_1m_{ticker}".lower()]
-        trade_data = trade_collection.aggregate(pipeline_trade)
-        collection = db[oi_db_name][f"{exchange}_1m_{ticker}".lower()]
-        oi_data = collection.aggregate(pipeline_oi)
+    trade_collection = resources.mongo[trade_db_name][suffix]
+    oi_collection = resources.mongo[oi_db_name][suffix]
 
-    all_data = await asyncio.gather(trade_data.to_list(length=None), oi_data.to_list(length=None))
-    return all_data
+    trade_data, oi_data = await asyncio.gather(trade_collection.aggregate(pipeline_trade).to_list(length=None), oi_collection.aggregate(pipeline_oi).to_list(length=None))
+
+    return [trade_data, oi_data]
 
 
 def fill_OI_gaps(data):

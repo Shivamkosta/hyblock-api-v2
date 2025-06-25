@@ -3,6 +3,7 @@ import traceback
 
 from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS
 from src.app.core.enums import Database, Indicators
+from src.app.core.resource import Resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import get_utc_date, get_utc_timestamp
 
@@ -138,11 +139,11 @@ def get_condition(args, db_start_date: int):
     return pipeline
 
 
-async def get_db_data(args, db_start_date: int | None, db):
+async def get_db_data(args, db_start_date: int | None, resources: Resources):
     try:
         if db_start_date is None:
             return []
-        db_collection = db[Database.ANALYTICS_DATA.value][args["collection_name"]]
+        db_collection = resources.mongo[Database.ANALYTICS_DATA.value][args["collection_name"]]
         pipeline = get_orderbook_pipeline(args, db_start_date) if args["indicator"] == Indicators.BID_ASK.value else get_pipeline(args, db_start_date)
         response = await db_collection.aggregate(pipeline).to_list(None)
         sorted_data = sorted(response[0]["data"], key=lambda x: x["_id"])
@@ -159,8 +160,8 @@ async def get_db_data(args, db_start_date: int | None, db):
         return raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
-async def fetch_leaderboard_db_data(args, params, db):
-    collection = db[Database.BITMEX.value][args["collection_name"]]
+async def fetch_leaderboard_db_data(args, params, resources: Resources):
+    collection = resources.mongo[Database.BITMEX.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
     if params.user != "all":
         match_query = {
@@ -210,8 +211,8 @@ async def fetch_leaderboard_db_data(args, params, db):
     return total_members
 
 
-async def fetch_wbtc_db_data(db, args, params):
-    collection = db[Database.WBTC.value][args["collection_name"]]
+async def fetch_wbtc_db_data(args, params, resources: Resources):
+    collection = resources.mongo[Database.WBTC.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
     if params.member != "all":
         match_query = {
@@ -253,8 +254,8 @@ async def fetch_wbtc_db_data(db, args, params):
     return total_members
 
 
-async def fetch_trollbox_db_data(args, params, db):
-    collection = db[Database.BITMEX.value][args["collection_name"]]
+async def fetch_trollbox_db_data(args, params, resources: Resources):
+    collection = resources.mongo[Database.BITMEX.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
     if params.user != "all":
         match_query = {

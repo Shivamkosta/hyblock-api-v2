@@ -16,7 +16,7 @@ from src.app.core.doc import description
 from src.app.core.enums import Database
 from src.app.core.middleware.auth import AuthMiddleware
 from src.app.core.middleware.rate_limiter import RateLimitMiddleware
-from src.app.core.redis1 import get_auth_redis_client, startup_redis_client
+from src.app.core.redis1 import shutdown_auth_redis_client, shutdown_redis_client, startup_redis_client
 from src.app.core.security import custom_openapi
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import ErrorCode, raise_http_exception
@@ -26,8 +26,6 @@ from src.app.core.utilities.exception_helper import ErrorCode, raise_http_except
 async def lifespan(app: FastAPI):
     await startup_db_client()
     await startup_redis_client()
-    app.db = get_db_client()
-    app.auth_redis = get_auth_redis_client()
     db = get_db_client()
     db_client_exch_info = db[Database.SETTINGS]["professional_apis"]
     path_list = await db_client_exch_info.find({"map_key": {"$eq": "coin_details"}}).to_list(None)
@@ -40,6 +38,8 @@ async def lifespan(app: FastAPI):
     logging.info("✅ API metadata fetched successfully.")
     yield
     await shutdown_db_client()
+    await shutdown_redis_client()
+    await shutdown_auth_redis_client()
 
 
 app = FastAPI(

@@ -19,7 +19,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         if request.scope["path"] == "/v2/trollbox":
             args["collection_name"] = "troll_box_raw"
         args["symbol"] = get_symbol(args["exchange"], params.coin)
-        result = await fetch_trollbox_db_data(args, params, resources.mongo)
+        result = await fetch_trollbox_db_data(args, params, resources)
         for data in result:
             if data["totalSize"] < 0:
                 data["openDate"] = int(data["timestamp"] / 1000)

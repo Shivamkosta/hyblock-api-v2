@@ -41,6 +41,6 @@ def get_access_token():
 def headers():
     token = get_access_token()
     return {
-        "Authorization": (f"Bearer {token}"),
+        "Authorization": f"Bearer {token}",
         "x-api-key": X_API_KEY,
     }

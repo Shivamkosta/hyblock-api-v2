@@ -37,7 +37,7 @@ def get_cumulative_delta(trade_data):
     ]
 
 
-async def fetch_data(args, background_tasks, request, db, redis):
+async def fetch_data(args, background_tasks, request, resources: Resources):
     backend_config = await get_coefficient()
     args["exchanges"] = args["exchange"]
     args["exchange"] = args["exchange"]
@@ -53,14 +53,14 @@ async def fetch_data(args, background_tasks, request, db, redis):
     args["outer_keys"] = args.get("outer_keys") or ["d"]
     args["timelist"] = get_time_list({"startTime": int(args["startTime"]), "endTime": int(args["endTime"]), "interval": INTERVALS[args["timeframe"]]})
 
-    response = await asyncio.gather(get_trade_data(args, background_tasks, db, redis, req_from="level_tool"), get_threshold_list(args, db))
+    response = await asyncio.gather(get_trade_data(args, background_tasks, resources, req_from="level_tool"), get_threshold_list(args, resources))
 
     threshold_list = response[1]
     trade_data = transform_trade_data(response[0])
 
     # this runs when there is no threshold in db
     if not threshold_list:
-        await calculate_threshold(trade_data, threshold_list, args, db)
+        await calculate_threshold(trade_data, threshold_list, args, resources)
 
     mark_liquidation_candles(threshold_list, trade_data)
 
@@ -100,7 +100,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             "position": position,
         }
         background_tasks.add_task(logger, request, params, 200)
-        result = await fetch_data(args, background_tasks, request, resources.mongo, resources.redis)
+        result = await fetch_data(args, background_tasks, request, resources)
         exchange = args.get("exchange", "")
         exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
         transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]

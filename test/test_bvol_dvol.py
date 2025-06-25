@@ -26,7 +26,7 @@ OK = 200
             [{"openDate":1750204800,"open":41.86,"low":41.86,"high":41.86,"close":41.86},{"openDate":1750291200,"open":41.86,"low":41.86,"high":41.86,"close":41.86},{"openDate":1750377600,"open":41.86,"low":41.86,"high":41.86,"close":41.86},{"openDate":1750464000,"open":41.86,"low":41.86,"high":41.86,"close":41.86},{"openDate":1750550400,"open":41.86,"low":41.86,"high":41.86,"close":41.86}],
         ),
     ],
-    ids=["validate_globalAccounts", "validate_anchoredGlobalAccounts"],
+    ids=["validate_bvol", "validate_dvol"],
 )
 
 def test_bvol_dvol(client, headers, endpoint, expected_data):

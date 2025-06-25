@@ -95,9 +95,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
     exchange_symbol_map = {exchange.strip(): get_symbol(exchange.strip(), args.get("coin")) for exchange in exchanges}
 
     args["symbol_map"] = exchange_symbol_map
-    trade_data = await asyncio.gather(
-        *[get_trade_data({**args, "exchange": exchange, "symbol": symbol}, background_tasks, resources.mongo, resources.redis, "heatmap") for exchange, symbol in exchange_symbol_map.items()]
-    )
+    trade_data = await asyncio.gather(*[get_trade_data({**args, "exchange": exchange, "symbol": symbol}, background_tasks, resources, "heatmap") for exchange, symbol in exchange_symbol_map.items()])
     for data in trade_data:
         transform_trade_data(data)
 

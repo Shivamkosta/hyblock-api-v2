@@ -52,7 +52,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         # Cache logic
         cached_key = f"{args['exchange']}_{new_lookback}_{args['symbol']}"
-        cached_data = await cached_cofficient(resources.mongo, profile_db, collection_name, cached_key)
+        cached_data = await cached_cofficient(profile_db, collection_name, cached_key, resources)
         if cached_data and datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z" <= cached_data["expirationDate"].strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z":
             tf_in_ms = INTERVAL[get_tf_from_lookback(new_lookback)]
             start_date = cached_data["lastUpdated"] + timedelta(milliseconds=tf_in_ms)
@@ -60,7 +60,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             cached_data = None
 
         # Fetch trade and OI data
-        trade_data, oi_data = await get_db_query(resources.mongo, args["exchange"], start_date, end_date, args["symbol"], new_lookback)
+        trade_data, oi_data = await get_db_query(args["exchange"], start_date, end_date, args["symbol"], new_lookback, resources)
         trade_map = {str(record["_id"].timestamp()): {"volume": record["volume"], "buyVolume": record["buyVolume"], "close": record["close"], "openDate": record["_id"]} for record in trade_data}
 
         # Combine trade and OI data

@@ -35,10 +35,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         db_start_date = find_first_missing_date(redis_data, args)
 
         # Fetch missing data from the database
-        db_data = await get_db_data(args, db_start_date, resources.mongo)
+        db_data = await get_db_data(args, db_start_date, resources)
         if db_data:
             # Update Redis asynchronously in the background
-            background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data))
+            background_tasks.add_task(populate_redis, args, copy.deepcopy(db_data), resources.redis)
             # Merge Redis and DB data
             merged_data = normalize_response(merge_db_redis_data(redis_data, db_data))
         else:
