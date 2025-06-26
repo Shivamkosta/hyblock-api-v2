@@ -91,6 +91,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             agg_data[idx]["bidAskRatioDiff"] = ratio - prev_ratio if ratio else prev_ratio
             prev_ratio = ratio if ratio else prev_ratio
             del data["bid"], data["ask"]
+        agg_data.pop(0)
 
     if request.scope["path"] == "/v2/combinedBook":
         for idx, data in enumerate(agg_data):
@@ -108,6 +109,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             prev_ask = current_ask
         for data in agg_data:
             del data["ask"], data["bid"]
+        agg_data.pop(0)
 
     if request.scope["path"] == "/v2/bidsIncreaseDecrease":
         prev_ask = 0
@@ -120,6 +122,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             prev_ask = current_ask
         for data in agg_data:
             del data["ask"], data["bid"]
+        agg_data.pop(0)
 
     if request.scope["path"] == "/v2/bidsAskSpread":
         for data in agg_data:

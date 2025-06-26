@@ -44,6 +44,12 @@ class OBRequest(BaseRequestModel):
 
 
 class BidAskSpreadRequest(BaseRequestModel):
+    marketTypes: MarketType = Field(
+        Query(
+            "all",
+            description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals).",
+        )
+    )
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
