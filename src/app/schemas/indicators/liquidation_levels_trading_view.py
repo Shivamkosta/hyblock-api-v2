@@ -66,7 +66,7 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
             description="The size tier of the liquidation levels, with tier 1 being the smallest (most granular) and tier 3 being the largest (least granular).",
         )
     )
-    openDurationInDays: int = Field(
+    openDuration: int = Field(
         Query(
             default=14,
             description="The duration (in days) that the liquidation level has been open. Must be a positive integer up to 99. Filters liquidation levels based on how recently they opened.",
@@ -79,7 +79,7 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
         )
     )
 
-    @field_validator("openDurationInDays")
+    @field_validator("openDuration")
     def check_open_duration(cls, value: int):
         if value > MAX_OPEN_DURATION or value < MIN_OPEN_DURATION:
             return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid openDuration: '{value}' must be between {MIN_OPEN_DURATION} and {MAX_OPEN_DURATION}.")
@@ -127,10 +127,10 @@ class LiquidationLevelsTV(BaseModel):
     price: float
     leverage: str
     side: str
-    openDurationInMinutes: int
+    openDuration: int
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"timestamp": 1665047820, "creationDate": 1664972100, "tier": 1, "price": 90705.260499999997, "leverage": "high", "side": "long", "openDurationInMinutes": 81600}}
+        json_schema_extra={"example": {"timestamp": 1665047820, "creationDate": 1664972100, "tier": 1, "price": 90705.260499999997, "leverage": "high", "side": "long", "openDuration": 81600}}
     )
 
 
@@ -142,7 +142,7 @@ class LiquidationLevelsTVResponse(BaseModel):
         json_schema_extra={
             "example": {
                 "data": [
-                    {"timestamp": 1665047820, "creationDate": 1664972100, "tier": 1, "price": 90705.260499999997, "leverage": "high", "side": "long", "openDurationInMinutes": 81600},
+                    {"timestamp": 1665047820, "creationDate": 1664972100, "tier": 1, "price": 90705.260499999997, "leverage": "high", "side": "long", "openDuration": 81600},
                 ],
                 "metadata": {"exchanges": ["binancestable"]},
             }
