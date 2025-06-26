@@ -22,7 +22,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         promises = []
         args = {
             "exchange": params.exchange,
-            "openDurationInDays": params.openDurationInDays * 1440,  # 1 To 99 in days
+            "openDurationInDays": params.openDuration * 1440,  # 1 To 99 in days
             "tier": params.tier.value,  # 1,2,3
             "leverage": params.leverage.value.lower(),  # high,low,medium,all
             "position": params.position.value.lower(),  # long,short,all
@@ -61,7 +61,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                                     "price": level[0],
                                     "leverage": lev,
                                     "side": pos,
-                                    "openDurationInMinutes": level[4],
+                                    "openDuration": params.openDuration,
                                 }
                             )
                 response_idx += 1
