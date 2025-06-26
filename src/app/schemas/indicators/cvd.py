@@ -16,7 +16,6 @@ class VolumeRequest(BaseRequestModel):
             description="You can enter one or multiple buckets with comma separated, you can add the buckets. so if user types in 1,2,3 it will do 1+2+3 as a sum.",
         )
     )
-    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
 
     @field_validator("bucket")
     def check_bucket(cls, value):

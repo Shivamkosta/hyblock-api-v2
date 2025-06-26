@@ -5,4 +5,4 @@ class MetaDataExchanges(BaseModel):
     exchanges: list[str]
 
     class Config:
-        json_schema_extra = {"example": {"exchanges": ["binance"]}}
+        json_schema_extra = {"example": {"exchanges": ["binancestable"]}}

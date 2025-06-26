@@ -48,6 +48,7 @@ def validate_exchange_and_coin(
             return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{exchange}' for this API.")
 
         if params.coin not in exchange_coin_info[normalized_exchange]:
+            exchange = exchange_mapping.get(exchange, exchange)
             return raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
