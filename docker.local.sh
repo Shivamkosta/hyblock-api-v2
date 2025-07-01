@@ -5,7 +5,7 @@ uvicorn src.app.main:app --reload --port 5000
 pre-commit clean # removing from .git/pre-commit means
 pre-commit install  # Ensure pre-commit is installed
 pre-commit run --all-files  # Run  manually once to test
-pytest src/test/ -v -p no:warnings
+pytest test/ -v -p no:warnings
 pytest test/test_global_net_long_short.py -s -v --log-cli-level=ERROR -p no:warnings
 
 

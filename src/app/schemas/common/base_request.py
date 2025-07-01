@@ -5,7 +5,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field, model_validator
 
 from src.app.core.constants import INTERVALS
-from src.app.core.enums import Interval, Limit, SortType
+from src.app.core.enums import Interval, Limit, NormalizeBy, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
 
@@ -50,7 +50,15 @@ class CommonRequestModel(BaseModel):
     limit: Limit = Field(Query(Limit.FIFTY.value, description="Please select the limit size."))
     startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime. If you do not enter any startTime, the default will be the current time (e.g. 1661236020)."))
     endTime: Optional[int] = Field(Query(None, description="Please enter the valid endTime. If you do not enter any endTime, the default will be the current time (e.g. 1661236035)."))
-    sort: SortType = Field(Query("asc", description="If `desc`, will sort results newest first."))
+    sort: SortType = Field(Query(SortType.ASC.value, description="If `desc`, will sort results newest first."))
+    normalize_by: NormalizeBy = Field(
+        Query(
+            NormalizeBy.MARKET.value,
+            description="Controls normalization of the indicator value.\n\n"
+            "- `self`: Normalize using the coin's own historical min/max with the formula `(value - min) / (max - min)`.\n"
+            "- `market`: Use the precomputed market-level value of the indicator without applying any normalization.\n",
+        )
+    )
 
     @model_validator(mode="before")
     def validate_and_calculate_times(cls, values):
