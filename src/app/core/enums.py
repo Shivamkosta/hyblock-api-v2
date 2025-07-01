@@ -200,6 +200,11 @@ class Position(CaseInsensitiveStrEnum):
 
 
 class Tier(CaseInsensitiveStrEnum):
-    ONE = 1
-    TWO = 2
-    THREE = 3
+    ONE = "1"
+    TWO = "2"
+    THREE = "3"
+
+
+class NormalizeBy(CaseInsensitiveStrEnum):
+    SELF = "self"
+    MARKET = "market"
