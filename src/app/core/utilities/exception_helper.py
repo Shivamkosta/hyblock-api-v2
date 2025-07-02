@@ -38,7 +38,7 @@ def raise_http_exception(status_code: StatusCode, error_code: ErrorCode, message
         status_code=status_code,
         detail={
             "error_code": error_code,
-            "message": message + f" Refer to documentation for more details: {settings.base_url}/api-explorer or {settings.base_url}/doc",
+            "message": message + f", refer to documentation for more details: {settings.base_url}/api-explorer or {settings.base_url}/doc",
         },
     )
 
@@ -57,7 +57,7 @@ def return_json_response(status_code: StatusCode, error_code: ErrorCode, message
         content={
             "detail": {
                 "error_code": error_code,
-                "message": f"{message}" or f"An error occurred: {error_code}" + f" Refer to documentation for more details: {settings.base_url}/api-explorer or {settings.base_url}/doc",
+                "message": f"{message}" or f"An error occurred: {error_code}" + f", refer to documentation for more details: {settings.base_url}/api-explorer or {settings.base_url}/doc",
             }
         },
     )
