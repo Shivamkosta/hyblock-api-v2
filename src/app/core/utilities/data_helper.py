@@ -87,14 +87,13 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         params = DotDict(params)
     timeframe = params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value
     collection_interval_in_second, collection_name = get_one_hour_collection_name(COLLECTION[indicator]) if timeframe in temp_timeframe else (60, COLLECTION[indicator])
-
     return {
         "exchanges": params.exchange,
         "exchange": params.exchange[0],
         "symbol": params.coin,
         "timeframe": timeframe,
         "limit": params.limit if isinstance(params.limit, str) else params.limit.value,
-        "startTime": params.startTime if params.normalize_by.value == "market" else params.startTime - normalize_lookback * INTERVALS[params.timeframe],
+        "startTime": params.startTime if params.normalize.value == "false" else params.startTime - normalize_lookback * INTERVALS[params.timeframe],
         "endTime": params.endTime,
         "indicator": indicator,
         "interval": INTERVALS[params.timeframe],
@@ -106,7 +105,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "outer_keys": outer_keys,
         "normalize_lookback": normalize_lookback,
         "original_start_time": params.startTime,
-        "normalize_by": params.normalize_by.value,
+        "normalize": params.normalize.value,
     }
 
 
@@ -364,14 +363,14 @@ def normalize_data(data, args):
                     if max_val == min_val:
                         normalized_item[key] = 0.0  # Default value when no range
                     else:
-                        normalized_item[key] = (value - min_val) / (max_val - min_val)
+                        normalized_item[key] = ((value - min_val) / (max_val - min_val)) * 100
             result.append(normalized_item)
 
     return result
 
 
 def sanitize_json_response(data, args, pop_last=True):
-    if args["normalize_by"] == "self":
+    if args["normalize"] == "true":
         data = normalize_data(data, args)
 
     exchanges = [{"binance": "binancestable", "bybit": "bybitcoinmargin", "arkham": "arkhamstable"}.get(e, e) for e in args.get("exchanges", [])]

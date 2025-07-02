@@ -77,8 +77,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         else:
             merged_data = normalize_response(redis_data)
 
-        # sorted_data = sorted(merged_data, key=lambda x: x["openDate"])
-
         if request.scope["path"] == "/v2/whaleRetailDelta":
             for data in merged_data:
                 data["whaleRetailDelta"] = data["rwValue"]

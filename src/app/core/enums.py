@@ -205,6 +205,6 @@ class Tier(CaseInsensitiveStrEnum):
     THREE = "3"
 
 
-class NormalizeBy(CaseInsensitiveStrEnum):
-    SELF = "self"
-    MARKET = "market"
+class Normalize(CaseInsensitiveStrEnum):
+    TRUE = "true"
+    FALSE = "false"

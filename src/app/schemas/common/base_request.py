@@ -5,7 +5,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field, model_validator
 
 from src.app.core.constants import INTERVALS
-from src.app.core.enums import Interval, Limit, NormalizeBy, SortType
+from src.app.core.enums import Interval, Limit, Normalize, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
 
@@ -51,12 +51,12 @@ class CommonRequestModel(BaseModel):
     startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime. If you do not enter any startTime, the default will be the current time (e.g. 1661236020)."))
     endTime: Optional[int] = Field(Query(None, description="Please enter the valid endTime. If you do not enter any endTime, the default will be the current time (e.g. 1661236035)."))
     sort: SortType = Field(Query(SortType.ASC.value, description="If `desc`, will sort results newest first."))
-    normalize_by: NormalizeBy = Field(
+    normalize: Normalize = Field(
         Query(
-            NormalizeBy.MARKET.value,
+            Normalize.FALSE.value,
             description="Controls normalization of the indicator value.\n\n"
-            "- `self`: Normalize using the coin's own historical min/max with the formula `(value - min) / (max - min)`.\n"
-            "- `market`: Use the precomputed market-level value of the indicator without applying any normalization.\n",
+            "- `true`: Normalize using the coin's own historical min/max with the formula `(value - min) / (max - min)`.\n"
+            "- `false`: Use the precomputed market-level value of the indicator without applying any normalization.\n",
         )
     )
 
