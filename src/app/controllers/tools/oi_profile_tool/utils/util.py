@@ -3,7 +3,7 @@ import calendar
 import copy
 import json
 import math
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from src.app.core.constants import INTERVAL
 from src.app.core.resource import Resources
@@ -33,8 +33,7 @@ async def fetch_apis_coinlist(resources: Resources, database, collection, produc
     collection_instance = resources.mongo[database][collection]
     cursor = collection_instance.find({"_id": product_id})
 
-    while await cursor.fetch_next:
-        coinlist = cursor.next_object()
+    async for coinlist in cursor:
         cached_coin_list[f"{product_id}:{collection}"] = coinlist
 
     if coinlist is not None:
@@ -64,21 +63,21 @@ def get_tf_from_lookback(lookback):
 
 def start_of_day(date=None):
     if date is None:
-        date = datetime.now()
+        date = datetime.now(timezone.utc)
     today_start = datetime.combine(date, datetime.min.time())
     return today_start
 
 
 def end_of_day(date=None):
     if date is None:
-        date = datetime.now()
+        date = datetime.now(timezone.utc)
     end_day = datetime.combine(date, datetime.max.time())
     return end_day.strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
 def start_of_week(date=None):
     if date is None:
-        date = datetime.now()
+        date = datetime.now(timezone.utc)
     if isinstance(date, str):
         date = datetime.strptime(date, "%Y-%m-%dT%H:%M:%S.000Z")
     start_of_weeks = date - timedelta(days=date.weekday())
@@ -88,7 +87,7 @@ def start_of_week(date=None):
 
 def end_of_week(date=None):
     if date is None:
-        date = datetime.now()
+        date = datetime.now(timezone.utc)
     if isinstance(date, str):
         date = datetime.strptime(date, "%Y-%m-%dT%H:%M:%S.000Z")
     start_of_week_date = start_of_week(date)
@@ -105,7 +104,7 @@ def start_of_month(date):
 
 def end_of_month(input_date=None):
     if input_date is None:
-        input_date = datetime.now().date()
+        input_date = datetime.now(timezone.utc).date()
     elif isinstance(input_date, str):
         input_date = datetime.strptime(input_date, "%Y-%m-%dT%H:%M:%S.000Z").date()
     elif isinstance(input_date, datetime):
@@ -129,7 +128,7 @@ def start_of_quarter(input_date=None):
 
 def end_of_quarter(input_date=None):
     if input_date is None:
-        input_date = datetime.now().date()
+        input_date = datetime.now(timezone.utc).date()
     elif isinstance(input_date, str):
         input_date = datetime.strptime(input_date, "%Y-%m-%dT%H:%M:%S.000Z").date()
     elif isinstance(input_date, datetime):
@@ -145,7 +144,7 @@ def end_of_quarter(input_date=None):
 
 def get_intervals(lookback):
     tf_in_ms = INTERVAL[get_tf_from_lookback(lookback)]
-    current_date = datetime.now()
+    current_date = datetime.now(timezone.utc)
     start_of_current_day = start_of_day(current_date)
     res = {"end_date": current_date.strftime("%Y-%m-%dT%H:%M:%S.000Z")}
     end_date_modified = datetime.fromtimestamp(current_date.timestamp() - (current_date.timestamp() * 1000 % tf_in_ms) / 1000)

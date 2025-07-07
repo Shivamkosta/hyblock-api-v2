@@ -23,15 +23,17 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     field_mapper = {"longLiquidation": ("$sum", 0), "shortLiquidation": ("$sum", 1)}
     outer_keys = params.bucket
     args = construct_args(params, field_mapper, Indicators.GLB_LIQ.value, outer_keys) | {"aggregation_fields": aggregation_fields}
+
     # Fetch from Redis
-    redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(exchange, params.coin)}, resources.redis) for exchange in args["exchanges"]]
+    redis_promise = [get_redis_data({**args, "exchange": exchange, "symbol": get_symbol(exchange, params.coin, True)}, resources.redis) for exchange in args["exchanges"]]
     redis_datas = await asyncio.gather(*redis_promise)
     args["path"] = request.scope["path"]
+
     # fetching the missing data from db
     db_data_promise = []
     for index, redis_data in enumerate(redis_datas):
         args["exchange"] = args["exchanges"][index]
-        args["symbol"] = get_symbol(params.exchange[index], params.coin)
+        args["symbol"] = get_symbol(params.exchange[index], params.coin, True)
         db_start_date = find_first_missing_date(redis_data, args)
         db_data_promise.append(get_db_data({**args}, db_start_date, resources))
     db_datas = await asyncio.gather(*db_data_promise)

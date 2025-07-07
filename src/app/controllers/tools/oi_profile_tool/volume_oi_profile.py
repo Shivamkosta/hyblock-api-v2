@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
@@ -53,7 +53,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         # Cache logic
         cached_key = f"{args['exchange']}_{new_lookback}_{args['symbol']}"
         cached_data = await cached_cofficient(profile_db, collection_name, cached_key, resources)
-        if cached_data and datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z" <= cached_data["expirationDate"].strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z":
+        if cached_data and datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z" <= cached_data["expirationDate"].strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z":
             tf_in_ms = INTERVAL[get_tf_from_lookback(new_lookback)]
             start_date = cached_data["lastUpdated"] + timedelta(milliseconds=tf_in_ms)
         else:

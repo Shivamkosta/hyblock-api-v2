@@ -204,10 +204,8 @@ async def fetch_leaderboard_db_data(args, params, resources: Resources):
                 {"$sort": {"_id": 1}},
             ]
         )
-    total_members = []
-    while await cursor.fetch_next:
-        document = cursor.next_object()
-        total_members.append(document)
+
+    total_members = [document async for document in cursor]
     return total_members
 
 
@@ -247,10 +245,7 @@ async def fetch_wbtc_db_data(args, params, resources: Resources):
             {"$sort": {"timestamp": 1}},
         ]
     )
-    total_members = []
-    while await cursor.fetch_next:
-        document = cursor.next_object()
-        total_members.append(document)
+    total_members = [document async for document in cursor]
     return total_members
 
 
@@ -284,8 +279,5 @@ async def fetch_trollbox_db_data(args, params, resources: Resources):
             {"$project": {"_id": 0, "timestamp": 1, "user": "$_id.user", "symbol": "$_id.symbol", "totalSize": 1}},
         ]
     )
-    total_post = []
-    while await cursor.fetch_next:
-        document = cursor.next_object()
-        total_post.append(document)
+    total_post = [document async for document in cursor]
     return total_post
