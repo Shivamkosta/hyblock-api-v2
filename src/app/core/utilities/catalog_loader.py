@@ -200,5 +200,6 @@ class CatalogLoader:
             "arkhamspot": {"btc", "eth"},
             "coinbase": {"btc", "eth"},
             "gemini": {"btc", "eth"},
+            "phemex": {"btc", "eth"},
             "not_found": True,
         }

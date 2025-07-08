@@ -202,16 +202,18 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
     return result
 
 
-def get_symbol(exchange, coin):
-    coin = coin
-    if exchange in {"binance", "phemex", "binancespot", "arkham", "arkhamspot"}:
+def get_symbol(exchange, coin, add_huobi_usdt=False):
+    if add_huobi_usdt and exchange == "huobi":
         return f"{coin}usdt"
-    elif exchange == "bitfinex":
-        return f"t{coin}usd"
-    elif exchange == "bitmex" and coin == "btc":
-        return "xbtusd"
     else:
-        return f"{coin}usd"
+        if exchange in {"binance", "phemex", "binancespot", "arkham", "arkhamspot"}:
+            return f"{coin}usdt"
+        elif exchange == "bitfinex":
+            return f"t{coin}usd"
+        elif exchange == "bitmex" and coin == "btc":
+            return "xbtusd"
+        else:
+            return f"{coin}usd"
 
 
 def to_str(v, key):
@@ -282,89 +284,54 @@ def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_v
     return data
 
 
-class MinMaxDeque:
-    __slots__ = ("values", "min_deque", "max_deque", "maxlen")
-
-    def __init__(self, maxlen):
-        self.values = deque(maxlen=maxlen)  # Stores actual values
-        self.min_deque = deque()  # Monotonically increasing for min
-        self.max_deque = deque()  # Monotonically decreasing for max
-        self.maxlen = maxlen
-
-    def append(self, value):
-        """Add a value and update min/max deques."""
-        self.values.append(value)
-
-        # Update min_deque (keep it monotonically increasing)
-        while self.min_deque and self.min_deque[-1] > value:
-            self.min_deque.pop()
-        self.min_deque.append(value)
-
-        # Update max_deque (keep it monotonically decreasing)
-        while self.max_deque and self.max_deque[-1] < value:
-            self.max_deque.pop()
-        self.max_deque.append(value)
-
-        # Remove elements outside the window from min/max deques
-        if len(self.values) == self.maxlen:
-            old_value = self.values[0]  # The value that will be removed
-            if self.min_deque and self.min_deque[0] == old_value:
-                self.min_deque.popleft()
-            if self.max_deque and self.max_deque[0] == old_value:
-                self.max_deque.popleft()
-
-    def get_min(self):
-        """Return the minimum value in O(1)."""
-        return self.min_deque[0] if self.min_deque else None
-
-    def get_max(self):
-        """Return the maximum value in O(1)."""
-        return self.max_deque[0] if self.max_deque else None
-
-
 def normalize_data(data, args):
-    """
-    Normalize all fields except 'openDate' using a separate sliding window of size window_size
-    for each field. Uses min-max normalization: (x - min) / (max - min) based on each field's MinMaxDeque.
-    Returns a new list with normalized values starting from index window_size-1.
-
-    Args:
-        data: List of dictionaries, each containing 'openDate' and other numerical fields
-        args: dict
-
-    Returns:
-        List of dictionaries with normalized values (same structure as input)
-    """
-    if len(data) < args["normalize_lookback"] or not data:
-        return []
-
-    # Initialize MinMaxDeque for numerical fields
-    field_deques = {}
-    for key in data[0]:
-        if key != "openDate" and isinstance(data[0][key], (int, float)):
-            field_deques[key] = MinMaxDeque(maxlen=args["normalize_lookback"])
+    max_seconds = args["normalize_lookback"] * INTERVALS[args["timeframe"]]
+    original_start_time = args["original_start_time"]
+    # fields = ['value']
+    fields = [item for item in data[0] if item != "openDate"]
+    global_min_max = {}
+    for field in fields:
+        global_min_max[field] = {
+            "max_deque": deque(),  # Stores index of max values
+            "min_deque": deque(),  # Stores index of min values
+        }
 
     result = []
-    # Process each item
-    for i, item in enumerate(data):
-        # Add current item's values to respective field deques
-        for key, value in item.items():
-            if key in field_deques:
-                field_deques[key].append(value)
 
-        # Normalize when we have a full window and openDate >= params.startTime
-        if i >= args["normalize_lookback"] - 1 and item["openDate"] >= args["original_start_time"]:
-            normalized_item = {"openDate": item["openDate"]}
-            for key, value in item.items():
-                if key in field_deques:
-                    min_val = field_deques[key].get_min()
-                    max_val = field_deques[key].get_max()
-                    # Avoid division by zero
-                    if max_val == min_val:
-                        normalized_item[key] = 0.0  # Default value when no range
-                    else:
-                        normalized_item[key] = ((value - min_val) / (max_val - min_val)) * 100
-            result.append(normalized_item)
+    for idx, item in enumerate(data):
+        current_step_data = item.copy()
+
+        for field in fields:
+            max_deque = global_min_max[field]["max_deque"]
+            min_deque = global_min_max[field]["min_deque"]
+
+            # Remove old indices from max deque
+            while max_deque and (item["openDate"] - data[max_deque[0]]["openDate"]) > max_seconds:
+                max_deque.popleft()
+
+            # Maintain decreasing order in max deque
+            while max_deque and data[max_deque[-1]][field] <= item[field]:
+                max_deque.pop()
+            max_deque.append(idx)
+
+            # Remove old indices from min deque
+            while min_deque and (item["openDate"] - data[min_deque[0]]["openDate"]) > max_seconds:
+                min_deque.popleft()
+
+            # Maintain increasing order in min deque
+            while min_deque and data[min_deque[-1]][field] >= item[field]:
+                min_deque.pop()
+            min_deque.append(idx)
+            max_val = data[max_deque[0]][field]
+            min_val = data[min_deque[0]][field]
+
+            if max_val == min_val:
+                current_step_data[field] = 0.0
+            else:
+                # Normalize current value relative to min-max range
+                current_step_data[field] = ((item[field] - min_val) / (max_val - min_val)) * 100
+        if item["openDate"] >= original_start_time:
+            result.append(current_step_data)
 
     return result
 
@@ -372,7 +339,6 @@ def normalize_data(data, args):
 def sanitize_json_response(data, args, pop_last=True):
     if args["normalize"] == "true":
         data = normalize_data(data, args)
-
     exchanges = [{"binance": "binancestable", "bybit": "bybitcoinmargin", "arkham": "arkhamstable"}.get(e, e) for e in args.get("exchanges", [])]
     if isinstance(data, list) and args.get("sort") != "asc":
         data.reverse()

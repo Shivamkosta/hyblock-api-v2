@@ -138,6 +138,7 @@ def test_get_symbol():
     assert get_symbol("okx", "btc") == "btcusd", "Testing for okx"
     assert get_symbol("huobi", "btc") == "btcusd", "Testing for huobi"
     assert get_symbol("binancecoinmargin", "btc") == "btcusd", "Testing for binancecoinmargin"
+    assert get_symbol("huobi", "btc", True) == "btcusdt", "Testing for huobi liquidation"
 
 
 sample_aggregate_non_nested_data = [

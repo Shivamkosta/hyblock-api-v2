@@ -17,7 +17,11 @@ async def startup_redis_client():
     """Create the redis client on startup."""
     if redis_manager.client is None:
         redis_manager.client = redis.Redis(
-            host=settings.redis_host, port=settings.redis_port, password=settings.redis_pass if settings.redis_pass else None, ssl=bool(settings.redis_pass), decode_responses=True
+            host=settings.redis_host,
+            port=settings.redis_port,
+            password=settings.redis_pass if settings.redis_pass else None,
+            ssl=bool(settings.redis_pass),
+            decode_responses=True,
         )
     if redis_manager.auth_client is None:
         redis_manager.auth_client = redis.Redis(
@@ -32,7 +36,7 @@ async def startup_redis_client():
 async def shutdown_redis_client():
     """Close the redis client on shutdown."""
     if redis_manager.client:
-        await redis_manager.client.close()
+        await redis_manager.client.aclose()
         redis_manager.client = None
 
 
@@ -46,7 +50,7 @@ def get_redis_client() -> redis.client.Redis:
 async def shutdown_auth_redis_client():
     """Close the auth_redis client on shutdown."""
     if redis_manager.auth_client:
-        await redis_manager.auth_client.close()
+        await redis_manager.auth_client.aclose()
         redis_manager.auth_client = None
 
 

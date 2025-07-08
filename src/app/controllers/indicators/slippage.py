@@ -71,7 +71,6 @@ def aggregate(exchanges_data, args, params):
             result.append(result_data)
 
         start_time += interval
-
     return result
 
 

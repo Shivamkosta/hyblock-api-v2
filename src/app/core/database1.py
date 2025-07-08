@@ -21,7 +21,7 @@ async def startup_db_client():
 async def shutdown_db_client():
     """Close the database client on shutdown."""
     if db_manager.client:
-        db_manager.client.close()
+        db_manager.client.aclose()
         db_manager.client = None
 
 

@@ -65,7 +65,7 @@ class LiquidationLevelRequest(CoinExchangeModel):
     def check_timestamp(cls, value: int | None, values: ValidationInfo):
         # Convert empty value to the current timestamp
         if value in (None, ""):
-            value = int(date_floor(datetime.now().timestamp(), 2).timestamp()) - 60
+            value = int(date_floor(datetime.now(timezone.utc).timestamp(), 2).timestamp()) - 60
 
         current_time = int(datetime.now(timezone.utc).timestamp())
 
