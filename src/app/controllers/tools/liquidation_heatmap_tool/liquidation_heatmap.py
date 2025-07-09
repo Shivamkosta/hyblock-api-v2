@@ -82,12 +82,11 @@ async def network_calls():
 
 async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resources: Resources):
     args["timeframe"] = LOOKBACK_MAPPER[args["lookback"]]
-    args["timeframe"] = LOOKBACK_MAPPER[args["lookback"]]
     args["endTime"] = datetime.fromtimestamp(args["timestamp"], tz=timezone.utc)
     args["startTime"] = find_start_time(args["endTime"], args)
     args["endTime"] = int(args["endTime"].timestamp())
     args["startTime"] = int(args["startTime"].timestamp())
-    args["interval"] = (INTERVALS[args["timeframe"]],)
+    args["interval"] = INTERVALS[args["timeframe"]]
     args["outer_keys"] = args.get("outer_keys") or ["d"]
     args["timelist"] = get_time_list({"startTime": args["startTime"], "endTime": args["endTime"], "interval": INTERVALS[args["timeframe"]]})
 

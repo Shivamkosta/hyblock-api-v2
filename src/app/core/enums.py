@@ -136,6 +136,7 @@ class Lookback(CaseInsensitiveStrEnum):
     SIX_MON = "6m"
     ONE_YEAR = "1y"
     TWO_YEAR = "2y"
+    THREE_DAY = "3d"
 
 
 class Scaling(CaseInsensitiveStrEnum):
