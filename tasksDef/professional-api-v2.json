@@ -82,6 +82,10 @@
                 {
                     "name": "BASE_URL",
                     "value": "$BASE_URL"
+                },
+                {
+                    "name": "PRODUCTS_BASE_URL",
+                    "value": "$PRODUCTS_BASE_URL"
                 }
             ],
             "environmentFiles": [],
