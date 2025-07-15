@@ -17,7 +17,7 @@ async def get_data(params):
 
         query_params = {"coin": coin, "lookback": lookback, "exchange": exchange, "profileType": profile_type}
 
-        async with aiohttp.ClientSession() as session, session.get(settings.oi_tool_url, params=query_params) as response:
+        async with aiohttp.ClientSession() as session, session.get(f"{settings.products_base_url}/oiprofile/v2/professional-api-v2", params=query_params) as response:
             if response.status != OK:
                 raise HTTPException(status_code=response.status, detail="Failed to fetch data from Profiles API")
             data = await response.json()
