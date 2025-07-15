@@ -55,7 +55,6 @@ def prepare_bucket_list(start_bucket, end_bucket, args):
     bucket_size = args["bucketSize"]
     round_cnt = args["roundCnt2"]
     bucket_range = 10000
-    # Round bounds
     lowest = round_down(start_bucket, bucket_size)
     highest = round_up(end_bucket, bucket_size)
     bucket_list = []
@@ -67,8 +66,8 @@ def prepare_bucket_list(start_bucket, end_bucket, args):
         bucket_list.append(round(temp, round_cnt))
         temp -= bucket_size
         i += 1
-        # with open("bucket_list.txt", "w") as file:
-        #     file.write("\n".join(str(x) for x in bucketList))
+    # with open("bucketlist.txt", "w") as file:
+    #     file.write("\n".join(str(x) for x in bucket_list))
     return bucket_list
 
 
@@ -134,16 +133,19 @@ def adjust_extremes(low_coeff, high_coeff, highest_y, lowest_y):
 
 
 def find_bucket_index(arr, target, bucket_size):
-    low, high = 0, len(arr) - 1
+    low = 0
+    high = len(arr) - 1
+    result_index = 0
+
     while low <= high:
-        mid = (low + high) // 2
-        if arr[mid] < target < (arr[mid] + bucket_size):
-            return mid
-        elif target > arr[mid]:
-            high = mid - 1
-        else:
+        mid = low + (high - low) // 2
+        if arr[mid] >= target:
+            result_index = mid
             low = mid + 1
-    return -1
+        else:
+            high = mid - 1
+
+    return result_index + 1
 
 
 def transform_trade_data(trade_list):

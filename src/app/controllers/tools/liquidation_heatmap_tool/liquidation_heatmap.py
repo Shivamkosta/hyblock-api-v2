@@ -89,7 +89,6 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
     args["interval"] = INTERVALS[args["timeframe"]]
     args["outer_keys"] = args.get("outer_keys") or ["d"]
     args["timelist"] = get_time_list({"startTime": args["startTime"], "endTime": args["endTime"], "interval": INTERVALS[args["timeframe"]]})
-
     exchanges = args["exchange"].split(",")
     exchange_symbol_map = {exchange.strip(): get_symbol(exchange.strip(), args.get("coin")) for exchange in exchanges}
     args["symbol_map"] = exchange_symbol_map
@@ -114,7 +113,6 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
             args["ohlcgraph_trade_data"] = trade_data[trade_data_index]
         trade_data[trade_data_index]["exchange_x_index"] = 0
         trade_data[trade_data_index]["exchange"] = exchange
-
         liq_type_arr = [
             *sorted(
                 LIQ_CONFIG[args["coin"]][exchange]["long"].keys(),
@@ -131,13 +129,13 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
         )
         highest_y = max(highest_y, temp_highest_y)
         lowest_y = min(lowest_y, temp_lowest_y)
-        highest_coeff = max(highest_coeff, LIQ_CONFIG[args["coin"]][exchange]["short"][liq_type_arr[4]])  # short_coeff_list
-        lowest_coeff = min(lowest_coeff, LIQ_CONFIG[args["coin"]][exchange]["long"][liq_type_arr[4]])  # long_coeff_list
+        highest_coeff = max(highest_coeff, LIQ_CONFIG[args["coin"]]["binance"]["short"][liq_type_arr[4]])  # short_coeff_list
+        lowest_coeff = min(lowest_coeff, LIQ_CONFIG[args["coin"]]["binance"]["long"][liq_type_arr[4]])  # long_coeff_list
+
         for data in trade_data:
             if float_length == 0:
                 _min_val = max(data["data"]["low"])
                 float_length = len(str(_min_val).split(".")[1]) if "." in str(_min_val) else 1
-
             _global_lowest_of_low = min(min(data["data"]["low"]) * lowest_coeff, _global_lowest_of_low)
             _global_highest_of_high = max(_global_highest_of_high, max(data["data"]["high"]) * highest_coeff)
             if ohlcgraph == exchange:
@@ -157,7 +155,6 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
         if data["exchange"] == args["ohlcgraph"]:
             trade_data[i], trade_data[-1] = trade_data[-1], trade_data[i]
             break
-
     high_price, low_price = adjust_extremes(lowest_coeff, highest_coeff, highest_y, lowest_y)
     if args["coin"] in ["eth", "btc"]:
         startBucket = round(int(low_price * 0.97) / args["bucketSize"]) * args["bucketSize"]  # priceBucketSize
