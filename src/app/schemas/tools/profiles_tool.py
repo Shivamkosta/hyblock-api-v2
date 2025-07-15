@@ -1,0 +1,68 @@
+from typing import Generic, TypeVar
+
+from fastapi import Query
+from pydantic import BaseModel, ConfigDict, Field
+
+from src.app.core.enums import Lookback_Oi_Profile, Precision, ProfilesType
+from src.app.schemas.common.base_request import CoinExchangeModel
+
+# A generic type variable for profile type
+T = TypeVar("T")
+
+
+# Request Schema
+class BaseProfileRequest(CoinExchangeModel, Generic[T]):
+    exchange: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
+        )
+    )
+    lookback: Lookback_Oi_Profile = Field(Query("d", description="Please select the valid lookback."))
+    profileType: T = Field(Query(..., description="Please select the valid profile type."))
+    precision: Precision = Field(Query("0", description="Please select the precision."))
+
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+
+
+class ProfilesToolRequest(BaseProfileRequest[ProfilesType]):
+    pass
+
+
+class ProfileTool(BaseModel):
+    price: float
+    size: float
+
+    model_config = ConfigDict(json_schema_extra={"example": {"price": 108940.6, "size": 1524800}})
+
+
+class ProfileMetadata(BaseModel):
+    exchanges: list[str]
+
+    model_config = ConfigDict(json_schema_extra={"example": {"exchanges": ["binancestable"]}})
+
+
+class ProfileToolResponse(BaseModel):
+    currentPrice: float
+    startDate: int
+    endDate: int
+    data: list[ProfileTool]
+    metadata: ProfileMetadata
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {"currentPrice": 118437.7, "startDate": 1752105600, "endDate": 1752227640, "data": [{"price": 108940.6, "size": 1524800}], "metadata": {"exchanges": ["binancestable"]}}
+        }
+    )
+
+
+class ProfileToolResponseWrapper(BaseModel):
+    data: ProfileToolResponse
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "data": {"currentPrice": 118437.7, "startDate": 1752105600, "endDate": 1752227640, "data": [{"price": 107514.9, "size": 1524800}], "metadata": {"exchanges": ["binancestable"]}}
+            }
+        }
+    )
