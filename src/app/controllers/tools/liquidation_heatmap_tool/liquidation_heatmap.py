@@ -76,7 +76,7 @@ def get_redis_keys(args):
     return key, key + "lock"
 
 
-async def network_calls():
+async def get_coefficient():
     return await asyncio.gather(fetch_config(), startup_redis_client())
 
 
@@ -89,10 +89,8 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
     args["interval"] = INTERVALS[args["timeframe"]]
     args["outer_keys"] = args.get("outer_keys") or ["d"]
     args["timelist"] = get_time_list({"startTime": args["startTime"], "endTime": args["endTime"], "interval": INTERVALS[args["timeframe"]]})
-
     exchanges = args["exchange"].split(",")
     exchange_symbol_map = {exchange.strip(): get_symbol(exchange.strip(), args.get("coin")) for exchange in exchanges}
-
     args["symbol_map"] = exchange_symbol_map
     trade_data = await asyncio.gather(*[get_trade_data({**args, "exchange": exchange, "symbol": symbol}, background_tasks, resources, "heatmap") for exchange, symbol in exchange_symbol_map.items()])
     for data in trade_data:
@@ -105,14 +103,16 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
     lowest_y = float("inf")
     highest_coeff = 0
     lowest_coeff = 1
-
+    _global_lowest_of_low = float("inf")
+    _global_highest_of_high = float("-inf")
+    _open_val = 0
+    float_length = 0
     ohlcgraph = {"binancestable": "binance", "bybitcoinmargin": "bybit"}.get(args.get("ohlcgraph"), args.get("ohlcgraph"))
     for exchange in exchanges:
         if ohlcgraph == exchange:
             args["ohlcgraph_trade_data"] = trade_data[trade_data_index]
         trade_data[trade_data_index]["exchange_x_index"] = 0
         trade_data[trade_data_index]["exchange"] = exchange
-
         liq_type_arr = [
             *sorted(
                 LIQ_CONFIG[args["coin"]][exchange]["long"].keys(),
@@ -121,37 +121,48 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
             ),
         ]
         trade_data[trade_data_index]["liq_type_arr"] = liq_type_arr
-        lowest_x = min(lowest_x, trade_data[trade_data_index]["data"]["x"][1])
-        highest_x = max(highest_x, trade_data[trade_data_index]["data"]["x"][-1])
+        lowest_x = min(lowest_x, trade_data[trade_data_index]["data"]["x"][0])  # _min_timestamp    match
+        highest_x = max(highest_x, trade_data[trade_data_index]["data"]["x"][-1])  # _max_timestamp match
+
         temp_highest_y, temp_lowest_y = find_extreme_highs_lows(
             trade_data,
         )
         highest_y = max(highest_y, temp_highest_y)
         lowest_y = min(lowest_y, temp_lowest_y)
-        highest_coeff = max(highest_coeff, LIQ_CONFIG[args["coin"]][exchange]["short"][liq_type_arr[4]])
-        lowest_coeff = min(lowest_coeff, LIQ_CONFIG[args["coin"]][exchange]["long"][liq_type_arr[4]])
+        highest_coeff = max(highest_coeff, LIQ_CONFIG[args["coin"]]["binance"]["short"][liq_type_arr[4]])  # short_coeff_list
+        lowest_coeff = min(lowest_coeff, LIQ_CONFIG[args["coin"]]["binance"]["long"][liq_type_arr[4]])  # long_coeff_list
+
+        for data in trade_data:
+            if float_length == 0:
+                _min_val = max(data["data"]["low"])
+                float_length = len(str(_min_val).split(".")[1]) if "." in str(_min_val) else 1
+            _global_lowest_of_low = min(min(data["data"]["low"]) * lowest_coeff, _global_lowest_of_low)
+            _global_highest_of_high = max(_global_highest_of_high, max(data["data"]["high"]) * highest_coeff)
+            if ohlcgraph == exchange:
+                _open_val = data["data"]["open"][0]
+
         trade_data_index = trade_data_index + 1
-    args["highest_y"] = highest_y
-    args["lowest_y"] = lowest_y
+    args["highest_y"] = _global_highest_of_high  # _global_highest_of_high
+    args["lowest_y"] = _global_lowest_of_low  # _global_lowest_of_low
     if args["coin"] in ["eth", "btc"]:
         args["bucketSize"] = bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"]
     else:
         await get_bucket_size(args, bucket_config, LIQ_CONFIG, resources)
-        args["roundCnt2"] = args["roundCnt"] + 1
-    add_liquidation_values(trade_data, args, LIQ_CONFIG)
+    args["roundCnt2"] = float_length + 2
+    add_liquidation_values(trade_data, args, LIQ_CONFIG)  # find ll, sl
+
     for i, data in enumerate(trade_data):
         if data["exchange"] == args["ohlcgraph"]:
             trade_data[i], trade_data[-1] = trade_data[-1], trade_data[i]
             break
-
-    # adjusting highest high and lowest low to have some space on top and bottom
     high_price, low_price = adjust_extremes(lowest_coeff, highest_coeff, highest_y, lowest_y)
     if args["coin"] in ["eth", "btc"]:
-        startBucket = round(int(low_price * 0.97) / args["bucketSize"]) * args["bucketSize"]
+        startBucket = round(int(low_price * 0.97) / args["bucketSize"]) * args["bucketSize"]  # priceBucketSize
         endBucket = round(int(high_price * 1.03) / args["bucketSize"]) * args["bucketSize"]
     else:
         startBucket = round(low_price * 0.97, args["roundCnt2"])
         endBucket = round(high_price * 1.03, args["roundCnt2"])
+
     args["resultant_x"] = list(range(lowest_x, highest_x + 60, 60))
     args["resultant_y"] = prepare_bucket_list(startBucket, endBucket, args)
     if len(args["resultant_y"]) == 0:
@@ -183,10 +194,12 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
 
     timestamp = args["resultant_x"][-1]
     decimal_place = find_precision(args) + 1
+
     result = [
         {"timestamp": timestamp, "startingPrice": price, "endingPrice": round(price + args["bucketSize"], decimal_place), "size": 0, "side": "short" if i <= last_candle_low_index else "long"}
         for i, price in enumerate(args["resultant_y"])
     ]
+
     next_greater_index = [len(args["ohlcgraph_trade_data"]["data"]["high"]) - 1] * len(args["ohlcgraph_trade_data"]["data"]["high"])
     mark_candle_with_respective_ohlc_candle(trade_data, args)
     find_candle_intersecting_candle_index(args["ohlcgraph_trade_data"]["data"], next_greater_index, "sv")
@@ -194,6 +207,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
     next_greater_index = [len(args["ohlcgraph_trade_data"]["data"]["high"]) - 1] * len(args["ohlcgraph_trade_data"]["data"]["high"])
     find_candle_intersecting_candle_index(args["ohlcgraph_trade_data"]["data"], next_greater_index, "lv")
     find_level_intersecting_candle_index(trade_data, next_greater_index, "long", args, result)
+
     if args.get("redis_key"):
         duration = get_expiry_duration_sec(args)
         redis = resources.redis
@@ -205,7 +219,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     try:
         background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
-        resp = await network_calls()
+        resp = await get_coefficient()
         LIQ_CONFIG = resp[0]["backend_config"]["liq_config"]
         bucket_config = resp[0]["backend_config"]["bucket_config"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3), "buyVolume": ("$sum", 5), "sellVolume": ("$sum", 6)}

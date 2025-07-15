@@ -30,17 +30,45 @@ def find_start_time(end_datetime, args):
     return None
 
 
-def prepare_bucket_list(startBucket, endBucket, args):
-    bucketList = []
-    coin = args.get("coin")
-    while endBucket >= startBucket:
-        if endBucket <= startBucket:
-            bucketList.append(startBucket)
-            break
-        bucketList.append(endBucket)
-        endBucket = endBucket - args["bucketSize"] if coin in ["btc", "eth"] else round(endBucket - args["bucketSize"], args["roundCnt2"])
+def round_down(number, nearest):
+    return number - (number % nearest)
 
-    return bucketList
+
+def round_up(number, nearest):
+    return number - (number % nearest) + nearest
+
+
+def prepare_bucket_list(start_bucket, end_bucket, args):
+    """
+    Generate a descending list of price buckets between rounded high and low bounds.
+
+    Parameters:
+        start_bucket (float): The lowest observed value.
+        end_bucket (float): The highest observed value.
+        args (dict): Configuration dictionary containing:
+            - 'bucketSize' (float): Size of each bucket step.
+            - 'roundCnt2' (int): Decimal precision for rounding.
+
+    Returns:
+        list[float]: List of bucket values from high to low.
+    """
+    bucket_size = args["bucketSize"]
+    round_cnt = args["roundCnt2"]
+    bucket_range = 10000
+    lowest = round_down(start_bucket, bucket_size)
+    highest = round_up(end_bucket, bucket_size)
+    bucket_list = []
+    i = 0
+    temp = highest
+    while temp >= lowest:
+        if i > bucket_range:
+            return []
+        bucket_list.append(round(temp, round_cnt))
+        temp -= bucket_size
+        i += 1
+    # with open("bucketlist.txt", "w") as file:
+    #     file.write("\n".join(str(x) for x in bucket_list))
+    return bucket_list
 
 
 def calculate_alt_bucket_sizes(args):
@@ -105,16 +133,19 @@ def adjust_extremes(low_coeff, high_coeff, highest_y, lowest_y):
 
 
 def find_bucket_index(arr, target, bucket_size):
-    low, high = 0, len(arr) - 1
+    low = 0
+    high = len(arr) - 1
+    result_index = 0
+
     while low <= high:
-        mid = (low + high) // 2
-        if arr[mid] < target < (arr[mid] + bucket_size):
-            return mid
-        elif target > arr[mid]:
-            high = mid - 1
-        else:
+        mid = low + (high - low) // 2
+        if arr[mid] >= target:
+            result_index = mid
             low = mid + 1
-    return -1
+        else:
+            high = mid - 1
+
+    return result_index + 1
 
 
 def transform_trade_data(trade_list):
