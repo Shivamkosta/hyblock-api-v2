@@ -28,83 +28,51 @@ def custom_openapi(app):
         description=app.description,
         routes=app.routes,
     )
-    openapi_schema["components"]["schemas"].update({
-        "ErrorDetail": {
-            "type": "object",
-            "properties": {
-                "error_code": {"type": "string"},
-                "message": {"type": "string"}
-            },
-            "required": ["error_code", "message"]
-        },
-        "ErrorResponse": {
-            "type": "object",
-            "properties": {
-                "detail": {"$ref": "#/components/schemas/ErrorDetail"}
-            },
-            "required": ["detail"]
+    openapi_schema["components"]["schemas"].update(
+        {
+            "ErrorDetail": {"type": "object", "properties": {"error_code": {"type": "string"}, "message": {"type": "string"}}, "required": ["error_code", "message"]},
+            "ErrorResponse": {"type": "object", "properties": {"detail": {"$ref": "#/components/schemas/ErrorDetail"}}, "required": ["detail"]},
         }
-    })
+    )
     # Define detailed global responses
     global_responses = {
         "400": {
             "description": "Bad Request – invalid or missing input",
-            "content": {
-                "application/json": {
-                    "schema": {"$ref": "#/components/schemas/ErrorResponse"},
-                    "example": {"detail": {"error_code": "BAD_REQUEST", "message": "endpoint_name is missing"}}
-                }
-            }
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}, "example": {"detail": {"error_code": "BAD_REQUEST", "message": "endpoint_name is missing"}}}},
         },
         "401": {
             "description": "Authentication error. Possible codes:\n"
-                           "- INVALID_API_KEY: Unauthorized: Invalid API key\n"
-                           "- TOKEN_EXPIRED: Unauthorized: Token expired\n"
-                           "- MISSING_API_KEY: Unauthorized: Missing api key\n"
-                           "- INVALID_TOKEN: Unauthorized: Invalid token",
+            "- INVALID_API_KEY: Unauthorized: Invalid API key\n"
+            "- TOKEN_EXPIRED: Unauthorized: Token expired\n"
+            "- MISSING_API_KEY: Unauthorized: Missing api key\n"
+            "- INVALID_TOKEN: Unauthorized: Invalid token",
             "content": {
-                "application/json": {
-                    "schema": {"$ref": "#/components/schemas/ErrorResponse"},
-                    "example": {"detail": {"error_code": "TOKEN_EXPIRED", "message": "Unauthorized: Token expired"}}
-                }
-            }
+                "application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}, "example": {"detail": {"error_code": "TOKEN_EXPIRED", "message": "Unauthorized: Token expired"}}}
+            },
         },
         "403": {
             "description": "Forbidden – User not authorized",
             "content": {
                 "application/json": {
                     "schema": {"$ref": "#/components/schemas/ErrorResponse"},
-                    "example": {"detail": {"error_code": "SUBSCRIPTION_EXPIRED", "message": "Unauthorized: Your subscription has expired. Please upgrade or renew."}}
+                    "example": {"detail": {"error_code": "SUBSCRIPTION_EXPIRED", "message": "Unauthorized: Your subscription has expired. Please upgrade or renew."}},
                 }
-            }
+            },
         },
         "422": {
             "description": "Invalid input format",
-            "content": {
-                "application/json": {
-                    "schema": {"$ref": "#/components/schemas/ErrorResponse"},
-                    "example": {"detail": {"error_code": "INVALID_INPUT", "message": "Invalid coin: btcsd."}}
-                }
-            }
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}, "example": {"detail": {"error_code": "INVALID_INPUT", "message": "Invalid coin: btcsd."}}}},
         },
         "429": {
             "description": "Too many requests",
-            "content": {
-                "application/json": {
-                    "schema": {"$ref": "#/components/schemas/ErrorResponse"},
-                    "example": {"detail": {"error_code": "TOO_MANY_REQUESTS", "message": "Too many requests!"}}
-                }
-            }
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}, "example": {"detail": {"error_code": "TOO_MANY_REQUESTS", "message": "Too many requests!"}}}},
         },
         "500": {
             "description": "Internal Server Error",
             "content": {
-                "application/json": {
-                    "schema": {"$ref": "#/components/schemas/ErrorResponse"},
-                    "example": {"detail": {"error_code": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error"}}
-                }
-            }
-        }
+                "application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}, "example": {"detail": {"error_code": "INTERNAL_SERVER_ERROR", "message": "Internal Server Error"}}}
+            },
+        },
     }
     openapi_schema["components"]["securitySchemes"] = {
         "OAuth2ClientCredentials": {

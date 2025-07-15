@@ -48,3 +48,23 @@ def round_down_timestamp(timestamp_in_second=None, timeframe="1m") -> int:
         current_timestamp = get_utc_date().replace(second=0, microsecond=0).timestamp()
         return int(current_timestamp - (current_timestamp % INTERVALS[timeframe]))
     return int(timestamp_in_second - (timestamp_in_second % INTERVALS[timeframe]))
+
+
+def convert_to_unix_seconds(date_str: str) -> int:
+    """
+    Converts a date string in the format '11 Jul 2025 09:45 (UTC)'
+    to a Unix timestamp in seconds.
+
+    Args:
+        date_str (str): Date string to convert.
+
+    Returns:
+        int: Unix timestamp in seconds.
+    """
+    try:
+        clean_str = date_str.replace(" (UTC)", "")
+        dt = datetime.strptime(clean_str, "%d %b %Y %H:%M")
+        dt = dt.replace(tzinfo=timezone.utc)
+        return int(dt.timestamp())
+    except ValueError as e:
+        raise ValueError(f"Invalid date format: {date_str}. Expected 'dd Mon yyyy HH:MM (UTC)'.") from e

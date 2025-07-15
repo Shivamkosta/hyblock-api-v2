@@ -161,6 +161,22 @@ class ProfileType_Volume(CaseInsensitiveStrEnum):
     VOLUME_DELTA = "volumedelta"
 
 
+class ProfilesType(CaseInsensitiveStrEnum):
+    NET_LONGS = "netLongs"
+    NET_SHORTS = "netShorts"
+    NET_LONG_SHORT_DELTA = "netLongShortDelta"
+
+    OI_DELTA = "oiDelta"
+    OPEN_POSITION = "oiDeltaOpen"
+
+    BUY_SELL = "buySell"
+    VOLUME = "volume"
+    VOLUME_DELTA = "volumeDelta"
+
+    LIQUIDATION = "liquidation"
+    LIQUIDATION_DELTA = "liquidationDelta"
+
+
 class Precision(CaseInsensitiveStrEnum):
     ZERO = "0"
     ONE = "1"

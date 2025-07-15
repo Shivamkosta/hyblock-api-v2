@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     professional_api_queue_name: str
     amazon_auth_url: str
     base_url: str
+    products_base_url: str
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", case_sensitive=False)
 
     def __init__(self, **kwargs):
