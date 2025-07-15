@@ -1,4 +1,4 @@
-import httpx
+import aiohttp
 from fastapi import HTTPException
 
 from src.app.core.config import settings
@@ -17,13 +17,10 @@ async def get_data(params):
 
         query_params = {"coin": coin, "lookback": lookback, "exchange": exchange, "profileType": profile_type}
 
-        async with httpx.AsyncClient() as client:
-            response = await client.get(settings.oi_tool_url, params=query_params)
-
-        if response.status_code != OK:
-            raise HTTPException(status_code=response.status_code, detail="Failed to fetch data from Profiles API")
-
-        data = response.json()
+        async with aiohttp.ClientSession() as session, session.get(settings.oi_tool_url, params=query_params) as response:
+            if response.status != OK:
+                raise HTTPException(status_code=response.status, detail="Failed to fetch data from Profiles API")
+            data = await response.json()
         try:
             traces = data["data"]["traces"]
             if not traces:
