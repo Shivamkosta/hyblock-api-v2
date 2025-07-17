@@ -1,4 +1,4 @@
-from typing import Generic, TypeVar
+from typing import Generic, Optional, TypeVar
 
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -31,7 +31,7 @@ class ProfilesToolRequest(BaseProfileRequest[ProfilesType]):
 
 class ProfileTool(BaseModel):
     price: float
-    size: float
+    size: Optional[float]
 
     model_config = ConfigDict(json_schema_extra={"example": {"price": 108940.6, "size": 1524800}})
 
