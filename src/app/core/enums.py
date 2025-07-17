@@ -144,11 +144,24 @@ class Scaling(CaseInsensitiveStrEnum):
     MAX = "max"
 
 
+# class Lookback_Oi_Profile(CaseInsensitiveStrEnum):
+#     DAY = "d"
+#     MONTH = "mo"
+#     WEEK = "w"
+#     QTR = "qtr"
+
+
 class Lookback_Oi_Profile(CaseInsensitiveStrEnum):
-    DAY = "d"
-    MONTH = "mo"
-    WEEK = "w"
-    QTR = "qtr"
+    D = "d"
+    D1 = "1d"
+    W = "w"
+    D7 = "7d"
+    M = "m"
+    D30 = "30d"
+    Q = "qtr"
+    D90 = "90d"
+    Y = "y"
+    D365 = "365d"
 
 
 class ProfileType_OI(CaseInsensitiveStrEnum):

@@ -18,7 +18,7 @@ class BaseProfileRequest(CoinExchangeModel, Generic[T]):
             description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
         )
     )
-    lookback: Lookback_Oi_Profile = Field(Query("d", description="Please select the valid lookback."))
+    lookback: Lookback_Oi_Profile = Field(Query("1d", description="Please select the valid lookback."))
     profileType: T = Field(Query(..., description="Please select the valid profile type."))
     precision: Precision = Field(Query("0", description="Please select the precision."))
 
