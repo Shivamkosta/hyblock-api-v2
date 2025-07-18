@@ -109,6 +109,7 @@ def validate_market_types(params: BaseModel, exchange_list: list[str]) -> None:
     if hasattr(params, "marketTypes"):
         for exchange in exchange_list:
             if exchange not in MARKET_TYPE[params.marketTypes.value]:
+                exchange = exchange_mapping.get(exchange, exchange)
                 raise_http_exception(
                     status_code=422,
                     error_code="INVALID_INPUT",
