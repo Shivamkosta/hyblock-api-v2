@@ -26,6 +26,12 @@ class LiquidationLevelsRequest(BaseRequestModel):
 
 
 class LiquidationLevelsDeltaCountAndSizeRequest(BaseRequestModel):
+    exchange: str = Field(
+        Query(
+            default=...,
+            description="Please enter the valid exchange, you can enter single. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
+        )
+    )
     anchor: Anchor = Field(
         Query(
             default="1d",

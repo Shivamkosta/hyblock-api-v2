@@ -26,7 +26,6 @@ from src.app.api.v2.endpoints.indicators.toc_pr import participation_ratio_route
 from src.app.api.v2.endpoints.indicators.top_trader_avgerage_leverage import average_leverage_delta_router, average_leverage_used_router
 from src.app.api.v2.endpoints.indicators.toptrader import anchored_top_trader_acc_router, anchored_top_trader_pos_router, top_trader_acc_router, top_trader_pos_router
 from src.app.api.v2.endpoints.indicators.trader_sentiment_gap import trader_sentiment_gap_router
-from src.app.api.v2.endpoints.indicators.trollbox import trollbox_router
 from src.app.api.v2.endpoints.indicators.true_retail_long_short import true_retail_long_short_router
 from src.app.api.v2.endpoints.indicators.user_bot_ratio import user_bot_ratio_router
 from src.app.api.v2.endpoints.indicators.wbtc_mint_burn import wbtc_mint_burn_router
@@ -95,7 +94,7 @@ router.include_router(premium_p2p_router, prefix="/stablecoinPremiumP2P", tags=[
 router.include_router(leaderboard_notional_router, prefix="/leaderboardNotionalProfit", tags=["Sentiment"])
 router.include_router(leaderboard_roe_router, prefix="/leaderboardROEProfit", tags=["Sentiment"])
 router.include_router(wbtc_mint_burn_router, prefix="/wbtcMintBurn", tags=["Sentiment"])
-router.include_router(trollbox_router, prefix="/trollbox", tags=["Sentiment"])
+# router.include_router(trollbox_router, prefix="/trollbox", tags=["Sentiment"])
 
 
 router.include_router(global_accounts_router, prefix="/globalAccounts", tags=["Longs & Shorts"])
