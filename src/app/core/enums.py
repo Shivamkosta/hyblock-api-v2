@@ -151,7 +151,7 @@ class Scaling(CaseInsensitiveStrEnum):
 #     QTR = "qtr"
 
 
-class Lookback_Oi_Profile(CaseInsensitiveStrEnum):
+class LookbackOiProfile(CaseInsensitiveStrEnum):
     D = "d"
     D1 = "1d"
     W = "w"

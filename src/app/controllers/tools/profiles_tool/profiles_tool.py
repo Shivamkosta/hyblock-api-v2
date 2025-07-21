@@ -23,16 +23,28 @@ async def get_data(params):
             data = await response.json()
         try:
             traces = data["data"]["traces"]
-            if not traces:
-                raise HTTPException(status_code=502, detail="Empty traces from Profiles API")
             trace_data = traces[0]
+            if not trace_data["price"]:
+                return {
+                    "data": {
+                        "currentPrice": 0.0,
+                        "startDate": convert_to_unix_seconds(data["data"]["startDate"]),
+                        "endDate": convert_to_unix_seconds(data["data"]["lastUpdated"]),
+                        "data": [],
+                        "metadata": {"exchanges": ["binancestable"] if params.exchange[0] == "binance" else params.exchange},
+                    }
+                }
             x_list = trace_data["x"]
             y_list = trace_data["y"]
             price = trace_data["price"]
         except (KeyError, IndexError):
             raise HTTPException(status_code=502, detail="Invalid response structure from Profiles API")
 
-        price_size_list = [{"price": x, "size": y} for x, y in zip(x_list, y_list)]
+        if profile_type in ["buySell", "liquidation"]:
+            y2_list = trace_data["y2"]
+            price_size_list = [{"price": x, "size": y, "size1": y2} for x, y, y2 in zip(x_list, y_list, y2_list)]
+        else:
+            price_size_list = [{"price": x, "size": y} for x, y in zip(x_list, y_list)]
 
         return {
             "data": {
