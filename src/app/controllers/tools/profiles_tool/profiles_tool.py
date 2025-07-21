@@ -32,7 +32,11 @@ async def get_data(params):
         except (KeyError, IndexError):
             raise HTTPException(status_code=502, detail="Invalid response structure from Profiles API")
 
-        price_size_list = [{"price": x, "size": y} for x, y in zip(x_list, y_list)]
+        if profile_type in ["buySell", "liquidation"]:
+            y2_list = trace_data["y2"]
+            price_size_list = [{"price": x, "size": y, "size1": y2} for x, y, y2 in zip(x_list, y_list, y2_list)]
+        else:
+            price_size_list = [{"price": x, "size": y} for x, y in zip(x_list, y_list)]
 
         return {
             "data": {

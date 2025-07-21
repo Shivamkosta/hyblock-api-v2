@@ -15,6 +15,7 @@ def create_profile_handler(router: APIRouter, request_model: type(BaseModel), su
         "",
         status_code=status.HTTP_200_OK,
         response_model=ProfileToolResponseWrapper,
+        response_model_exclude_none=True,
         summary=summary,
         description=description,
         response_description="Request was successful",
