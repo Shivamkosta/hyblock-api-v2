@@ -2,26 +2,26 @@ import asyncio
 import json
 from datetime import datetime, timezone
 
-from aiohttp import ClientSession
 from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.controllers.indicators.klines import trade_data as get_trade_data
 from src.app.controllers.tools.liquidation_heatmap_tool.utils.util import (
     add_liquidation_values,
     adjust_extremes,
+    fetch_config,
     find_candle_intersecting_candle_index,
     find_extreme_highs_lows,
     find_level_intersecting_candle_index,
     find_precision,
     find_start_time,
-    get_bucket_size,
+    generate_bucket_list,
+    get_bucket_sizes,
+    get_coefficient,
+    get_expiry_duration_sec,
     mark_candle_with_respective_ohlc_candle,
-    prepare_bucket_list,
     transform_trade_data,
 )
-from src.app.core.config import settings
 from src.app.core.constants import INTERVALS, LOOKBACK_MAPPER, exchange_mapping
-from src.app.core.redis1 import startup_redis_client
 from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -29,58 +29,7 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.time_helper import get_time_list
 
 
-def get_expiry_duration_sec(args):
-    current_timestamp = datetime.now(timezone.utc).timestamp()
-    next_timestamp = (current_timestamp - (current_timestamp % INTERVALS[LOOKBACK_MAPPER[args["lookback"]]])) + INTERVALS[LOOKBACK_MAPPER[args["lookback"]]]
-    return int(next_timestamp - current_timestamp)
-
-
-async def fetch_config():
-    async with (
-        ClientSession() as session,
-        session.get(f"{settings.coin_list_url}?toolId=liquidationHeatmaptool") as response,
-    ):
-        return await response.json()
-
-
-async def get_from_cache(args, event, resources: Resources):
-    FIVE = 5
-    if len(args["leverage"]) == FIVE and event["queryStringParameters"].get("timestamp") is None:
-        key, lock_key = get_redis_keys(args)
-        args["redis_key"] = key
-        redis = resources.redis
-
-        # Use asyncio.gather to parallelize getting cached data and lock TTL
-        cached_data, lock_duration = await asyncio.gather(redis.get(key), redis.ttl(lock_key))
-        # Return cached data if it exists
-        if cached_data:
-            return json.loads(cached_data)
-        # If lock is not set (-2 means no key, -1 means no expiration)
-        if lock_duration in [-2, -1]:
-            # Set a lock for 8 seconds to prevent concurrent calculations
-            await redis.set(name=lock_key, value="", ex=8)
-            return None
-        else:
-            # Wait for the calculation to complete
-            await asyncio.sleep(lock_duration + 2)
-            # Re-check the cache after waiting
-            cached_data = await redis.get(key)
-            return json.loads(cached_data) if cached_data else None
-    else:
-        # we are only caching those req which does not have timestamp (current time) and have all the leverage
-        return None
-
-
-def get_redis_keys(args):
-    key = f"{''.join(sorted(args['exchanges']))}_{args['coin']}_{args['lookback']}_{args['scaling']}_{args['ohlcgraph']}"
-    return key, key + "lock"
-
-
-async def get_coefficient():
-    return await asyncio.gather(fetch_config(), startup_redis_client())
-
-
-async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resources: Resources):
+async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
     args["timeframe"] = LOOKBACK_MAPPER[args["lookback"]]
     args["endTime"] = datetime.fromtimestamp(args["timestamp"], tz=timezone.utc)
     args["startTime"] = find_start_time(args["endTime"], args)
@@ -90,6 +39,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
     args["outer_keys"] = args.get("outer_keys") or ["d"]
     args["timelist"] = get_time_list({"startTime": args["startTime"], "endTime": args["endTime"], "interval": INTERVALS[args["timeframe"]]})
     exchanges = args["exchange"].split(",")
+    backend_config = await fetch_config()
     exchange_symbol_map = {exchange.strip(): get_symbol(exchange.strip(), args.get("coin")) for exchange in exchanges}
     args["symbol_map"] = exchange_symbol_map
     trade_data = await asyncio.gather(*[get_trade_data({**args, "exchange": exchange, "symbol": symbol}, background_tasks, resources, "heatmap") for exchange, symbol in exchange_symbol_map.items()])
@@ -144,10 +94,11 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
         trade_data_index = trade_data_index + 1
     args["highest_y"] = _global_highest_of_high  # _global_highest_of_high
     args["lowest_y"] = _global_lowest_of_low  # _global_lowest_of_low
-    if args["coin"] in ["eth", "btc"]:
-        args["bucketSize"] = bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"]
-    else:
-        await get_bucket_size(args, bucket_config, LIQ_CONFIG, resources)
+
+    priceBucketSize = await get_bucket_sizes(args, backend_config, _global_lowest_of_low, _global_highest_of_high, float_length, resources)
+    args["bucketSize"] = priceBucketSize
+    args["roundCnt2"] = float_length + 2
+
     args["roundCnt2"] = float_length + 2
     add_liquidation_values(trade_data, args, LIQ_CONFIG)  # find ll, sl
 
@@ -157,14 +108,17 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resource
             break
     high_price, low_price = adjust_extremes(lowest_coeff, highest_coeff, highest_y, lowest_y)
     if args["coin"] in ["eth", "btc"]:
-        startBucket = round(int(low_price * 0.97) / args["bucketSize"]) * args["bucketSize"]  # priceBucketSize
-        endBucket = round(int(high_price * 1.03) / args["bucketSize"]) * args["bucketSize"]
+        startBucket = round(int(low_price * 0.97) / priceBucketSize) * priceBucketSize  # priceBucketSize
+        endBucket = round(int(high_price * 1.03) / priceBucketSize) * priceBucketSize
     else:
         startBucket = round(low_price * 0.97, args["roundCnt2"])
         endBucket = round(high_price * 1.03, args["roundCnt2"])
 
     args["resultant_x"] = list(range(lowest_x, highest_x + 60, 60))
-    args["resultant_y"] = prepare_bucket_list(startBucket, endBucket, args)
+    args["resultant_y"] = generate_bucket_list(endBucket, startBucket, priceBucketSize, args["roundCnt2"])
+    # with open("bucketlist.json", "w") as file:
+    #     file.write(json.dumps(args['resultant_y']))
+
     if len(args["resultant_y"]) == 0:
         return
 
@@ -221,7 +175,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         params = params.model_dump()
         resp = await get_coefficient()
         LIQ_CONFIG = resp[0]["backend_config"]["liq_config"]
-        bucket_config = resp[0]["backend_config"]["bucket_config"]
+        # bucket_config = resp[0]["backend_config"]["bucket_config"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3), "buyVolume": ("$sum", 5), "sellVolume": ("$sum", 6)}
         exchange = ",".join(params["exchange"])
         coin = params["coin"].lower()
@@ -243,7 +197,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             "collection_name": "trade",
             "indicator": "TRADE",
         }
-        result = await fetch_data(args, background_tasks, LIQ_CONFIG, bucket_config, resources)
+        result = await fetch_data(args, background_tasks, LIQ_CONFIG, resources)
         exchange = args.get("exchange", "")
         exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
         transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]
