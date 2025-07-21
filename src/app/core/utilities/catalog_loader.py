@@ -186,7 +186,7 @@ class CatalogLoader:
         if cls._instance and request_type in cls.cache:
             return cls.cache[request_type]
         return {
-            "binance": {"btc", "eth"},
+            "binance": {"btc", "eth", "alt", "aave", "aevo"},
             "bitmex": {"btc", "eth"},
             "bybit": {"btc", "eth"},
             "okxqtrly": {"btc", "eth"},

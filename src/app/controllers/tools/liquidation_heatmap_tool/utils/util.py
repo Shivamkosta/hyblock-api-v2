@@ -1,9 +1,14 @@
-from dateutil.relativedelta import relativedelta
-from fastapi import HTTPException
+import asyncio
+import json
+from datetime import datetime, timezone
 
-from src.app.core.constants import RELATIVE_SCALING_FACTOR, TIMEFRAME_MAPPING
+from aiohttp import ClientSession
+from dateutil.relativedelta import relativedelta
+
+from src.app.core.config import settings
+from src.app.core.constants import BUCKET_MAPPING, INTERVALS, LOOKBACK_MAPPER, RELATIVE_SCALING_FACTOR
+from src.app.core.redis1 import startup_redis_client
 from src.app.core.resource import Resources
-from src.app.core.utilities.exception_helper import raise_http_exception
 
 
 def find_extreme_highs_lows(data_list):
@@ -38,72 +43,88 @@ def round_up(number, nearest):
     return number - (number % nearest) + nearest
 
 
-def prepare_bucket_list(start_bucket, end_bucket, args):
-    """
-    Generate a descending list of price buckets between rounded high and low bounds.
+# def prepare_bucket_list(start_bucket, end_bucket, args):
+#     """
+#     Generate a descending list of price buckets between rounded high and low bounds.
+#
+#     Parameters:
+#         start_bucket (float): The lowest observed value.
+#         end_bucket (float): The highest observed value.
+#         args (dict): Configuration dictionary containing:
+#             - 'bucketSize' (float): Size of each bucket step.
+#             - 'roundCnt2' (int): Decimal precision for rounding.
+#
+#     Returns:
+#         list[float]: List of bucket values from high to low.
+#     """
+#     bucket_size = args["bucketSize"]
+#     round_cnt = args["roundCnt2"]
+#     bucket_range = 10000
+#     lowest = round_down(start_bucket, bucket_size)
+#     highest = round_up(end_bucket, bucket_size)
+#     print("bucket_size, round_cnt, lowest, highest: ", bucket_size, round_cnt, lowest, highest)
+#     bucket_list = []
+#     i = 0
+#     temp = highest
+#     while temp >= lowest:
+#         if i > bucket_range:
+#             return []
+#         bucket_list.append(round(temp, round_cnt))
+#         temp -= bucket_size
+#         i += 1
+#     # with open("bucketlist.txt", "w") as file:
+#     #     file.write("\n".join(str(x) for x in bucket_list))
+#     return bucket_list
 
-    Parameters:
-        start_bucket (float): The lowest observed value.
-        end_bucket (float): The highest observed value.
-        args (dict): Configuration dictionary containing:
-            - 'bucketSize' (float): Size of each bucket step.
-            - 'roundCnt2' (int): Decimal precision for rounding.
+MAX_BUCKET_ITERATIONS = 10000
 
-    Returns:
-        list[float]: List of bucket values from high to low.
-    """
-    bucket_size = args["bucketSize"]
-    round_cnt = args["roundCnt2"]
-    bucket_range = 10000
-    lowest = round_down(start_bucket, bucket_size)
-    highest = round_up(end_bucket, bucket_size)
+
+def generate_bucket_list(highest_high, lowest_low, price_bucket_size, roundCnt2):
     bucket_list = []
+    highest_high = round_up(highest_high, price_bucket_size)
+    lowest_low = round_down(lowest_low, price_bucket_size)
     i = 0
-    temp = highest
-    while temp >= lowest:
-        if i > bucket_range:
+    temp = highest_high
+    while temp >= lowest_low:
+        if i > MAX_BUCKET_ITERATIONS:  # Prevent infinite loop
             return []
-        bucket_list.append(round(temp, round_cnt))
-        temp -= bucket_size
+        bucket_list.append(round(temp, roundCnt2))
+        temp -= price_bucket_size
         i += 1
-    # with open("bucketlist.txt", "w") as file:
-    #     file.write("\n".join(str(x) for x in bucket_list))
     return bucket_list
 
 
-def calculate_alt_bucket_sizes(args):
-    timeframe = TIMEFRAME_MAPPING[args["lookback"]]
-    temp_bucket = (args["highest_y"] - args["lowest_y"]) * 0.04 if timeframe == "1" else (args["highest_y"] - args["lowest_y"]) * 0.02
-    rounded_val = round(temp_bucket, args["roundCnt"])
-    return round((args["highest_y"] - args["lowest_y"]) * 0.1, args["roundCnt"]) if rounded_val == 0 else rounded_val
+def calculate_alt_bucket_size(look_back, highest_high, lowest_low, round_count):
+    temp_bucket = abs(highest_high - lowest_low) * 0.04 if look_back == "bucket_size_1d" else abs(highest_high - lowest_low) * 0.02
+    return round(temp_bucket, round_count)
 
 
-async def update_bucket_size_db(args, bucket_config, LIQ_CONFIG, db):
-    try:
-        SIX = 6
-        temp_bucket = calculate_alt_bucket_sizes(args)
-        if args["coin"] not in bucket_config:
-            bucket_config[args["coin"]] = {}
-        bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"] = temp_bucket
-        if len(bucket_config[args["coin"]]) == SIX:
-            collection = db["SETTINGS"]["products_coin_list"]
-            await collection.update_one(
-                {"_id": "liquidationHeatmaptool"},
-                {
-                    "$set": {
-                        "backend_config": {
-                            "bucket_config": bucket_config,
-                            "liq_config": LIQ_CONFIG,
-                        }
-                    }
-                },
-            )
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+# async def update_bucket_size_db(args, bucket_config, LIQ_CONFIG, db):
+#     try:
+#         SIX = 6
+#         temp_bucket = calculate_alt_bucket_sizes(args)
+#         if args["coin"] not in bucket_config:
+#             bucket_config[args["coin"]] = {}
+#         bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"] = temp_bucket
+#         if len(bucket_config[args["coin"]]) == SIX:
+#             collection = db["SETTINGS"]["products_coin_list"]
+#             await collection.update_one(
+#                 {"_id": "liquidationHeatmaptool"},
+#                 {
+#                     "$set": {
+#                         "backend_config": {
+#                             "bucket_config": bucket_config,
+#                             "liq_config": LIQ_CONFIG,
+#                         }
+#                     }
+#                 },
+#             )
+#     except HTTPException:
+#         raise_http_exception(
+#             status_code=400,
+#             error_code="INTERNAL_SERVER_ERROR",
+#             message="Interval Server Error",
+#         )
 
 
 def find_precision(args):
@@ -112,18 +133,19 @@ def find_precision(args):
     return max(low_decimals, high_decimals)
 
 
-async def get_bucket_size(args, bucket_config, LIQ_CONFIG, resources: Resources):
-    try:
-        args["roundCnt"] = find_precision(args)
-        if not bucket_config.get(args["coin"]) or not bucket_config.get(args["coin"], {}).get(f"bucket_size_{args['timeframe'].replace('m', '')}"):
-            await update_bucket_size_db(args, bucket_config, LIQ_CONFIG, resources.mongo)
-        args["bucketSize"] = bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"]
-    except HTTPException:
-        raise_http_exception(
-            status_code=400,
-            error_code="INTERNAL_SERVER_ERROR",
-            message="Interval Server Error",
-        )
+async def get_bucket_sizes(args, backend_config, highOfHigh, lowestOfLow, float_length, resources: Resources):
+    lookback = BUCKET_MAPPING[args["timeframe"]]
+    ticker = args["coin"]
+    roundCount = float_length
+    if ticker not in list(backend_config["backend_config"]["bucket_config"].keys()) or lookback not in backend_config["backend_config"]["bucket_config"][ticker]:
+        tempBucket = calculate_alt_bucket_size(lookback, highOfHigh, lowestOfLow, roundCount)
+        if ticker not in backend_config["backend_config"]["bucket_config"]:
+            backend_config["backend_config"]["bucket_config"][ticker] = {}
+        backend_config["backend_config"]["bucket_config"][ticker][lookback] = tempBucket
+        if tempBucket != 0:
+            client = resources.mongo["SETTINGS"]["products_coin_list"]
+            await client.update_one({"id": "liquidationHeatmaptool"}, {"$set": {f"{backend_config['backend_config']['bucket_config'][ticker][lookback]}": tempBucket}})
+    return backend_config["backend_config"]["bucket_config"][ticker][lookback]
 
 
 def adjust_extremes(low_coeff, high_coeff, highest_y, lowest_y):
@@ -241,6 +263,8 @@ def find_level_intersecting_candle_index(trade_data, next_greater_index, level_t
                 if liq_lvl_idx not in lvg_set:
                     continue
                 target_buckt_index = find_bucket_index(args["resultant_y"], liq_price, args["bucketSize"])
+                if target_buckt_index >= len(args["resultant_y"]):
+                    continue
                 bucket_price = args["resultant_y"][target_buckt_index]
                 traversed_index = trade["data"]["ohlc_indexes"][index] + 1
                 while traversed_index < ohlc_len:
@@ -273,3 +297,54 @@ def mark_candle_with_respective_ohlc_candle(trade_data, args):
             else:
                 trade_index += 1
                 ohlc_index += 1
+
+
+def get_expiry_duration_sec(args):
+    current_timestamp = datetime.now(timezone.utc).timestamp()
+    next_timestamp = (current_timestamp - (current_timestamp % INTERVALS[LOOKBACK_MAPPER[args["lookback"]]])) + INTERVALS[LOOKBACK_MAPPER[args["lookback"]]]
+    return int(next_timestamp - current_timestamp)
+
+
+async def fetch_config():
+    async with (
+        ClientSession() as session,
+        session.get(f"{settings.coin_list_url}?toolId=liquidationHeatmaptool") as response,
+    ):
+        return await response.json()
+
+
+async def get_from_cache(args, event, resources: Resources):
+    FIVE = 5
+    if len(args["leverage"]) == FIVE and event["queryStringParameters"].get("timestamp") is None:
+        key, lock_key = get_redis_keys(args)
+        args["redis_key"] = key
+        redis = resources.redis
+
+        # Use asyncio.gather to parallelize getting cached data and lock TTL
+        cached_data, lock_duration = await asyncio.gather(redis.get(key), redis.ttl(lock_key))
+        # Return cached data if it exists
+        if cached_data:
+            return json.loads(cached_data)
+        # If lock is not set (-2 means no key, -1 means no expiration)
+        if lock_duration in [-2, -1]:
+            # Set a lock for 8 seconds to prevent concurrent calculations
+            await redis.set(name=lock_key, value="", ex=8)
+            return None
+        else:
+            # Wait for the calculation to complete
+            await asyncio.sleep(lock_duration + 2)
+            # Re-check the cache after waiting
+            cached_data = await redis.get(key)
+            return json.loads(cached_data) if cached_data else None
+    else:
+        # we are only caching those req which does not have timestamp (current time) and have all the leverage
+        return None
+
+
+def get_redis_keys(args):
+    key = f"{''.join(sorted(args['exchanges']))}_{args['coin']}_{args['lookback']}_{args['scaling']}_{args['ohlcgraph']}"
+    return key, key + "lock"
+
+
+async def get_coefficient():
+    return await asyncio.gather(fetch_config(), startup_redis_client())
