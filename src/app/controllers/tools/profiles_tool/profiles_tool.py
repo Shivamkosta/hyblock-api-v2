@@ -23,9 +23,17 @@ async def get_data(params):
             data = await response.json()
         try:
             traces = data["data"]["traces"]
-            if not traces:
-                raise HTTPException(status_code=502, detail="Empty traces from Profiles API")
             trace_data = traces[0]
+            if not trace_data["price"]:
+                return {
+                    "data": {
+                        "currentPrice": 0.0,
+                        "startDate": convert_to_unix_seconds(data["data"]["startDate"]),
+                        "endDate": convert_to_unix_seconds(data["data"]["lastUpdated"]),
+                        "data": [],
+                        "metadata": {"exchanges": ["binancestable"] if params.exchange[0] == "binance" else params.exchange},
+                    }
+                }
             x_list = trace_data["x"]
             y_list = trace_data["y"]
             price = trace_data["price"]
