@@ -20,7 +20,7 @@ class BaseProfileRequest(CoinExchangeModel, Generic[T]):
     )
     lookback: LookbackOiProfile = Field(Query("1d", description="Please select the valid lookback."))
     profileType: T = Field(Query(..., description="Please select the valid profile type."))
-    precision: Precision = Field(Query("0", description="Please select the precision."))
+    precision: Precision = Field(Query("2", description="Please select the precision."))
 
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
