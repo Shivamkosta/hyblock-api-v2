@@ -139,16 +139,21 @@ class Lookback(CaseInsensitiveStrEnum):
     THREE_DAY = "3d"
 
 
+class LookbackPositionHeatmap(CaseInsensitiveStrEnum):
+    TWELVE_HOUR = "12_hours"
+    ONE_DAY = "1_day"
+    THREE_DAY = "3_days"
+    SEVEN_DAY = "7_days"
+    ONE_MON = "1_month"
+    THREE_MON = "3_months"
+    SIX_MON = "6_months"
+    ONE_YEAR = "1_year"
+    TWO_YEAR = "2_year"
+
+
 class Scaling(CaseInsensitiveStrEnum):
     RELATIVE = "relative"
     MAX = "max"
-
-
-# class Lookback_Oi_Profile(CaseInsensitiveStrEnum):
-#     DAY = "d"
-#     MONTH = "mo"
-#     WEEK = "w"
-#     QTR = "qtr"
 
 
 class LookbackOiProfile(CaseInsensitiveStrEnum):
@@ -162,16 +167,6 @@ class LookbackOiProfile(CaseInsensitiveStrEnum):
     D90 = "90d"
     Y = "y"
     D365 = "365d"
-
-
-class ProfileType_OI(CaseInsensitiveStrEnum):
-    OI_DELTA = "oidelta"
-    OPEN_POSITION = "openpositions"
-
-
-class ProfileType_Volume(CaseInsensitiveStrEnum):
-    VOLUME = "volume"
-    VOLUME_DELTA = "volumedelta"
 
 
 class ProfilesType(CaseInsensitiveStrEnum):

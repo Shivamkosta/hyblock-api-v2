@@ -33,6 +33,7 @@ from src.app.api.v2.endpoints.indicators.whale_position_dominance import whale_p
 from src.app.api.v2.endpoints.indicators.whale_retail import anchored_whale_retail_router, whale_retail_router
 from src.app.api.v2.endpoints.tools.liquidation_heatmap import liquidation_heatmap_router
 from src.app.api.v2.endpoints.tools.liquidation_level_tool import cumulative_liq_level_router, liquidation_levels_router
+from src.app.api.v2.endpoints.tools.position_heatmap import position_heatmap_router
 from src.app.api.v2.endpoints.tools.profiles_tool import profiles_tool_router
 
 router = APIRouter()
@@ -121,6 +122,7 @@ router.include_router(liquidation_levels_router, prefix="/liquidationLevels", ta
 router.include_router(cumulative_liq_level_router, prefix="/cumulativeLiqLevel", tags=["Liquidity"])
 
 router.include_router(profiles_tool_router, prefix="/profilesTool", tags=["Profile Tool"])
+router.include_router(position_heatmap_router, prefix="/positionHeatmap", tags=["Position Heatmap"])
 
 router.include_router(catalog_router, prefix="/catalog", tags=["Catalog"])
 
