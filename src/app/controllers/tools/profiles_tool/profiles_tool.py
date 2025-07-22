@@ -16,7 +16,7 @@ async def get_data(params):
         profile_type = params.profileType.value
         precision = params.precision.value
 
-        query_params = {"coin": coin, "lookback": lookback, "exchange": exchange, "profileType": profile_type, "precision": precision}
+        query_params = {"coin": coin, "lookback": lookback, "exchange": exchange, "profileType": profile_type, "precision": f"{int(precision) - 1}"}
 
         async with aiohttp.ClientSession() as session, session.get(f"{settings.products_base_url}/oiprofile/v2/professional-api-v2", params=query_params) as response:
             if response.status != OK:
