@@ -144,8 +144,7 @@ class CatalogLoader:
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
                 assets_data = db_client_coin_config.get(exchange_key_in_config, [])
-                catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if isinstance(entry, dict) and "baseasset" in entry}
-
+                catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if (isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true"))}
         elif coin_map_key == "oiprofile":
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
@@ -186,7 +185,7 @@ class CatalogLoader:
         if cls._instance and request_type in cls.cache:
             return cls.cache[request_type]
         return {
-            "binance": {"btc", "eth", "alt", "aave", "aevo"},
+            "binance": {"btc", "eth", "alt", "aave", "aevo", "act"},
             "bitmex": {"btc", "eth"},
             "bybit": {"btc", "eth"},
             "okxqtrly": {"btc", "eth"},
