@@ -151,6 +151,13 @@ class LookbackPositionHeatmap(CaseInsensitiveStrEnum):
     TWO_YEAR = "2_year"
 
 
+class GraphTypePositionHeatmap(CaseInsensitiveStrEnum):
+    NET_LONGS = "net_longs"
+    NET_SHORTS = "net_shorts"
+    LONG_SHORT_DELTA = "long_short_delta"
+    OPEN_INTEREST = "open_interest"
+
+
 class Scaling(CaseInsensitiveStrEnum):
     RELATIVE = "relative"
     MAX = "max"
