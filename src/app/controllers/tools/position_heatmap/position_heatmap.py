@@ -1,29 +1,50 @@
 import aiohttp
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 
 from src.app.core.config import settings
+from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.data_helper import get_symbol
+from src.app.core.utilities.exception_helper import raise_http_exception
 
 OK = 200
 
 
-async def get_data(params):
-    # try:
-    exchange = params.exchange[0]
-    graph_type = params.graphType
-    lookback = params.lookback.value
-    coin = get_symbol(params.exchange[0], params.coin)
-    query_params = {"ticker": coin, "exchange": exchange, "graph_type": graph_type, "lookback": lookback}
+async def get_data(request: Request, params):
+    try:
+        exchange = params.exchange[0]
+        graph_type = params.graphType
+        lookback = params.lookback.value
+        coin = get_symbol(params.exchange[0], params.coin)
+        query_params = {"ticker": coin, "exchange": exchange, "graph_type": graph_type, "lookback": lookback}
+        api_name = request.url.path.strip("/").split("/")[1]
+        coin_precision = CatalogLoader.get_coin_precision(exchange, params.coin, api_name)
+        precision_len = len(coin_precision) - 1
 
-    async with aiohttp.ClientSession() as session, session.get(f"{settings.products_base_url}/position-heatmap/professional-api-v2", params=query_params) as response:
-        if response.status != OK:
-            raise HTTPException(status_code=response.status, detail="Failed to fetch data from Profiles API")
-        data = await response.json()
+        async with aiohttp.ClientSession() as session, session.get(f"{settings.products_base_url}/position-heatmap/professional-api-v2", params=query_params) as response:
+            if response.status != OK:
+                raise HTTPException(status_code=response.status, detail="Failed to fetch data from Profiles API")
+            res = await response.json()
+            data = res["d"]
 
-    return {"data": [data], "metadata": {"exchanges": ["binancestable"]}}
+            z_index = 0
+            result = []
+            for bucket_index, _ in enumerate(data["bucket_list"]):
+                bucket_idx = data["bucket_list"][bucket_index]
+                step_value = {
+                    "startingPrice": round(bucket_idx, precision_len),
+                    "endingPrice": round(bucket_idx + (bucket_idx - data["bucket_list"][bucket_index - 1]), precision_len)
+                    if bucket_index == 0
+                    else round(data["bucket_list"][bucket_index - 1], precision_len),
+                    "size": 0,
+                }
+                while z_index < len(data["z"]) and data["z"][z_index][0] == bucket_index:
+                    step_value["size"] += data["z"][z_index][2]
+                    z_index += 1
+                result.append(step_value)
 
+        return {"data": result, "metadata": {"exchanges": ["binancestable"]}}
 
-# except HTTPException as e:
-#     raise e
-# except Exception:
-#     raise raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
+    except HTTPException as e:
+        raise e
+    except Exception:
+        raise raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")

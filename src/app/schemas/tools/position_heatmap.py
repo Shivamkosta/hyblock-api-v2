@@ -27,7 +27,7 @@ class PositionHeatmapToolRequest(CoinExchangeModel, Generic[T]):
 
 
 class PositionHeatmap(BaseModel):
-    timestamp: int
+    # timestamp: int
     size: float
     startingPrice: float
     endingPrice: float
