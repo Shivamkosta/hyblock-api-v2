@@ -144,7 +144,10 @@ class CatalogLoader:
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
                 assets_data = db_client_coin_config.get(exchange_key_in_config, [])
-                catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if (isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true"))}
+                catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if isinstance(entry, dict) and "baseasset" in entry}
+                catalog[f"{exchange_key_in_config}_precision"] = {
+                    entry.get("baseasset").lower(): str(entry.get("pricescale", 1000)) for entry in assets_data if isinstance(entry, dict) and "baseasset" in entry
+                }
         elif coin_map_key == "oiprofile":
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
@@ -180,12 +183,21 @@ class CatalogLoader:
         return cls._instance.cache_endpoint_name if cls._instance and hasattr(cls._instance, "cache_endpoint_name") else []
 
     @classmethod
+    def get_coin_precision(cls, exchange: str, coin: str, request_type: str):
+        key = f"{exchange.lower()}_precision"
+        if cls._instance and request_type in cls.cache:
+            exchange_data = cls.cache[request_type].get(key)
+            if isinstance(exchange_data, dict):
+                return exchange_data.get(coin.lower(), "100")  # default to 100 if coin not found
+        return "100"  # default fallback
+
+    @classmethod
     def get_catalog(cls, request_type: str):
         # Provide a more robust default if _instance isn't fully set up or request_type is missing
         if cls._instance and request_type in cls.cache:
             return cls.cache[request_type]
         return {
-            "binance": {"btc", "eth", "alt", "aave", "aevo", "act"},
+            "binance": {"btc", "eth", "alt", "aave", "aevo"},
             "bitmex": {"btc", "eth"},
             "bybit": {"btc", "eth"},
             "okxqtrly": {"btc", "eth"},
