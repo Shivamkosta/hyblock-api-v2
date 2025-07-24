@@ -30,6 +30,17 @@ from src.app.core.utilities.time_helper import get_time_list
 
 
 async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
+    trade_data_index = 0
+    lowest_x = float("inf")
+    highest_x = float("-inf")
+    highest_y = float("-inf")
+    lowest_y = float("inf")
+    highest_coeff = 0
+    lowest_coeff = 1
+    _global_lowest_of_low = float("inf")
+    _global_highest_of_high = float("-inf")
+    _open_val = 0
+    float_length = 0
     args["timeframe"] = LOOKBACK_MAPPER[args["lookback"]]
     args["endTime"] = datetime.fromtimestamp(args["timestamp"], tz=timezone.utc)
     args["startTime"] = find_start_time(args["endTime"], args)
@@ -46,17 +57,6 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
     for data in trade_data:
         transform_trade_data(data)
 
-    trade_data_index = 0
-    lowest_x = float("inf")
-    highest_x = float("-inf")
-    highest_y = float("-inf")
-    lowest_y = float("inf")
-    highest_coeff = 0
-    lowest_coeff = 1
-    _global_lowest_of_low = float("inf")
-    _global_highest_of_high = float("-inf")
-    _open_val = 0
-    float_length = 0
     ohlcgraph = {"binancestable": "binance", "bybitcoinmargin": "bybit"}.get(args.get("ohlcgraph"), args.get("ohlcgraph"))
     for exchange in exchanges:
         if ohlcgraph == exchange:
@@ -79,8 +79,8 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
         )
         highest_y = max(highest_y, temp_highest_y)
         lowest_y = min(lowest_y, temp_lowest_y)
-        highest_coeff = max(highest_coeff, LIQ_CONFIG[args["coin"]]["binance"]["short"][liq_type_arr[4]])  # short_coeff_list
-        lowest_coeff = min(lowest_coeff, LIQ_CONFIG[args["coin"]]["binance"]["long"][liq_type_arr[4]])  # long_coeff_list
+        highest_coeff = max(highest_coeff, LIQ_CONFIG[args["coin"]][exchange]["short"][liq_type_arr[4]])  # short_coeff_list
+        lowest_coeff = min(lowest_coeff, LIQ_CONFIG[args["coin"]][exchange]["long"][liq_type_arr[4]])  # long_coeff_list
 
         for data in trade_data:
             if float_length == 0:
@@ -98,8 +98,6 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
     priceBucketSize = await get_bucket_sizes(args, backend_config, _global_lowest_of_low, _global_highest_of_high, float_length, resources)
     args["bucketSize"] = priceBucketSize
     args["roundCnt2"] = float_length + 2
-
-    args["roundCnt2"] = float_length + 2
     add_liquidation_values(trade_data, args, LIQ_CONFIG)  # find ll, sl
 
     for i, data in enumerate(trade_data):
@@ -116,8 +114,6 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
 
     args["resultant_x"] = list(range(lowest_x, highest_x + 60, 60))
     args["resultant_y"] = generate_bucket_list(endBucket, startBucket, priceBucketSize, args["roundCnt2"])
-    # with open("bucketlist.json", "w") as file:
-    #     file.write(json.dumps(args['resultant_y']))
 
     if len(args["resultant_y"]) == 0:
         return

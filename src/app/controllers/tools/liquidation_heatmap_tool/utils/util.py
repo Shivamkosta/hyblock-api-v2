@@ -96,35 +96,10 @@ def generate_bucket_list(highest_high, lowest_low, price_bucket_size, roundCnt2)
 
 def calculate_alt_bucket_size(look_back, highest_high, lowest_low, round_count):
     temp_bucket = abs(highest_high - lowest_low) * 0.04 if look_back == "bucket_size_1d" else abs(highest_high - lowest_low) * 0.02
-    return round(temp_bucket, round_count)
-
-
-# async def update_bucket_size_db(args, bucket_config, LIQ_CONFIG, db):
-#     try:
-#         SIX = 6
-#         temp_bucket = calculate_alt_bucket_sizes(args)
-#         if args["coin"] not in bucket_config:
-#             bucket_config[args["coin"]] = {}
-#         bucket_config[args["coin"]][f"bucket_size_{args['timeframe'].replace('m', '')}"] = temp_bucket
-#         if len(bucket_config[args["coin"]]) == SIX:
-#             collection = db["SETTINGS"]["products_coin_list"]
-#             await collection.update_one(
-#                 {"_id": "liquidationHeatmaptool"},
-#                 {
-#                     "$set": {
-#                         "backend_config": {
-#                             "bucket_config": bucket_config,
-#                             "liq_config": LIQ_CONFIG,
-#                         }
-#                     }
-#                 },
-#             )
-#     except HTTPException:
-#         raise_http_exception(
-#             status_code=400,
-#             error_code="INTERNAL_SERVER_ERROR",
-#             message="Interval Server Error",
-#         )
+    round_val = round(temp_bucket, round_count)
+    if not round_val:
+        return round(temp_bucket, round_count + 2)
+    return round_val
 
 
 def find_precision(args):

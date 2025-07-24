@@ -214,4 +214,11 @@ exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin", "ark
 
 ANCHOR_SECONDS = {"1h": 3600, "4h": 14400, "1d": 86400}
 
-BUCKET_MAPPING = {"1m": "bucket_size_1", "5m": "bucket_size_5", "15m": "bucket_size_15", "1h": "bucket_size_1h", "4h": "bucket_size_4h", "1d": "bucket_size_1d"}
+BUCKET_MAPPING = {
+    "1m": "bucket_size_1",
+    "5m": "bucket_size_5",
+    "15m": "bucket_size_15",
+    "1h": "bucket_size_1h",
+    "4h": "bucket_size_4h",
+    "1d": "bucket_size_1d",
+}
