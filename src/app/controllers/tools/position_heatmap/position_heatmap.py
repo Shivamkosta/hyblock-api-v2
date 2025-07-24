@@ -12,7 +12,7 @@ OK = 200
 async def get_data(request: Request, params):
     try:
         exchange = params.exchange[0]
-        graph_type = params.graphType
+        graph_type = params.graphType.value
         lookback = params.lookback.value
         coin = get_symbol(params.exchange[0], params.coin)
         query_params = {"ticker": coin, "exchange": exchange, "graph_type": graph_type, "lookback": lookback}

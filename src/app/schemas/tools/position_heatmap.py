@@ -3,7 +3,7 @@ from typing import Generic, Optional, TypeVar
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.app.core.enums import LookbackPositionHeatmap
+from src.app.core.enums import GraphTypePositionHeatmap, LookbackPositionHeatmap
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
@@ -12,7 +12,7 @@ T = TypeVar("T")
 
 
 # Request Schema
-class PositionHeatmapToolRequest(CoinExchangeModel, Generic[T]):
+class BaseHeatmapToolRequest(CoinExchangeModel, Generic[T]):
     exchange: str = Field(
         Query(
             ...,
@@ -24,6 +24,10 @@ class PositionHeatmapToolRequest(CoinExchangeModel, Generic[T]):
     timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp. If you do not enter any timestamp the default will be the current time (e.g. 1661236020)."))
 
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+
+
+class PositionHeatmapToolRequest(BaseHeatmapToolRequest[GraphTypePositionHeatmap]):
+    pass
 
 
 class PositionHeatmap(BaseModel):
