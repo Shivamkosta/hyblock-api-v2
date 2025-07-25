@@ -84,7 +84,6 @@ router.include_router(anchored_oi_delta_router, prefix="/anchoredOIDelta", tags=
 
 router.include_router(bvol_router, prefix="/bvol", tags=["Options"])
 router.include_router(dvol_router, prefix="/dvol", tags=["Options"])
-router.include_router(data_availability, prefix="/dataAvailability", tags=["Options"])
 
 
 router.include_router(margin_lending_ratio_router, prefix="/marginLendingRatio", tags=["Sentiment"])
@@ -128,3 +127,6 @@ router.include_router(catalog_router, prefix="/catalog", tags=["Catalog"])
 @router.get("/ping", summary="Health Check", operation_id="ping_health_check", tags=["System"])
 async def ping():
     return "success"
+
+
+router.include_router(data_availability, prefix="/dataAvailability", tags=["System"])
