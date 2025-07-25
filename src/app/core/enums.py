@@ -140,22 +140,22 @@ class Lookback(CaseInsensitiveStrEnum):
 
 
 class LookbackPositionHeatmap(CaseInsensitiveStrEnum):
-    TWELVE_HOUR = "12_hours"
-    ONE_DAY = "1_day"
-    THREE_DAY = "3_days"
-    SEVEN_DAY = "7_days"
-    ONE_MON = "1_month"
-    THREE_MON = "3_months"
-    SIX_MON = "6_months"
-    ONE_YEAR = "1_year"
-    TWO_YEAR = "2_year"
+    TWELVE_HOUR = "12h"
+    ONE_DAY = "1d"
+    THREE_DAY = "3d"
+    SEVEN_DAY = "7d"
+    ONE_MON = "1m"
+    THREE_MON = "3m"
+    SIX_MON = "6m"
+    ONE_YEAR = "1y"
+    TWO_YEAR = "2y"
 
 
 class GraphTypePositionHeatmap(CaseInsensitiveStrEnum):
-    NET_LONGS = "net_longs"
-    NET_SHORTS = "net_shorts"
-    LONG_SHORT_DELTA = "long_short_delta"
-    OPEN_INTEREST = "open_interest"
+    NET_LONGS = "netLongs"
+    NET_SHORTS = "netShorts"
+    LONG_SHORT_DELTA = "netLongShortDelta"
+    OPEN_INTEREST = "openInterest"
 
 
 class Scaling(CaseInsensitiveStrEnum):
@@ -181,14 +181,14 @@ class ProfilesType(CaseInsensitiveStrEnum):
     NET_SHORTS = "netShorts"
     NET_LONG_SHORT_DELTA = "netLongShortDelta"
 
-    OI_DELTA = "oiDelta"
-    OPEN_POSITION = "oiDeltaOpen"
+    OI_DELTA = "openInterestDelta"
+    OPEN_POSITION = "openPositions"
 
     BUY_SELL = "buySell"
     VOLUME = "volume"
     VOLUME_DELTA = "volumeDelta"
 
-    LIQUIDATION = "liquidation"
+    LIQUIDATION = "liquidations"
     LIQUIDATION_DELTA = "liquidationDelta"
 
 
