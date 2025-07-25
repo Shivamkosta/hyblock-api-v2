@@ -10,10 +10,22 @@ OK = 200
 
 async def get_data(params):
     try:
+        indicator_map = {
+            "buySell": "buySell",
+            "volume": "volume",
+            "volumeDelta": "volumeDelta",
+            "liquidations": "liquidation",
+            "liquidationDelta": "liquidationDelta",
+            "netLongs": "netLongs",
+            "netShorts": "netShorts",
+            "netLongShortDelta": "netLongShortDelta",
+            "openInterestDelta": "oiDelta",
+            "openPositions": "oiDeltaOpen",
+        }
         coin = params.coin
         exchange = params.exchange
         lookback = params.lookback.value
-        profile_type = params.profileType.value
+        profile_type = indicator_map[params.profileType.value]
         precision = params.precision.value
 
         query_params = {"coin": coin, "lookback": lookback, "exchange": exchange, "profileType": profile_type, "precision": f"{int(precision) - 1}"}
