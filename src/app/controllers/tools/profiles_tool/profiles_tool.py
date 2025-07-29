@@ -8,6 +8,8 @@ from src.app.core.utilities.time_helper import convert_to_unix_seconds
 
 OK = 200
 
+exchange_map = {"bitmex": "bitmex", "bybit": "bybitcoinmargin", "binance": "binancestable"}
+
 
 async def get_data(params):
     try:
