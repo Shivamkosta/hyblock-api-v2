@@ -7,6 +7,8 @@ from src.app.core.utilities.time_helper import convert_to_unix_seconds
 
 OK = 200
 
+exchange_map = {"bitmex": "bitmex", "bybit": "bybitcoinmargin", "binance": "binancestable"}
+
 
 async def get_data(params):
     try:
@@ -65,7 +67,7 @@ async def get_data(params):
                 "startDate": convert_to_unix_seconds(data["data"]["startDate"]),
                 "endDate": convert_to_unix_seconds(data["data"]["lastUpdated"]),
                 "data": price_size_list,
-                "metadata": {"exchanges": ["binancestable"] if params.exchange[0] == "binance" else params.exchange},
+                "metadata": {"exchanges": [exchange_map[params.exchange[0]]]},
             }
         }
 

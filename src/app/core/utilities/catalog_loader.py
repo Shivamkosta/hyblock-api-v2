@@ -146,7 +146,9 @@ class CatalogLoader:
                 assets_data = db_client_coin_config.get(exchange_key_in_config, [])
                 catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true")}
                 catalog[f"{exchange_key_in_config}_precision"] = {
-                    entry.get("baseasset").lower(): str(entry.get("pricescale", 1000)) for entry in assets_data if isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true")
+                    entry.get("baseasset").lower(): str(entry.get("pricescale", 1000))
+                    for entry in assets_data
+                    if isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true")
                 }
         elif coin_map_key == "oiprofile":
             for exchange in supported_exchanges:
