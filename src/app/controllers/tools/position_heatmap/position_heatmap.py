@@ -3,6 +3,7 @@ from fastapi import HTTPException, Request
 
 from src.app.controllers.tools.position_heatmap.constants import indicator_map, lookback_map
 from src.app.core.config import settings
+from src.app.core.constants import exchange_mapping
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -39,11 +40,10 @@ async def get_data(request: Request, params):
                     "size": 0,
                 }
                 while z_index < len(data["z"]) and data["z"][z_index][0] == bucket_index:
-                    step_value["size"] += data["z"][z_index][2] if data["z"][z_index][2] is not None else 0
+                    step_value["size"] += data["z"][z_index][2]
                     z_index += 1
                 result.append(step_value)
-
-        return {"data": result, "metadata": {"exchanges": ["binancestable"]}}
+        return {"data": result, "metadata": {"exchanges": [exchange_mapping[params.exchange[0]]]}}
 
     except HTTPException as e:
         raise e

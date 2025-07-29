@@ -16,3 +16,5 @@ lookback_map = {
     "1y": "1_year",
     "2y": "2_year",
 }
+
+exchange_map = {"bitmex": "bitmex_perp_coinm", "bybit": "bybit_perp_coinm", "binance": "binance_perp_stablem"}
