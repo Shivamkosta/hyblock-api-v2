@@ -39,7 +39,7 @@ async def get_data(request: Request, params):
                     "size": 0,
                 }
                 while z_index < len(data["z"]) and data["z"][z_index][0] == bucket_index:
-                    step_value["size"] += data["z"][z_index][2] if data["z"][z_index][2] is not None else 0
+                    step_value["size"] += data["z"][z_index][2]
                     z_index += 1
                 result.append(step_value)
 
