@@ -1,7 +1,7 @@
 import aiohttp
 from fastapi import HTTPException, Request
 
-from src.app.controllers.tools.position_heatmap.constants import indicator_map, lookback_map
+from src.app.controllers.tools.position_heatmap.constants import exchange_map, indicator_map, lookback_map
 from src.app.core.config import settings
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.data_helper import get_symbol
@@ -42,8 +42,7 @@ async def get_data(request: Request, params):
                     step_value["size"] += data["z"][z_index][2]
                     z_index += 1
                 result.append(step_value)
-
-        return {"data": result, "metadata": {"exchanges": ["binancestable"]}}
+        return {"data": result, "metadata": {"exchanges": [exchange_map[params.exchange[0]]]}}
 
     except HTTPException as e:
         raise e
