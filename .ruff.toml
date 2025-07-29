@@ -9,7 +9,7 @@ select = [
     "S",       # Bandit security checks
     "PLR2004", # Magic numbers
     "SIM",     # Simplifications
-    "PERF",    # Performance
+#    "PERF",    # Performance
     "UP",      # Pyupgrade
     "C4",      # Flake8-comprehensions
     # "B",     # Bugbear (uncomment to enable)

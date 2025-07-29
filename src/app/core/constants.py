@@ -210,7 +210,24 @@ SNAPSHOT_BASE_PATH = {
     "/v2/marginLendingRatio",
 }
 
-exchange_mapping = {"binance": "binancestable", "bybit": "bybitcoinmargin", "arkham": "arkhamstable"}
+
+exchange_mapping = {
+    "arkham": "arkham_perp_stablem",
+    "arkhamspot": "arkham_spot",
+    "binancecoinmargin": "binance_perp_coinm",
+    "binancespot": "binance_spot",
+    "binance": "binance_perp_stablem",
+    "bitfinex": "bitfinex_perp_stablem",
+    "bitmex": "bitmex_perp_coinm",
+    "bybit": "bybit_perp_coinm",
+    "coinbase": "coinbase_spot",
+    "deribit": "deribit_perp_stablem",
+    "gemini": "gemini_spot",
+    "huobi": "huobi_perp_coinm",
+    "okx": "okx_perp_coinm",
+    "okxqtrly": "okx_qtrly",
+    "phemex": "phemex_perp_stablem",
+}
 
 ANCHOR_SECONDS = {"1h": 3600, "4h": 14400, "1d": 86400}
 
