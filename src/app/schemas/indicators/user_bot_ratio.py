@@ -1,15 +1,16 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.schemas.common.base_request import CommonRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class UserBotRatioRequest(CommonRequestModel):
-    exchange: str = Field(Query(default="bitmex", include_in_schema=False))
+    exchange: str = Field(Query(default=exchange_mapping["bitmex"], include_in_schema=False))
     coin: str = Field(Query(default="btc", include_in_schema=False))
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "bitmex", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["bitmex"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -28,5 +29,5 @@ class UserBotRatioResponse(BaseModel):
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"openDate": 1692180900, "users": 1916, "bots": 78022, "ubRatio": 0.9760314243538742}], "metadata": {"exchanges": ["binancestable"]}}}
+        json_schema_extra={"example": {"data": [{"openDate": 1692180900, "users": 1916, "bots": 78022, "ubRatio": 0.9760314243538742}], "metadata": {"exchanges": [exchange_mapping["bitmex"]]}}}
     )

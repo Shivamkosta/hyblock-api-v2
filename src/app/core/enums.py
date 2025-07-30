@@ -1,5 +1,7 @@
 from enum import Enum
 
+from src.app.core.constants import exchange_mapping
+
 
 class CaseInsensitiveStrEnum(str, Enum):
     @classmethod
@@ -82,9 +84,9 @@ class Database(str, Enum):
 
 
 class Exchange(CaseInsensitiveStrEnum):
-    BITMEX = "bitmex"
-    BINANCE = "binance"
-    BYBIT = "bybit"
+    BITMEX = exchange_mapping["bitmex"]
+    BINANCE = exchange_mapping["binance"]
+    BYBIT = exchange_mapping["bybit"]
 
 
 class Coin(CaseInsensitiveStrEnum):

@@ -1,11 +1,9 @@
-import re
-
 from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel
 
 from src.app.core.config import settings
 from src.app.core.utilities.catalog_loader import CatalogLoader
-from src.app.core.utilities.data_helper import get_default_exchanges
+from src.app.core.utilities.data_helper import get_default_exchanges, replace_exchange_aliases
 
 
 # Define schemas for different error responses
@@ -102,9 +100,7 @@ def custom_openapi(app):
             index = next((i for i, d in enumerate(methods.get("get", {}).get("parameters")) if d["name"] == "exchange"), -1)
             if index != -1:
                 exchanges = get_default_exchanges(split_path[2])
-                exchanges = re.sub(r"\bbinance\b", "binancestable", exchanges)
-                exchanges = re.sub(r"\bbybit\b", "bybitcoinmargin", exchanges)
-                exchanges = re.sub(r"\barkham\b", "arkhamstable", exchanges)
+                exchanges = replace_exchange_aliases(exchanges)
                 if methods.get("get", {}).get("parameters")[index]["schema"].get("default") is not None:
                     methods.get("get", {}).get("parameters")[index]["schema"]["default"] = exchanges
         for method in methods:

@@ -1,7 +1,7 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from src.app.core.constants import BUCKET
+from src.app.core.constants import BUCKET, exchange_mapping
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -29,7 +29,7 @@ class GlobalLiquidationRequest(BaseRequestModel):
                 bucket_list[idx] = BUCKET[buc]
         return bucket_list
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class GlobalLiquidation(BaseModel):
@@ -44,4 +44,6 @@ class GlobalLiquidationResponse(BaseModel):
     data: list[GlobalLiquidation]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )

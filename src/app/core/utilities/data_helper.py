@@ -1,8 +1,9 @@
+import re
 from collections import deque
 from datetime import timezone
 from enum import Enum
 
-from src.app.core.constants import COLLECTION, INTERVALS, REVERSE_BUCKET, REVERSE_DEPTH, valid_collections
+from src.app.core.constants import COLLECTION, INTERVALS, REVERSE_BUCKET, REVERSE_DEPTH, exchange_mapping, valid_collections
 from src.app.core.utilities.catalog_loader import CatalogLoader
 
 
@@ -339,7 +340,7 @@ def normalize_data(data, args):
 def sanitize_json_response(data, args, pop_last=True):
     if args["normalize"] == "true":
         data = normalize_data(data, args)
-    exchanges = [{"binance": "binancestable", "bybit": "bybitcoinmargin", "arkham": "arkhamstable"}.get(e, e) for e in args.get("exchanges", [])]
+    exchanges = [exchange_mapping.get(e, e) for e in args.get("exchanges", [])]
     if isinstance(data, list) and args.get("sort") != "asc":
         data.reverse()
     if len(data) > args.get("limit"):
@@ -353,3 +354,16 @@ def is_numeric(value):
         return True
     except (ValueError, TypeError):
         return False
+
+
+def get_exchange_alias(exchange_value: str) -> str | None:
+    for alias, full_name in exchange_mapping.items():
+        if full_name == exchange_value:
+            return alias
+    return None
+
+
+def replace_exchange_aliases(text: str) -> str:
+    for alias, full_name in exchange_mapping.items():
+        text = re.sub(rf"\b{re.escape(alias)}\b", full_name, text, flags=re.IGNORECASE)
+    return text

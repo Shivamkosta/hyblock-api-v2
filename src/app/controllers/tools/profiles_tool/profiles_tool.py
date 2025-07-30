@@ -2,12 +2,11 @@ import aiohttp
 from fastapi import HTTPException
 
 from src.app.core.config import settings
+from src.app.core.constants import exchange_mapping
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import convert_to_unix_seconds
 
 OK = 200
-
-exchange_map = {"bitmex": "bitmex", "bybit": "bybitcoinmargin", "binance": "binancestable"}
 
 
 async def get_data(params):
@@ -46,7 +45,7 @@ async def get_data(params):
                         "startDate": convert_to_unix_seconds(data["data"]["startDate"]),
                         "endDate": convert_to_unix_seconds(data["data"]["lastUpdated"]),
                         "data": [],
-                        "metadata": {"exchanges": ["binancestable"] if params.exchange[0] == "binance" else params.exchange},
+                        "metadata": {"exchanges": [exchange_mapping["binance"]] if params.exchange[0] == "binance" else params.exchange},
                     }
                 }
             x_list = trace_data["x"]
@@ -67,7 +66,7 @@ async def get_data(params):
                 "startDate": convert_to_unix_seconds(data["data"]["startDate"]),
                 "endDate": convert_to_unix_seconds(data["data"]["lastUpdated"]),
                 "data": price_size_list,
-                "metadata": {"exchanges": [exchange_map[params.exchange[0]]]},
+                "metadata": {"exchanges": [exchange_mapping[params.exchange[0]]]},
             }
         }
 

@@ -1,12 +1,13 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.schemas.common.base_request import CommonRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class LeaderBoardRequest(CommonRequestModel):
-    exchange: str = Field(Query(default="bitmex", include_in_schema=False))
+    exchange: str = Field(Query(default=exchange_mapping["bitmex"], include_in_schema=False))
     coin: str = Field(Query(default="btc", include_in_schema=False))
     user: str = Field(
         Query(
@@ -15,7 +16,7 @@ class LeaderBoardRequest(CommonRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "bitmex", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["bitmex"], "timeframe": "1m", "limit": 50}})
 
 
 class LeaderboardNotionalRoe(BaseModel):
@@ -29,4 +30,4 @@ class LeaderboardNotionalRoeResponse(BaseModel):
     data: list[LeaderboardNotionalRoe]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "total": 5951677969310}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "total": 5951677969310}], "metadata": {"exchanges": [exchange_mapping["bitmex"]]}}})

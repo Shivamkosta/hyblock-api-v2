@@ -1,6 +1,7 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
@@ -12,7 +13,7 @@ class WhalePositionDominanceRequest(BaseRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class WhalePositionDominance(BaseModel):
@@ -26,4 +27,6 @@ class WhalePositionDominanceResponse(BaseModel):
     data: list[WhalePositionDominance]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1736232600, "whale_position_dominance": 17.020000000000003}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1736232600, "whale_position_dominance": 17.020000000000003}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )

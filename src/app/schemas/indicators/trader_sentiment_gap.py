@@ -1,6 +1,7 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
@@ -12,7 +13,7 @@ class TraderSentimentGapRequest(BaseRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class TraderSentimentGap(BaseModel):
@@ -26,4 +27,4 @@ class TraderSentimentGapResponse(BaseModel):
     data: list[TraderSentimentGap]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1736161800, "trader_sentiment_gap": 4.175000000000004}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1736161800, "trader_sentiment_gap": 4.175000000000004}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
