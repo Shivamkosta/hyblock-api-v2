@@ -7,7 +7,7 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class PremiumP2PRequest(CommonRequestModel):
-    exchange: str = Field(Query(default=exchange_mapping["okx"], include_in_schema=False))
+    exchange: str = Field(Query(default="okx", include_in_schema=False))
     coin: str = Field(Query(default="btc", include_in_schema=False))
 
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["okx"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
