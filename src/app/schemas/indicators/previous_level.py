@@ -1,6 +1,7 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
@@ -14,7 +15,7 @@ class PreviousLevelRequest(BaseRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class PreviousDayLevel(BaseModel):
@@ -32,7 +33,9 @@ class PreviousDayLevelResponse(BaseModel):
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"openDate": 1691366700, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4}], "metadata": {"exchanges": ["binancestable"]}}}
+        json_schema_extra={
+            "example": {"data": [{"openDate": 1691366700, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}
+        }
     )
 
 
@@ -55,7 +58,7 @@ class PreviousWeekMonthLevelResponse(BaseModel):
         json_schema_extra={
             "example": {
                 "data": [{"openDate": 1749513600, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4, "closeDate": 1750032000}],
-                "metadata": {"exchanges": ["binancestable"]},
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }
     )

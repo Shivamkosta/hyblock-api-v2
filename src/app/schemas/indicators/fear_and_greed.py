@@ -1,15 +1,16 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.schemas.common.base_request import CommonRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class FearAndGreedRequest(CommonRequestModel):
-    exchange: str = Field(Query(default="bitmex", include_in_schema=False))
+    exchange: str = Field(Query(default=exchange_mapping["bitmex"], include_in_schema=False))
     coin: str = Field(Query(default="btc", include_in_schema=False))
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "bitmex", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["bitmex"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -25,4 +26,4 @@ class FearAndGreedResponse(BaseModel):
     data: list[FearAndGreed]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1691657100, "value": 53}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1691657100, "value": 53}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})

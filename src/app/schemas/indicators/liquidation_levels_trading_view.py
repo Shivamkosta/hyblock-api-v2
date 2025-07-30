@@ -4,6 +4,7 @@ from typing import Optional
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Leverage, Position, Tier
 from src.app.core.utilities.data_helper import is_numeric
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -115,7 +116,7 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
         values["timestamp"] = timestamp
         return values
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -144,7 +145,7 @@ class LiquidationLevelsTVResponse(BaseModel):
                 "data": [
                     {"timestamp": 1665047820, "creationDate": 1664972100, "tier": 1, "price": 90705.260499999997, "leverage": "high", "side": "long", "openDuration": 81600},
                 ],
-                "metadata": {"exchanges": ["binancestable"]},
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }
     )

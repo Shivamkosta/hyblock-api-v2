@@ -1,6 +1,7 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -13,7 +14,7 @@ class WhaleRetailRequest(BaseRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -31,7 +32,7 @@ class AnchoredWhaleRetailRequest(BaseRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -47,7 +48,7 @@ class WhaleRetailDeltaResponse(BaseModel):
     data: list[WhaleRetailDelta]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1683417600, "whaleRetailDelta": 5.805907172995783}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
 
 
 class AnchoredWhaleRetailDelta(BaseModel):
@@ -61,4 +62,4 @@ class AnchoredWhaleRetailDeltaResponse(BaseModel):
     data: list[AnchoredWhaleRetailDelta]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})

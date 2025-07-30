@@ -154,28 +154,6 @@ DATA_LIMIT_DAYS = {"yearly": {"1m": 1095, "5m": 1095, "15m": 1095, "1h": 1095, "
 
 DATA_LIMIT = {"yearly": "3 years", "monthly": "3 months"}
 
-MARKET_TYPE = {
-    "spot": {"binancespot", "arkhamspot", "coinbase", "gemini"},
-    "perpetuals": {"binance", "binancecoinmargin", "bitmex", "bybit", "deribit", "huobi", "okx", "bitfinex", "arkham", "phemex"},
-    "all": {
-        "arkham",
-        "arkhamspot",
-        "binance",
-        "binancecoinmargin",
-        "binancespot",
-        "bitfinex",
-        "bitmex",
-        "bybit",
-        "coinbase",
-        "deribit",
-        "gemini",
-        "huobi",
-        "okx",
-        "okxqtrly",
-        "phemex",
-    },
-}
-
 LEVERAGE = ["l1", "l2", "l3", "l4", "l5"]
 
 LOOKBACK_MAPPER = {"1m": "15m", "3m": "1h", "6m": "4h", "1y": "1d", "2y": "1d", "1mth": "15m", "3mth": "1h", "6mth": "4h", "7d": "5m", "3d": "5m", "12h": "1m", "1yr": "1d", "2yr": "1d"}
@@ -227,6 +205,39 @@ exchange_mapping = {
     "okx": "okx_perp_coinm",
     "okxqtrly": "okx_qtrly",
     "phemex": "phemex_perp_stablem",
+}
+
+MARKET_TYPE = {
+    "spot": {"binancespot", "arkhamspot", "coinbase", "gemini"},
+    "perpetuals": {
+        "binance",
+        "binancecoinmargin",
+        "bitmex",
+        "bybit",
+        "deribit",
+        "huobi",
+        "okx",
+        "bitfinex",
+        "arkham",
+        "phemex",
+    },
+    "all": {
+        "arkham",
+        "arkhamspot",
+        "binance",
+        "binancecoinmargin",
+        "binancespot",
+        "bitfinex",
+        "bitmex",
+        "bybit",
+        "coinbase",
+        "deribit",
+        "gemini",
+        "huobi",
+        "okx",
+        "okxqtrly",
+        "phemex",
+    },
 }
 
 ANCHOR_SECONDS = {"1h": 3600, "4h": 14400, "1d": 86400}

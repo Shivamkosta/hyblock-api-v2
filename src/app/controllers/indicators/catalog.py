@@ -43,8 +43,8 @@ async def get_data(params):
         return {"data": {"message": ["Exchange and Coin fields are not available."]}}
     if params.endpointName in invalid_endpoint_name:
         return {"data": {"message": ["Invalid endpoint name."]}}
-    if params.exchange in {"binance", "bybit"}:
-        return {"data": {"message": ["Invalid Exchange."]}}
+    if params.exchange in exchange_mapping:
+        return {"data": {"message": [f"Invalid exchange {params.exchange}"]}}
 
     # validate endpointName
     if "not_found" in exchange_wise_coin:
@@ -82,7 +82,7 @@ async def get_data(params):
             filtered_result[exchange] = filtered_symbols
 
     if params.endpointName == "bvol":
-        filtered_result["binance_perp_stablem"] = [coin for coin in filtered_result["binance_perp_stablem"] if coin in allowed]
+        filtered_result[exchange_mapping["binance"]] = [coin for coin in filtered_result[exchange_mapping["binance"]] if coin in allowed]
     if params.endpointName == "dvol":
-        filtered_result["deribit_perp_stablem"] = [coin for coin in filtered_result["deribit_perp_stablem"] if coin in allowed]
+        filtered_result[exchange_mapping["deribit"]] = [coin for coin in filtered_result[exchange_mapping["deribit"]] if coin in allowed]
     return {"data": filtered_result}

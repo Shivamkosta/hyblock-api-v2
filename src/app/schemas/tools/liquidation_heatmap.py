@@ -1,4 +1,3 @@
-import re
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -6,8 +5,9 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
-from src.app.core.constants import INTERVALS, LEVERAGE, LOOKBACK_MAPPER
+from src.app.core.constants import INTERVALS, LEVERAGE, LOOKBACK_MAPPER, exchange_mapping
 from src.app.core.enums import Lookback, Scaling
+from src.app.core.utilities.data_helper import get_exchange_alias
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -65,26 +65,26 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
         value = value.strip() if value else value
         exchange_list = [ex.strip().lower() for ex in value.split(",")]
         exchanges = [ex.strip().lower() for ex in values.data["exchange"].split(",")]
-
-        if re.search(r"\bbinance\b", value) or re.search(r"\bbybit\b", value):
+        ohlc_exch = get_exchange_alias(value)
+        if ohlc_exch not in exchanges:
             return raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
-                message="Invalid exchange 'binance' and 'bybit' are not available, instead use 'binancestable' and 'bybitcoinmargin'",
+                message="ohlcgraph and exchange must be same.",
             )
+
         if len(set(exchange_list)) != len(exchange_list):
             return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Duplicate exchange is not allowed")
         if len(exchange_list) > 1:
             return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Multiple exchanges are not allowed")
 
-        value = {"binance": "binancestable", "bybit": "bybitcoinmargin"}.get(value, value)
-
+        value = exchange_mapping.get(value, value)
         if value in (None, ""):
             return exchanges[0]
 
         return value.lower()
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -104,5 +104,7 @@ class LiquidationHeatmapResponse(BaseModel):
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}], "metadata": {"exchanges": ["binancestable"]}}}
+        json_schema_extra={
+            "example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}
+        }
     )

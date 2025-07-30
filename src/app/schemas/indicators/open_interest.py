@@ -1,13 +1,14 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class OpenInterestRequest(BaseRequestModel):
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -20,7 +21,7 @@ class AnchoredOIDeltaRequest(BaseRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class OpenInterest(BaseModel):
@@ -41,7 +42,7 @@ class OpenInterestResponse(BaseModel):
         json_schema_extra={
             "example": {
                 "data": [{"openDate": 1665047820, "open": 3298101915.6755, "low": 3297517559.4792995, "high": 3297517559.4792995, "close": 3297517559.4792995}],
-                "metadata": {"exchanges": ["binancestable"]},
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }
     )
@@ -58,7 +59,7 @@ class OpenInterestDeltaResponse(BaseModel):
     data: list[OpenInterestDelta]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "openInterestDelta": -390976.8887000084}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "openInterestDelta": -390976.8887000084}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
 
 
 class AnchoredOIDelta(BaseModel):
@@ -72,4 +73,4 @@ class AnchoredOIDeltaResponse(BaseModel):
     data: list[AnchoredOIDelta]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1731110400, "cumulativeOIDelta": -174231946.92699814}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1731110400, "cumulativeOIDelta": -174231946.92699814}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})

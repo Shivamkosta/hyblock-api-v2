@@ -3,6 +3,7 @@ from typing import Generic, Optional, TypeVar
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.enums import LookbackOiProfile, Precision, ProfilesType
 from src.app.schemas.common.base_request import CoinExchangeModel
 
@@ -22,7 +23,7 @@ class BaseProfileRequest(CoinExchangeModel, Generic[T]):
     profileType: T = Field(Query(..., description="Please select the valid profile type."))
     precision: Precision = Field(Query("2", description="Please select the precision."))
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class ProfilesToolRequest(BaseProfileRequest[ProfilesType]):
@@ -48,7 +49,7 @@ class ProfileTool(BaseModel):
 class ProfileMetadata(BaseModel):
     exchanges: list[str]
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchanges": ["binancestable"]}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchanges": [exchange_mapping["binance"]]}})
 
 
 class ProfileToolResponse(BaseModel):
@@ -65,7 +66,7 @@ class ProfileToolResponse(BaseModel):
                 "startDate": 1752105600,
                 "endDate": 1752227640,
                 "data": [{"price": 108940.6, "size": 1524800, "size1": 1320000}],
-                "metadata": {"exchanges": ["binancestable"]},
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }
     )
@@ -82,7 +83,7 @@ class ProfileToolResponseWrapper(BaseModel):
                     "startDate": 1752105600,
                     "endDate": 1752227640,
                     "data": [{"price": 107514.9, "size": 1524800, "size1": 1300000}],
-                    "metadata": {"exchanges": ["binancestable"]},
+                    "metadata": {"exchanges": [exchange_mapping["binance"]]},
                 }
             }
         }

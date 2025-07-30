@@ -23,7 +23,7 @@ from src.app.controllers.tools.liquidation_heatmap_tool.utils.util import (
 )
 from src.app.core.constants import INTERVALS, LOOKBACK_MAPPER, exchange_mapping
 from src.app.core.resource import Resources
-from src.app.core.utilities.data_helper import get_symbol
+from src.app.core.utilities.data_helper import get_exchange_alias, get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
 from src.app.core.utilities.time_helper import get_time_list
@@ -57,7 +57,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
     for data in trade_data:
         transform_trade_data(data)
 
-    ohlcgraph = {"binancestable": "binance", "bybitcoinmargin": "bybit"}.get(args.get("ohlcgraph"), args.get("ohlcgraph"))
+    ohlcgraph = get_exchange_alias(args.get("ohlcgraph"))
     for exchange in exchanges:
         if ohlcgraph == exchange:
             args["ohlcgraph_trade_data"] = trade_data[trade_data_index]

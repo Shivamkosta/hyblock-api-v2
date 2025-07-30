@@ -3,6 +3,7 @@ from typing import Generic, Optional, TypeVar
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.enums import GraphTypePositionHeatmap, LookbackPositionHeatmap
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -23,7 +24,7 @@ class BaseHeatmapToolRequest(CoinExchangeModel, Generic[T]):
     graphType: T = Field(Query(..., description="Please select the valid graph type."))
     timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp. If you do not enter any timestamp the default will be the current time (e.g. 1661236020)."))
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class PositionHeatmapToolRequest(BaseHeatmapToolRequest[GraphTypePositionHeatmap]):
@@ -44,5 +45,5 @@ class PositionHeatmapToolResponse(BaseModel):
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6}], "metadata": {"exchanges": ["binancestable"]}}}
+        json_schema_extra={"example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
     )

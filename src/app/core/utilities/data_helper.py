@@ -1,3 +1,4 @@
+import re
 from collections import deque
 from datetime import timezone
 from enum import Enum
@@ -353,3 +354,16 @@ def is_numeric(value):
         return True
     except (ValueError, TypeError):
         return False
+
+
+def get_exchange_alias(exchange_value: str) -> str | None:
+    for alias, full_name in exchange_mapping.items():
+        if full_name == exchange_value:
+            return alias
+    return None
+
+
+def replace_exchange_aliases(text: str) -> str:
+    for alias, full_name in exchange_mapping.items():
+        text = re.sub(rf"\b{re.escape(alias)}\b", full_name, text, flags=re.IGNORECASE)
+    return text

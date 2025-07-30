@@ -28,12 +28,12 @@ class CoinExchangeModel(BaseModel):
     @model_validator(mode="before")
     def validate_coin_exchange(cls, values):
         exchanges = values.get("exchange", "").strip().lower()
-        for name, pattern in exchange_mapping.items():
-            if re.search(rf"\b{name}\b", exchanges):
+        for key, value in exchange_mapping.items():
+            if key == exchanges:
                 return raise_http_exception(
                     status_code=422,
                     error_code="INVALID_INPUT",
-                    message=f"Invalid exchange {name}",
+                    message=f"Invalid exchange {exchanges}",
                 )
         exchanges = get_pattern_of_exchanges(exchanges)
         exchange_list = [exchange.strip() for exchange in exchanges.split(",") if exchange.strip()]
