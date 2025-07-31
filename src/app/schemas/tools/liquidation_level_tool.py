@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from src.app.controllers.tools.liq_level_tool.utils.util import date_floor
-from src.app.core.constants import LEVERAGE, LIQ_LEVERAGE, POSITION
+from src.app.core.constants import LEVERAGE, LIQ_LEVERAGE, POSITION, exchange_mapping
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -78,7 +78,7 @@ class LiquidationLevelRequest(CoinExchangeModel):
 
         return value
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -105,7 +105,7 @@ class LiquidationLevelResponse(BaseModel):
         json_schema_extra={
             "example": {
                 "data": [{"timestamp": 1665047820, "creationDate": 1664972100, "size": 5377000, "price": 20705.260499999997, "leverage": "25x", "side": "short", "openDuration": 81600}],
-                "metadata": {"exchanges": ["binancestable"]},
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }
     )
@@ -153,7 +153,7 @@ class CumulativeLiqLevelResponse(BaseModel):
                         "totalCountLiquidationDelta": 2,
                     }
                 ],
-                "metadata": {"exchanges": ["binancestable"]},
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }
     )

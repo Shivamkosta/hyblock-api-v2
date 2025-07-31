@@ -1,6 +1,7 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Anchor
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -13,7 +14,7 @@ class GlobalAccountRequest(BaseRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -31,7 +32,7 @@ class AnchoredGlobalAccountsRequest(BaseRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -50,7 +51,7 @@ class GlobalAccountsResponse(BaseModel):
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"openDate": 1691657100, "longPct": 54.87, "shortPct": 45.129, "lsRatio": 1.2158}], "metadata": {"exchanges": ["binancestable"]}}}
+        json_schema_extra={"example": {"data": [{"openDate": 1691657100, "longPct": 54.87, "shortPct": 45.129, "lsRatio": 1.2158}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
     )
 
 
@@ -66,4 +67,6 @@ class AnchoredGlobalAccountsResponse(BaseModel):
     data: list[AnchoredGlobalAccounts]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1735603200, "cumulativeLongPct": 0, "cumulativeShortPct": 0}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1735603200, "cumulativeLongPct": 0, "cumulativeShortPct": 0}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )

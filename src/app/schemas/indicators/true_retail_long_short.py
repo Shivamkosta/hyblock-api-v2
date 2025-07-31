@@ -1,6 +1,7 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.app.core.constants import exchange_mapping
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
@@ -12,7 +13,7 @@ class TrueRetailLongShortRequest(BaseRequestModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
 class TrueRetailLongShort(BaseModel):
@@ -28,5 +29,5 @@ class TrueRetailLongShortResponse(BaseModel):
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"openDate": 1724315400, "longPct": 54.99499999999999, "shortPct": 45.00500000000001}], "metadata": {"exchanges": ["binancestable"]}}}
+        json_schema_extra={"example": {"data": [{"openDate": 1724315400, "longPct": 54.99499999999999, "shortPct": 45.00500000000001}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
     )

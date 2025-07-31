@@ -9,27 +9,27 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import fetch_leaderboard_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.core.utilities.logger import logger
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         field_mapper = {"total": ("$sum", 0)}
         args = construct_args(params, field_mapper, Indicators.OKX_TTALU.value)
+        args["collection_name"] = "leaderboard"
         if request.scope["path"] == "/v2/leaderboardNotionalProfit":
-            args["collection_name"] = "leaderboard_notional"
+            args["type"] = "notional"
         else:
-            args["collection_name"] = "leaderboard_roe"
+            args["type"] = "roe"
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         result = await fetch_leaderboard_db_data(args, params, resources)
-        for data in result:
-            if params.user != "all":
-                data["total"] = data["profit"]
-                data["openDate"] = int(data["timestamp"] / 1000)
+        for idx, item in enumerate(result):
+            if params.user == "all":
+                result[idx]["total"] = item["value"]
+                result[idx]["openDate"] = int(item["ts"].timestamp())
             else:
-                data["total"] = data["total"]
-                data["openDate"] = int(data["_id"] / 1000)
-        background_tasks.add_task(logger, request, params, 200)
+                result[idx]["total"] = item["b"][0][0]
+                result[idx]["openDate"] = int(item["ts"].timestamp())
+
         return sanitize_json_response(result, args)
 
     except HTTPException:

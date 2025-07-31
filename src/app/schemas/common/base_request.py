@@ -4,10 +4,16 @@ from typing import Optional
 from fastapi import Query
 from pydantic import BaseModel, Field, model_validator
 
-from src.app.core.constants import INTERVALS
+from src.app.core.constants import INTERVALS, exchange_mapping
 from src.app.core.enums import Interval, Limit, Normalize, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
+
+
+def get_pattern_of_exchanges(exchanges: str) -> str:
+    for name, pattern in exchange_mapping.items():
+        exchanges = re.sub(rf"\b{pattern}\b", name, exchanges)  # name: binance, pattern: binance_perp_stablem
+    return exchanges
 
 
 class CoinExchangeModel(BaseModel):
@@ -22,16 +28,13 @@ class CoinExchangeModel(BaseModel):
     @model_validator(mode="before")
     def validate_coin_exchange(cls, values):
         exchanges = values.get("exchange", "").strip().lower()
-        if re.search(r"\bbinance\b", exchanges) or re.search(r"\bbybit\b", exchanges) or re.search(r"\barkham\b", exchanges):
+        if exchanges in exchange_mapping:
             return raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
-                message="Invalid exchange 'binance', 'bybit' and 'arkham are not available, instead use 'binancestable', 'bybitcoinmargin' and 'arkhamstable",
+                message=f"Invalid exchange {exchanges}",
             )
-
-        exchanges = re.sub(r"\bbinancestable\b", "binance", exchanges)
-        exchanges = re.sub(r"\bbybitcoinmargin\b", "bybit", exchanges)
-        exchanges = re.sub(r"\barkhamstable\b", "arkham", exchanges)
+        exchanges = get_pattern_of_exchanges(exchanges)
         exchange_list = [exchange.strip() for exchange in exchanges.split(",") if exchange.strip()]
 
         # Check for duplicates

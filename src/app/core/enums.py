@@ -1,5 +1,7 @@
 from enum import Enum
 
+from src.app.core.constants import exchange_mapping
+
 
 class CaseInsensitiveStrEnum(str, Enum):
     @classmethod
@@ -82,9 +84,9 @@ class Database(str, Enum):
 
 
 class Exchange(CaseInsensitiveStrEnum):
-    BITMEX = "bitmex"
-    BINANCE = "binance"
-    BYBIT = "bybit"
+    BITMEX = exchange_mapping["bitmex"]
+    BINANCE = exchange_mapping["binance"]
+    BYBIT = exchange_mapping["bybit"]
 
 
 class Coin(CaseInsensitiveStrEnum):
@@ -130,25 +132,38 @@ class MarketType(CaseInsensitiveStrEnum):
 
 class Lookback(CaseInsensitiveStrEnum):
     TWELVE_HOUR = "12h"
+    ONE_DAY = "1d"
+    THREE_DAY = "3d"
     SEVEN_DAY = "7d"
     ONE_MON = "1m"
     THREE_MON = "3m"
     SIX_MON = "6m"
     ONE_YEAR = "1y"
     TWO_YEAR = "2y"
+
+
+class LookbackPositionHeatmap(CaseInsensitiveStrEnum):
+    TWELVE_HOUR = "12h"
+    ONE_DAY = "1d"
     THREE_DAY = "3d"
+    SEVEN_DAY = "7d"
+    ONE_MON = "1m"
+    THREE_MON = "3m"
+    SIX_MON = "6m"
+    ONE_YEAR = "1y"
+    TWO_YEAR = "2y"
+
+
+class GraphTypePositionHeatmap(CaseInsensitiveStrEnum):
+    NET_LONGS = "netLongs"
+    NET_SHORTS = "netShorts"
+    LONG_SHORT_DELTA = "netLongShortDelta"
+    OPEN_INTEREST = "openInterest"
 
 
 class Scaling(CaseInsensitiveStrEnum):
     RELATIVE = "relative"
     MAX = "max"
-
-
-# class Lookback_Oi_Profile(CaseInsensitiveStrEnum):
-#     DAY = "d"
-#     MONTH = "mo"
-#     WEEK = "w"
-#     QTR = "qtr"
 
 
 class LookbackOiProfile(CaseInsensitiveStrEnum):
@@ -164,29 +179,19 @@ class LookbackOiProfile(CaseInsensitiveStrEnum):
     D365 = "365d"
 
 
-class ProfileType_OI(CaseInsensitiveStrEnum):
-    OI_DELTA = "oidelta"
-    OPEN_POSITION = "openpositions"
-
-
-class ProfileType_Volume(CaseInsensitiveStrEnum):
-    VOLUME = "volume"
-    VOLUME_DELTA = "volumedelta"
-
-
 class ProfilesType(CaseInsensitiveStrEnum):
     NET_LONGS = "netLongs"
     NET_SHORTS = "netShorts"
     NET_LONG_SHORT_DELTA = "netLongShortDelta"
 
-    OI_DELTA = "oiDelta"
-    OPEN_POSITION = "oiDeltaOpen"
+    OI_DELTA = "openInterestDelta"
+    OPEN_POSITION = "openPositions"
 
     BUY_SELL = "buySell"
     VOLUME = "volume"
     VOLUME_DELTA = "volumeDelta"
 
-    LIQUIDATION = "liquidation"
+    LIQUIDATION = "liquidations"
     LIQUIDATION_DELTA = "liquidationDelta"
 
 

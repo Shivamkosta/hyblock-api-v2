@@ -93,22 +93,15 @@ class CatalogLoader:
 
     async def leaderboard_users_list(self):
         db = get_db_client()
-        collection = db["BITMEX"]["leaderboard_notional"]
+        collection = db["ANALYTICS_DATA"]["leaderboard"]
         cursor = collection.aggregate(
-            [
-                {"$unwind": {"path": "$board", "preserveNullAndEmptyArrays": True}},
-                {"$project": {"_id": 0, "name": "$board.name", "profit": "$board.profit", "timestamp": 1}},
-                {"$group": {"_id": "$name", "totalProfit": {"$sum": "$profit"}}},
-                {"$sort": {"totalProfit": -1}},
-                {"$project": {"_id": 0, "name": "$_id"}},
-            ]
+            [{"$unwind": "$b"}, {"$project": {"_id": 0, "username": {"$arrayElemAt": ["$b", 2]}}}, {"$group": {"_id": None, "name": {"$addToSet": "$username"}}}, {"$project": {"_id": 0, "name": 1}}]
         )
+
         users_list = set()
-        # Simplified loop
-        async for document in cursor:  # Assumes cursor is an async iterator
-            name = document.get("name")
-            if name:
-                users_list.add(name)
+        async for document in cursor:
+            name_list = document.get("name", [])
+            users_list.update(name_list)
         self.cache_users = users_list
         return self.cache_users
 
@@ -139,12 +132,11 @@ class CatalogLoader:
 
         supported_exchanges = list(db_client_coin_config.get("precision", {}).keys()) if coin_map_key == "oiprofile" else exchange_info.get("supported_exchange", [])
         catalog = {}
-
         if coin_map_key == "coin_details":
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
                 assets_data = db_client_coin_config.get(exchange_key_in_config, [])
-                catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if (isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true"))}
+                catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true")}
         elif coin_map_key == "oiprofile":
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
@@ -180,12 +172,21 @@ class CatalogLoader:
         return cls._instance.cache_endpoint_name if cls._instance and hasattr(cls._instance, "cache_endpoint_name") else []
 
     @classmethod
+    def get_coin_precision(cls, exchange: str, coin: str, request_type: str):
+        key = f"{exchange.lower()}_precision"
+        if cls._instance and request_type in cls.cache:
+            exchange_data = cls.cache[request_type].get(key)
+            if isinstance(exchange_data, dict):
+                return exchange_data.get(coin.lower(), "100")  # default to 100 if coin not found
+        return "100"  # default fallback
+
+    @classmethod
     def get_catalog(cls, request_type: str):
         # Provide a more robust default if _instance isn't fully set up or request_type is missing
         if cls._instance and request_type in cls.cache:
             return cls.cache[request_type]
         return {
-            "binance": {"btc", "eth", "alt", "aave", "aevo", "act"},
+            "binance": {"btc", "eth", "alt", "aave", "aevo"},
             "bitmex": {"btc", "eth"},
             "bybit": {"btc", "eth"},
             "okxqtrly": {"btc", "eth"},

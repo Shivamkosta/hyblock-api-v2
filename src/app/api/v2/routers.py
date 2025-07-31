@@ -33,6 +33,7 @@ from src.app.api.v2.endpoints.indicators.whale_position_dominance import whale_p
 from src.app.api.v2.endpoints.indicators.whale_retail import anchored_whale_retail_router, whale_retail_router
 from src.app.api.v2.endpoints.tools.liquidation_heatmap import liquidation_heatmap_router
 from src.app.api.v2.endpoints.tools.liquidation_level_tool import cumulative_liq_level_router, liquidation_levels_router
+from src.app.api.v2.endpoints.tools.position_heatmap import position_heatmap_router
 from src.app.api.v2.endpoints.tools.profiles_tool import profiles_tool_router
 
 router = APIRouter()
@@ -84,7 +85,6 @@ router.include_router(anchored_oi_delta_router, prefix="/anchoredOIDelta", tags=
 
 router.include_router(bvol_router, prefix="/bvol", tags=["Options"])
 router.include_router(dvol_router, prefix="/dvol", tags=["Options"])
-router.include_router(data_availability, prefix="/dataAvailability", tags=["Options"])
 
 
 router.include_router(margin_lending_ratio_router, prefix="/marginLendingRatio", tags=["Sentiment"])
@@ -121,6 +121,7 @@ router.include_router(liquidation_levels_router, prefix="/liquidationLevels", ta
 router.include_router(cumulative_liq_level_router, prefix="/cumulativeLiqLevel", tags=["Liquidity"])
 
 router.include_router(profiles_tool_router, prefix="/profilesTool", tags=["Profile Tool"])
+router.include_router(position_heatmap_router, prefix="/positionHeatmap", tags=["Position Heatmap"])
 
 router.include_router(catalog_router, prefix="/catalog", tags=["Catalog"])
 
@@ -128,3 +129,6 @@ router.include_router(catalog_router, prefix="/catalog", tags=["Catalog"])
 @router.get("/ping", summary="Health Check", operation_id="ping_health_check", tags=["System"])
 async def ping():
     return "success"
+
+
+router.include_router(data_availability, prefix="/dataAvailability", tags=["System"])

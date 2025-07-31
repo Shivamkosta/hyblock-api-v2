@@ -1,11 +1,12 @@
 from pydantic import BaseModel, ConfigDict
 
+from src.app.core.constants import exchange_mapping
 from src.app.schemas.common.base_request import BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class TOCPRRequest(BaseRequestModel):
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": "binancestable", "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
@@ -21,7 +22,9 @@ class TransferOfContractsResponse(BaseModel):
     data: list[TransferOfContracts]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1698326940, "transfer_of_contracts": 2973986.7339999946}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1698326940, "transfer_of_contracts": 2973986.7339999946}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )
 
 
 class ParticipationRatio(BaseModel):
@@ -35,4 +38,4 @@ class ParticipationRatioResponse(BaseModel):
     data: list[ParticipationRatio]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1698326940, "participation_ratio": 0.27843641118409124}], "metadata": {"exchanges": ["binancestable"]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1698326940, "participation_ratio": 0.27843641118409124}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})

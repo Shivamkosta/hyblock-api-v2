@@ -161,52 +161,29 @@ async def get_db_data(args, db_start_date: int | None, resources: Resources):
 
 
 async def fetch_leaderboard_db_data(args, params, resources: Resources):
-    collection = resources.mongo[Database.BITMEX.value][args["collection_name"]]
+    collection = resources.mongo[Database.ANALYTICS_DATA.value][args["collection_name"]]
     interval = INTERVAL[args["timeframe"]]
-    if params.user != "all":
-        match_query = {
-            "_id": {
-                "$gte": get_utc_date(args["startTime"]),
-                "$lte": get_utc_date(args["endTime"]),
-            }
-        }
-        cursor = collection.aggregate(
-            [
-                {"$match": match_query},
-                {"$addFields": {"timestamp": {"$toDate": "$_id"}}},
-                {"$addFields": {"intervalTimestamp": {"$subtract": [{"$toLong": "$timestamp"}, {"$mod": [{"$toLong": "$timestamp"}, interval]}]}}},
-                {"$unwind": "$board"},
-                {"$match": {"board.name": params.user}},
-                {
-                    "$group": {
-                        "_id": {"intervalTimestamp": "$intervalTimestamp", "name": "$board.name"},
-                        "profit": {"$first": {"$toDouble": {"$trim": {"input": {"$toString": "$board.profit"}, "chars": "NumberLong()"}}}},
-                    }
-                },
-                {"$project": {"_id": 0, "timestamp": {"$toDate": "$_id.intervalTimestamp"}, "name": "$_id.name", "profit": 1}},
-                {"$addFields": {"timestamp": {"$toLong": "$timestamp"}}},
-                {"$sort": {"timestamp": 1}},
-            ]
-        )
-    else:
-        match_query = {
-            "_id": {
-                "$gte": get_utc_date(args["startTime"]),
-                "$lte": get_utc_date(args["endTime"]),
-            }
-        }
-        cursor = collection.aggregate(
-            [
-                {"$match": match_query},
-                {"$addFields": {"intervalTimestamp": {"$subtract": [{"$toLong": "$_id"}, {"$mod": [{"$toLong": "$_id"}, interval]}]}}},
-                {"$group": {"_id": "$intervalTimestamp", "total": {"$sum": "$total"}}},
-                {"$project": {"_id": 1, "total": 1}},
-                {"$sort": {"_id": 1}},
-            ]
-        )
+    match_query = {
+        "ts": {
+            "$gte": get_utc_date(args["startTime"]),
+            "$lte": get_utc_date(args["endTime"]),
+        },
+        "metaData.type": args["type"],
+    }
+    pipeline_for_all = [
+        {"$match": match_query},
+        {"$addFields": {"intervalTimestamp": {"$subtract": [{"$toLong": "$ts"}, {"$mod": [{"$toLong": "$ts"}, interval]}]}}},
+        {"$project": {"_id": 0, "ts": 1, "intervalTimestamp": 1, "value": {"$arrayElemAt": ["$d", 0]}}},
+    ]
+    pipeline_for_user = [
+        {"$match": match_query},
+        {"$addFields": {"intervalTimestamp": {"$subtract": [{"$toLong": "$ts"}, {"$mod": [{"$toLong": "$ts"}, interval]}]}}},
+        {"$project": {"_id": 0, "ts": 1, "intervalTimestamp": 1, "b": {"$filter": {"input": "$b", "as": "item", "cond": {"$eq": [{"$arrayElemAt": ["$$item", 2]}, params.user]}}}}},
+    ]
+    pipeline = pipeline_for_all if params.user == "all" else pipeline_for_user
 
-    total_members = [document async for document in cursor]
-    return total_members
+    result = await collection.aggregate(pipeline).to_list()
+    return result
 
 
 async def fetch_wbtc_db_data(args, params, resources: Resources):

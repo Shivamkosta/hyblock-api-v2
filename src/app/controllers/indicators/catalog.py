@@ -29,6 +29,8 @@ invalid_endpoint_name = {
     "huobiTopTraderAccounts",
     "huobiTopTraderPositions",
     "bybitGlobalAccounts",
+    "volumeProfile",
+    "openInterestProfile",
 }
 allowed = {"btc", "eth"}
 
@@ -41,8 +43,8 @@ async def get_data(params):
         return {"data": {"message": ["Exchange and Coin fields are not available."]}}
     if params.endpointName in invalid_endpoint_name:
         return {"data": {"message": ["Invalid endpoint name."]}}
-    if params.exchange in {"binance", "bybit"}:
-        return {"data": {"message": ["Invalid Exchange."]}}
+    if params.exchange in exchange_mapping:
+        return {"data": {"message": [f"Invalid exchange {params.exchange}"]}}
 
     # validate endpointName
     if "not_found" in exchange_wise_coin:
@@ -65,19 +67,22 @@ async def get_data(params):
     # Filter the output
     filtered_result = {}
     for exch in exchange_list:
-        coins = modified_exchanges.get(exch.lower(), [])
+        coins = set(modified_exchanges.get(exch.lower(), []))
+
         if symbol_list is not None:
-            for sym in symbol_list:
-                if sym.lower() not in coins:
-                    return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid symbol: '{sym}' for this API.")
-            filtered_symbols = [sym.lower() for sym in coins if sym.lower() in symbol_list]
+            filtered_symbols = [sym for sym in symbol_list if sym in coins]
+            if not filtered_symbols:
+                continue  # No matching symbols in this exchange, skip it
         else:
-            filtered_symbols = coins
+            filtered_symbols = list(coins)
 
         if filtered_symbols:
             exchange = exch.lower()
             exchange = exchange_mapping.get(exchange, exchange)
             filtered_result[exchange] = filtered_symbols
+
     if params.endpointName == "bvol":
-        filtered_result["binancestable"] = [coin for coin in filtered_result["binancestable"] if coin in allowed]
+        filtered_result[exchange_mapping["binance"]] = [coin for coin in filtered_result[exchange_mapping["binance"]] if coin in allowed]
+    if params.endpointName == "dvol":
+        filtered_result[exchange_mapping["deribit"]] = [coin for coin in filtered_result[exchange_mapping["deribit"]] if coin in allowed]
     return {"data": filtered_result}

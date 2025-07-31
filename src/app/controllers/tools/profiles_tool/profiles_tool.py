@@ -2,6 +2,7 @@ import aiohttp
 from fastapi import HTTPException
 
 from src.app.core.config import settings
+from src.app.core.constants import exchange_mapping
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import convert_to_unix_seconds
 
@@ -10,10 +11,22 @@ OK = 200
 
 async def get_data(params):
     try:
+        indicator_map = {
+            "buySell": "buySell",
+            "volume": "volume",
+            "volumeDelta": "volumeDelta",
+            "liquidations": "liquidation",
+            "liquidationDelta": "liquidationDelta",
+            "netLongs": "netLongs",
+            "netShorts": "netShorts",
+            "netLongShortDelta": "netLongShortDelta",
+            "openInterestDelta": "oiDelta",
+            "openPositions": "oiDeltaOpen",
+        }
         coin = params.coin
         exchange = params.exchange
         lookback = params.lookback.value
-        profile_type = params.profileType.value
+        profile_type = indicator_map[params.profileType.value]
         precision = params.precision.value
 
         query_params = {"coin": coin, "lookback": lookback, "exchange": exchange, "profileType": profile_type, "precision": f"{int(precision) - 1}"}
@@ -32,7 +45,7 @@ async def get_data(params):
                         "startDate": convert_to_unix_seconds(data["data"]["startDate"]),
                         "endDate": convert_to_unix_seconds(data["data"]["lastUpdated"]),
                         "data": [],
-                        "metadata": {"exchanges": ["binancestable"] if params.exchange[0] == "binance" else params.exchange},
+                        "metadata": {"exchanges": [exchange_mapping["binance"]] if params.exchange[0] == "binance" else params.exchange},
                     }
                 }
             x_list = trace_data["x"]
@@ -53,7 +66,7 @@ async def get_data(params):
                 "startDate": convert_to_unix_seconds(data["data"]["startDate"]),
                 "endDate": convert_to_unix_seconds(data["data"]["lastUpdated"]),
                 "data": price_size_list,
-                "metadata": {"exchanges": ["binancestable"] if params.exchange[0] == "binance" else params.exchange},
+                "metadata": {"exchanges": [exchange_mapping[params.exchange[0]]]},
             }
         }
 

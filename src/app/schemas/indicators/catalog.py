@@ -1,6 +1,8 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from src.app.core.constants import exchange_mapping
+
 
 class CatalogRequest(BaseModel):
     endpointName: str = Field(
@@ -22,13 +24,13 @@ class CatalogRequest(BaseModel):
         )
     )
 
-    model_config = ConfigDict(json_schema_extra={"example": {"endpointName": "buyVolume", "exchange": "binancestable", "symbol": "btc"}})
+    model_config = ConfigDict(json_schema_extra={"example": {"endpointName": "buyVolume", "exchange": exchange_mapping["binance"], "symbol": "btc"}})
 
     pass
 
 
 class Catalog(RootModel[dict[str, list[str]]]):
-    model_config = {"json_schema_extra": {"example": {"binancestable": ["btc", "eth"]}}}
+    model_config = {"json_schema_extra": {"example": {exchange_mapping["binance"]: ["btc", "eth"]}}}
 
 
 class CatalogResponse(BaseModel):
