@@ -48,7 +48,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                     continue
                 levels = response[response_idx]["l"]
                 for level in levels:
-                    if level is not None:
+                    if (
+                        level is not None
+                    ):  # level[0]: price, level[1]: oiDelta, level[2]: volume, level[3]: size, level[4]: duration, level[5]: threshold, level[6]: threshold_two, level['7]: threshold_three
                         ratio = level[1] / level[2] if level[2] != 0 else 0
                         in_ratio = args["oidv"][0] <= ratio <= args["oidv"][1]
                         in_threshold = level[3] > level[threshold_mapping[args["tier"]]]
@@ -61,7 +63,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                                     "price": level[0],
                                     "leverage": lev,
                                     "side": pos,
-                                    "openDuration": params.openDuration,
+                                    "openDuration": level[4] // 1440,
                                 }
                             )
                 response_idx += 1
