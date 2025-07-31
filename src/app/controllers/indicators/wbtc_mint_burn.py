@@ -2,6 +2,7 @@ from collections import defaultdict
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Indicators
 from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
@@ -38,7 +39,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         final_result = [{"openDate": key, **values} for key, values in aggregated_data.items()]
         background_tasks.add_task(logger, request, params, 200)
-        return {"data": final_result, "metadata": {"exchanges": params.exchange}}
+        return {"data": final_result, "metadata": {"exchanges": [exchange_mapping[args["exchange"]]]}}
 
     except HTTPException:
         return raise_http_exception(

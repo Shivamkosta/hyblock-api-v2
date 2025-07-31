@@ -132,6 +132,7 @@ class MarketType(CaseInsensitiveStrEnum):
 
 class Lookback(CaseInsensitiveStrEnum):
     TWELVE_HOUR = "12h"
+    ONE_DAY = "1d"
     SEVEN_DAY = "7d"
     ONE_MON = "1m"
     THREE_MON = "3m"
