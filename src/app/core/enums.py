@@ -133,13 +133,13 @@ class MarketType(CaseInsensitiveStrEnum):
 class Lookback(CaseInsensitiveStrEnum):
     TWELVE_HOUR = "12h"
     ONE_DAY = "1d"
+    THREE_DAY = "3d"
     SEVEN_DAY = "7d"
     ONE_MON = "1m"
     THREE_MON = "3m"
     SIX_MON = "6m"
     ONE_YEAR = "1y"
     TWO_YEAR = "2y"
-    THREE_DAY = "3d"
 
 
 class LookbackPositionHeatmap(CaseInsensitiveStrEnum):
