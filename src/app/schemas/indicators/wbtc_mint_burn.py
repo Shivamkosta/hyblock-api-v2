@@ -13,7 +13,7 @@ class WBTCMintBurnRequest(CommonRequestModel):
             description="You can enter wbtc mint burn member position, By default: all",
         )
     )
-    exchange: str = Field(Query(default=exchange_mapping["bitmex"], include_in_schema=False))
+    exchange: str = Field(Query(default="bitmex", include_in_schema=False))
     coin: str = Field(Query(default="btc", include_in_schema=False))
 
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["bitmex"], "timeframe": "1m", "limit": 50}})
