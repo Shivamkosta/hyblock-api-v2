@@ -156,7 +156,7 @@ DATA_LIMIT = {"yearly": "3 years", "monthly": "3 months"}
 
 LEVERAGE = ["l1", "l2", "l3", "l4", "l5"]
 
-LOOKBACK_MAPPER = {"1m": "15m", "3m": "1h", "6m": "4h", "1y": "1d", "2y": "1d", "1mth": "15m", "3mth": "1h", "6mth": "4h", "7d": "5m", "3d": "5m", "12h": "1m", "1yr": "1d", "2yr": "1d"}
+LOOKBACK_MAPPER = {"1d": "5m", "1m": "15m", "3m": "1h", "6m": "4h", "1y": "1d", "2y": "1d", "1mth": "15m", "3mth": "1h", "6mth": "4h", "7d": "5m", "3d": "5m", "12h": "1m", "1yr": "1d", "2yr": "1d"}
 
 TIMEFRAME_MAPPING = {"12h": "1", "7d": "5", "3d": "5", "1mth": "15", "3mth": "1h", "6mth": "4h", "1m": "15", "3m": "1h", "6m": "4h", "1yr": "1d", "2yr": "1d", "1y": "1d", "2y": "1d"}
 

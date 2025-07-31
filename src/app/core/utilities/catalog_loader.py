@@ -93,22 +93,15 @@ class CatalogLoader:
 
     async def leaderboard_users_list(self):
         db = get_db_client()
-        collection = db["BITMEX"]["leaderboard_notional"]
+        collection = db["ANALYTICS_DATA"]["leaderboard"]
         cursor = collection.aggregate(
-            [
-                {"$unwind": {"path": "$board", "preserveNullAndEmptyArrays": True}},
-                {"$project": {"_id": 0, "name": "$board.name", "profit": "$board.profit", "timestamp": 1}},
-                {"$group": {"_id": "$name", "totalProfit": {"$sum": "$profit"}}},
-                {"$sort": {"totalProfit": -1}},
-                {"$project": {"_id": 0, "name": "$_id"}},
-            ]
+            [{"$unwind": "$b"}, {"$project": {"_id": 0, "username": {"$arrayElemAt": ["$b", 2]}}}, {"$group": {"_id": None, "name": {"$addToSet": "$username"}}}, {"$project": {"_id": 0, "name": 1}}]
         )
+
         users_list = set()
-        # Simplified loop
-        async for document in cursor:  # Assumes cursor is an async iterator
-            name = document.get("name")
-            if name:
-                users_list.add(name)
+        async for document in cursor:
+            name_list = document.get("name", [])
+            users_list.update(name_list)
         self.cache_users = users_list
         return self.cache_users
 
