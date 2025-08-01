@@ -53,7 +53,7 @@
                 },
                 {
                     "name": "USER_POOL_ID",
-                    "value": "$USER_POOL_ID"
+                    "value": "$PROFESSIONAL_USER_POOL_ID"
                 },
                 {
                     "name": "APP_CLIENT_ID",
