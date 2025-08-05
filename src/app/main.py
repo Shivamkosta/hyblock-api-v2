@@ -46,7 +46,7 @@ app = FastAPI(
     lifespan=lifespan,
     title="Professional API",
     description=description,
-    version="2.0.0",
+    version="v2",
     openapi_url="/v2/openapi.json",
 )
 

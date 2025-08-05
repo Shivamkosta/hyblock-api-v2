@@ -16,7 +16,7 @@ HTTP_STATUS_UNPROCESSABLE_ENTITY = 422
     status_code=status.HTTP_200_OK,
     response_model=list[DataAvailability],
     summary="Get Availability data",
-    description="",
+    description="This is to help users programmatically check the availability range for any supported data stream. This allows to determine the earliest available date for historical data tied to a specific endpoint.",
     response_description="Request was successful",
 )
 async def data_availability_handler(resources: Annotated[Resources, Depends(get_resources)], params: DataAvailabilityRequest = Depends(DataAvailabilityRequest)):

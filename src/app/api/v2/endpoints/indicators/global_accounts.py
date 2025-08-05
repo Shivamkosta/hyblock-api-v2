@@ -16,7 +16,7 @@ global_accounts_router = APIRouter()
     status_code=status.HTTP_200_OK,
     response_model=GlobalAccountsResponse,
     summary="Get Global Accounts data",
-    description="",
+    description="This measures the total number of accounts that are long or short on given exchange like Binance. So for example, if there are 1million accounts on Binance and 600k of them are net long, then the global accounts long% is 60% (and short% = 40%). Each account gets one 'vote'.",
     response_description="Request was successful",
 )
 async def global_accounts_handler(
