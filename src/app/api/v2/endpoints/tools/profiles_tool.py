@@ -29,4 +29,9 @@ def create_profile_handler(router: APIRouter, request_model: type(BaseModel), su
             return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
 
-create_profile_handler(router=profiles_tool_router, request_model=ProfilesToolRequest, summary="Get Profiles Tool Data", description="Profiles Tool shows data for all of its indicators.")
+create_profile_handler(
+    router=profiles_tool_router,
+    request_model=ProfilesToolRequest,
+    summary="Get Profiles Tool Data",
+    description="Profiles Tools take the concept of volume profile analysis to the next level by incorporating additional data such as volume delta, open interest, and liquidations. This type of graph helps you understand the distribution of trading activity over different price levels, providing insights into where significant buying and selling pressures exist.",
+)

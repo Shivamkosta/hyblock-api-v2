@@ -30,5 +30,8 @@ def create_position_heatmap_handler(router: APIRouter, request_model: type(BaseM
 
 
 create_position_heatmap_handler(
-    router=position_heatmap_router, request_model=PositionHeatmapToolRequest, summary="Get Profiles Tool Data", description="Profiles Tool shows data for all of its indicators."
+    router=position_heatmap_router,
+    request_model=PositionHeatmapToolRequest,
+    summary="Get Positions Heatmap Data",
+    description="This provides the latest data snapshot with dynamic min/max color scaling. It helps reduce visual noise and emphasizes key value ranges, making it easier to identify significant data points at a glance. Ideal for dashboards and visualizations that require focused insights from the most recent data.",
 )
