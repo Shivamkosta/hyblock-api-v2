@@ -85,7 +85,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         else:
             merged_data = normalize_response(redis_data)
 
-        if request.scope["path"] == "/v2/globalAccounts":
+        if request.scope["path"] == "/globalAccounts":
             for data in merged_data:
                 data["longPct"] = data["longAccountPct"]
                 data["shortPct"] = data["shortAccountPct"]
