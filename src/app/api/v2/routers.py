@@ -18,7 +18,16 @@ from src.app.api.v2.endpoints.indicators.liquidation_levels import (
 from src.app.api.v2.endpoints.indicators.liquidation_levels_trading_view import liquidation_levels_tv
 from src.app.api.v2.endpoints.indicators.margin_lending_ratio import margin_lending_ratio_router
 from src.app.api.v2.endpoints.indicators.open_interest import anchored_oi_delta_router, open_interest_delta_router, open_interest_router
-from src.app.api.v2.endpoints.indicators.orderbook import routers
+from src.app.api.v2.endpoints.indicators.orderbook import (
+    asks_increase_decrease_router,
+    bid_ask_delta_router,
+    bid_ask_ratio_diff_router,
+    bid_ask_ratio_router,
+    bid_ask_router,
+    bid_ask_spread_router,
+    bids_increase_decrease_router,
+    combined_book_router,
+)
 from src.app.api.v2.endpoints.indicators.p2p_premium import premium_p2p_router
 from src.app.api.v2.endpoints.indicators.previous_level import previous_day_level_router, previous_month_level_router, previous_week_level_router
 from src.app.api.v2.endpoints.indicators.slippage import slippage_router
@@ -54,15 +63,14 @@ router.include_router(top_trader_pos_router, prefix="/topTraderPositions", tags=
 router.include_router(anchored_top_trader_acc_router, prefix="/anchoredTopTraderAccounts", tags=["Longs & Shorts"])
 router.include_router(anchored_top_trader_pos_router, prefix="/anchoredTopTraderPositions", tags=["Longs & Shorts"])
 
-
-router.include_router(routers["bid_ask"], prefix="/bidAsk", tags=["Orderbook"])
-router.include_router(routers["bid_ask_ratio"], prefix="/bidAskRatio", tags=["Orderbook"])
-router.include_router(routers["bid_ask_delta"], prefix="/bidAskDelta", tags=["Orderbook"])
-router.include_router(routers["bid_ask_ratio_diff"], prefix="/bidAskRatioDiff", tags=["Orderbook"])
-router.include_router(routers["combined_book"], prefix="/combinedBook", tags=["Orderbook"])
-router.include_router(routers["asks_increase_decrease"], prefix="/asksIncreaseDecrease", tags=["Orderbook"])
-router.include_router(routers["bids_increase_decrease"], prefix="/bidsIncreaseDecrease", tags=["Orderbook"])
-router.include_router(routers["bid_ask_spread"], prefix="/bidsAskSpread", tags=["Orderbook"])
+router.include_router(bid_ask_router, prefix="/bidAsk", tags=["Orderbook"])
+router.include_router(bid_ask_ratio_router, prefix="/bidAskRatio", tags=["Orderbook"])
+router.include_router(bid_ask_delta_router, prefix="/bidAskDelta", tags=["Orderbook"])
+router.include_router(bid_ask_ratio_diff_router, prefix="/bidAskRatioDiff", tags=["Orderbook"])
+router.include_router(bid_ask_spread_router, prefix="/bidsAskSpread", tags=["Orderbook"])
+router.include_router(combined_book_router, prefix="/combinedBook", tags=["Orderbook"])
+router.include_router(bids_increase_decrease_router, prefix="/bidsIncreaseDecrease", tags=["Orderbook"])
+router.include_router(asks_increase_decrease_router, prefix="/asksIncreaseDecrease", tags=["Orderbook"])
 
 
 router.include_router(bot_tracker.router, prefix="/botTracker", tags=["Orderflow"])

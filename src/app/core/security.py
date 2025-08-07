@@ -95,11 +95,11 @@ def custom_openapi(app):
 
     # Apply global responses to every endpoint
     for path, methods in openapi_schema["paths"].items():
-        split_path = path.split("/", 2)
-        if split_path[2] in CatalogLoader.get_endpoint_names():
+        split_path = path.split("/", 1)
+        if split_path[1] in CatalogLoader.get_endpoint_names():
             index = next((i for i, d in enumerate(methods.get("get", {}).get("parameters")) if d["name"] == "exchange"), -1)
             if index != -1:
-                exchanges = get_default_exchanges(split_path[2])
+                exchanges = get_default_exchanges(split_path[1])
                 exchanges = replace_exchange_aliases(exchanges)
                 if methods.get("get", {}).get("parameters")[index]["schema"].get("default") is not None:
                     methods.get("get", {}).get("parameters")[index]["schema"]["default"] = exchanges

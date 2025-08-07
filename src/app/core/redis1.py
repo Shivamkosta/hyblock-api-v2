@@ -36,7 +36,7 @@ async def startup_redis_client():
 async def shutdown_redis_client():
     """Close the redis client on shutdown."""
     if redis_manager.client:
-        await redis_manager.client.aclose()
+        await redis_manager.client.close()
         redis_manager.client = None
 
 
@@ -50,7 +50,7 @@ def get_redis_client() -> redis.client.Redis:
 async def shutdown_auth_redis_client():
     """Close the auth_redis client on shutdown."""
     if redis_manager.auth_client:
-        await redis_manager.auth_client.aclose()
+        await redis_manager.auth_client.close()
         redis_manager.auth_client = None
 
 

@@ -11,8 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 
 from src.app.api.v2.routers import router as v2_router
+from src.app.core.config import settings
 from src.app.core.database1 import get_db_client, shutdown_db_client, startup_db_client
-from src.app.core.doc import description
 from src.app.core.enums import Database
 from src.app.core.middleware.auth import AuthMiddleware
 from src.app.core.middleware.rate_limiter import RateLimitMiddleware
@@ -42,11 +42,16 @@ async def lifespan(app: FastAPI):
     await shutdown_auth_redis_client()
 
 
+desc = f"""
+[Base URL: {settings.base_url}]
+
+*Query params are case insensitive in all the APIs Endpoints.*
+"""
 app = FastAPI(
     lifespan=lifespan,
     title="Professional API",
-    description=description,
-    version="2.0.0",
+    description=desc,
+    version="v2",
     openapi_url="/v2/openapi.json",
 )
 
@@ -111,7 +116,7 @@ app.add_middleware(
 app.openapi = lambda: custom_openapi(app)
 
 # Register API Routes
-app.include_router(v2_router, prefix="/v2")
+app.include_router(v2_router, prefix="")
 
 if __name__ == "__main__":
     host = os.getenv("HOST", "0.0.0.0")  # Use 0.0.0.0 for Docker, override if needed  # noqa: S104

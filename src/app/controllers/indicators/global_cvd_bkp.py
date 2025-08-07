@@ -30,7 +30,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     outer_keys = params.bucket
     args = construct_args(params, field_mapper, Indicators.GLB_CVD.value, outer_keys) | {"aggregation_fields": aggregation_fields}
     open_time = args["startTime"]
-    if request.scope["path"] == "/v2/anchoredCVD":
+    if request.scope["path"] == "/anchoredCVD":
         period_seconds = ANCHOR_SECONDS[params.anchor]
         last_anchor_time = open_time - (open_time % period_seconds)
         args["startTime"] = last_anchor_time
@@ -55,12 +55,12 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     # Merge and aggregate data
     merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
     agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
-    if request.scope["path"] == "/v2/volumeDelta":
+    if request.scope["path"] == "/volumeDelta":
         for idx, data in enumerate(agg_data):
             agg_data[idx]["volumeDelta"] = data["buyVolume"] - data["sellVolume"]
             del agg_data[idx]["buyVolume"], agg_data[idx]["sellVolume"]
 
-    if request.scope["path"] == "/v2/anchoredCVD":
+    if request.scope["path"] == "/anchoredCVD":
         agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_volume_delta, output_keys=["cumulativeDelta"], remove_keys=["buyVolume", "sellVolume"])
         del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
     background_tasks.add_task(logger, request, params, 200)

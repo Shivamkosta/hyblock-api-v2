@@ -98,7 +98,7 @@ def calculate_delta(long, short):
 
 
 def format_liquidation_data(path, long, short, delta):
-    key_map = {"/v2/anchoredLiqLevelsCount": "totalCount", "/v2/anchoredLiqLevelsSize": "totalSize"}
+    key_map = {"/anchoredLiqLevelsCount": "totalCount", "/v2/anchoredLiqLevelsSize": "totalSize"}
 
     if path not in key_map:
         raise ValueError("Invalid path")
