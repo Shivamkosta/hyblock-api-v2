@@ -56,7 +56,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["path"] = request.scope["path"]
         args["collection_interval_in_second"] = 300
         open_time = args["startTime"]
-        if request.scope["path"] == "/anchoredWhaleRetailDelta":
+        if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
             period_seconds = ANCHOR_SECONDS[params.anchor]
             last_anchor_time = open_time - (open_time % period_seconds)
             args["startTime"] = last_anchor_time
@@ -77,11 +77,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         else:
             merged_data = normalize_response(redis_data)
 
-        if request.scope["path"] == "/whaleRetailDelta":
+        if request.scope["path"] == "/v2/whaleRetailDelta":
             for data in merged_data:
                 data["whaleRetailDelta"] = data["rwValue"]
 
-        if request.scope["path"] == "/anchoredWhaleRetailDelta":
+        if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
             merged_data = accumulate_whale_retail_delta(merged_data, params.anchor)
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
 

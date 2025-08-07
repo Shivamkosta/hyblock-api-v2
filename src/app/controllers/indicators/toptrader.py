@@ -67,14 +67,14 @@ async def get_data(request, params, background_tasks: BackgroundTasks, resources
         }
         args = (
             construct_args(params, field_mapper, Indicators.TOPLSP.value)
-            if request.scope["path"] in {"/topTraderPositions", "/anchoredTopTraderPositions"}
+            if request.scope["path"] in {"/v2/topTraderPositions", "/v2/anchoredTopTraderPositions"}
             else construct_args(params, field_mapper, Indicators.TOPLSA.value)
         )
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["path"] = request.scope["path"]
         args["collection_interval_in_second"] = 300
         open_time = args["startTime"]
-        if request.scope["path"] in {"/anchoredTopTraderAccounts", "/anchoredTopTraderPositions"}:
+        if request.scope["path"] in {"/v2/anchoredTopTraderAccounts", "/v2/anchoredTopTraderPositions"}:
             period_seconds = ANCHOR_SECONDS[params.anchor]
             last_anchor_time = open_time - (open_time % period_seconds)
             args["startTime"] = last_anchor_time
@@ -96,13 +96,13 @@ async def get_data(request, params, background_tasks: BackgroundTasks, resources
         else:
             merged_data = normalize_response(redis_data)
 
-        if request.scope["path"] in {"/topTraderAccounts", "/topTraderPositions"}:
+        if request.scope["path"] in {"/v2/topTraderAccounts", "/v2/topTraderPositions"}:
             for data in merged_data:
                 data["longPct"] = data["longAccountPct"]
                 data["shortPct"] = data["shortAccountPct"]
                 data["lsRatio"] = data["longShortRatio"]
                 del data["longAccountPct"], data["shortAccountPct"], data["longShortRatio"]
-        if request.scope["path"] in {"/anchoredTopTraderAccounts", "/anchoredTopTraderPositions"}:
+        if request.scope["path"] in {"/v2/anchoredTopTraderAccounts", "/v2/anchoredTopTraderPositions"}:
             merged_data = accumulate_top_trader_account_position(merged_data, params.anchor)
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
         background_tasks.add_task(logger, request, params, 200)

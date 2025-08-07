@@ -10,8 +10,8 @@ from src.app.core.utilities.exception_helper import raise_http_exception
 
 async def get_result(params, background_tasks: BackgroundTasks, resources: Resources):
     try:
-        request_1 = Request({"type": "http", "method": "GET", "path": "/topTraderPositions", "headers": []})
-        request_2 = Request({"type": "http", "method": "GET", "path": "/topTraderAccounts", "headers": []})
+        request_1 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderPositions", "headers": []})
+        request_2 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderAccounts", "headers": []})
 
         response = await asyncio.gather(get_data(request_1, params, background_tasks, resources), get_data(request_2, params, background_tasks, resources))
         ttp = response[0]["data"]
