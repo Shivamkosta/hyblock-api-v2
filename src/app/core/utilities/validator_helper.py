@@ -68,13 +68,13 @@ def validate_wbtc_req(member: str):
 
 
 def validate_trollbox_leaderboard_req(user: str, path):
-    if path == "/v2/leaderboardNotionalProfit" and user not in CatalogLoader.get_leaderboard_users() and user != "all":
+    if path == "/leaderboardNotionalProfit" and user not in CatalogLoader.get_leaderboard_users() and user != "all":
         raise raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
             message=f"Invalid leaderboard user: '{user}'.",
         )
-    if path == "/v2/trollbox" and user not in CatalogLoader.get_trollbox_users() and user != "all":
+    if path == "/trollbox" and user not in CatalogLoader.get_trollbox_users() and user != "all":
         raise raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",

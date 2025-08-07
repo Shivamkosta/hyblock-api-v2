@@ -35,7 +35,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         outer_keys = params.bucket
         args = (
             construct_args(params, field_mapper, Indicators.GLB_MOC.value, outer_keys) | {"aggregation_fields": aggregation_fields}
-            if request.scope["path"] in ["/v2/marketOrderCount", "/v2/marketOrderAverageSize"]
+            if request.scope["path"] in ["/marketOrderCount", "/marketOrderAverageSize"]
             else construct_args(params, field_mapper, Indicators.GLB_LOC.value, outer_keys) | {"aggregation_fields": aggregation_fields}
         )
 
@@ -61,14 +61,14 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
 
-        if request.scope["path"] == "/v2/marketOrderCount":
+        if request.scope["path"] == "/marketOrderCount":
             for data in agg_data:
                 data["buy"] = data["buyMarketCount"]
                 data["sell"] = data["sellMarketCount"]
                 data["total"] = data["buyMarketCount"] + data["sellMarketCount"]
                 data["delta"] = data["buyMarketCount"] - data["sellMarketCount"]
 
-        if request.scope["path"] == "/v2/marketOrderAverageSize":
+        if request.scope["path"] == "/marketOrderAverageSize":
             for data in agg_data:
                 data["buy"] = data["sell"] = data["total"] = data["delta"] = 0
                 if data["buyMarketCount"] != 0:
@@ -80,14 +80,14 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                     data["total"] = (data["buySizeUSD"] + data["sellSizeUSD"]) / totalMarketCount
                     data["delta"] = (data["buySizeUSD"] - data["sellSizeUSD"]) / totalMarketCount
 
-        if request.scope["path"] == "/v2/limitOrderCount":
+        if request.scope["path"] == "/limitOrderCount":
             for item in agg_data:
                 item["buy"] = item["buyLimitCount"]
                 item["sell"] = item["sellLimitCount"]
                 item["total"] = item["buyLimitCount"] + item["sellLimitCount"]
                 item["delta"] = item["buyLimitCount"] - item["sellLimitCount"]
 
-        if request.scope["path"] == "/v2/limitOrderAverageSize":
+        if request.scope["path"] == "/limitOrderAverageSize":
             for item in agg_data:
                 item["buy"] = item["sell"] = item["total"] = item["delta"] = 0
                 if item["buyLimitCount"] != 0:

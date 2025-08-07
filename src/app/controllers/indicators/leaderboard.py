@@ -16,7 +16,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         field_mapper = {"total": ("$sum", 0)}
         args = construct_args(params, field_mapper, Indicators.OKX_TTALU.value)
         args["collection_name"] = "leaderboard"
-        if request.scope["path"] == "/v2/leaderboardNotionalProfit":
+        if request.scope["path"] == "/leaderboardNotionalProfit":
             args["type"] = "notional"
         else:
             args["type"] = "roe"

@@ -17,7 +17,7 @@ from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
-exceptions = {"/v2/bidAskRatioDiff", "/v2/asksIncreaseDecrease", "/v2/bidsIncreaseDecrease"}
+exceptions = {"/bidAskRatioDiff", "/asksIncreaseDecrease", "/bidsIncreaseDecrease"}
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields, resources: Resources):
@@ -31,7 +31,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         "totalSpread": ("$sum", 6),
     }
     depth_inner_field_mapper = ["bid", "ask"]
-    if request.scope["path"] == "/v2/bidsAskSpread":
+    if request.scope["path"] == "/bidsAskSpread":
         depth_inner_field_mapper = ["max", "total", "count"]
         outer_keys = None
     else:
@@ -69,7 +69,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
     agg_data = aggregate_orderbook(request, merged_data, outer_keys, args)
 
-    if request.scope["path"] == "/v2/bidAskRatio":
+    if request.scope["path"] == "/bidAskRatio":
         for idx, data in enumerate(agg_data):
             if data["bid"] + data["ask"] != 0:
                 agg_data[idx]["bidAskRatio"] = (data["bid"] - data["ask"]) / (data["bid"] + data["ask"])
@@ -77,12 +77,12 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 agg_data[idx]["bidAskRatio"] = 0
             del data["bid"], data["ask"]
 
-    if request.scope["path"] == "/v2/bidAskDelta":
+    if request.scope["path"] == "/bidAskDelta":
         for idx, data in enumerate(agg_data):
             agg_data[idx]["bidAskDelta"] = data["bid"] - data["ask"]
             del data["bid"], data["ask"]
 
-    if request.scope["path"] == "/v2/bidAskRatioDiff":
+    if request.scope["path"] == "/bidAskRatioDiff":
         prev_ratio = 0
         for idx, data in enumerate(agg_data):
             bid, ask = data["bid"], data["ask"]
@@ -93,12 +93,12 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             del data["bid"], data["ask"]
         agg_data.pop(0)
 
-    if request.scope["path"] == "/v2/combinedBook":
+    if request.scope["path"] == "/combinedBook":
         for idx, data in enumerate(agg_data):
             agg_data[idx]["combinedBook"] = data["bid"] + data["ask"]
             del data["bid"], data["ask"]
 
-    if request.scope["path"] == "/v2/asksIncreaseDecrease":
+    if request.scope["path"] == "/asksIncreaseDecrease":
         prev_ask = 0
         for data in agg_data:
             current_ask = data["ask"]
@@ -111,7 +111,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             del data["ask"], data["bid"]
         agg_data.pop(0)
 
-    if request.scope["path"] == "/v2/bidsIncreaseDecrease":
+    if request.scope["path"] == "/bidsIncreaseDecrease":
         prev_ask = 0
         for data in agg_data:
             current_ask = data["bid"]
@@ -124,7 +124,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             del data["ask"], data["bid"]
         agg_data.pop(0)
 
-    if request.scope["path"] == "/v2/bidsAskSpread":
+    if request.scope["path"] == "/bidsAskSpread":
         for data in agg_data:
             data["avgSpread"] = data["total"] / data["count"] if data["count"] > 0 else 0
             del data["total"], data["count"]
@@ -135,7 +135,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 def aggregate_orderbook(request, exchanges_data, outer_keys, args):
     start_time, end_time, interval = args["startTime"], args["endTime"], args["interval"]
     depth_keys = args["depth_inner_field_mapper"]
-    is_spread_mode = request.scope["path"] == "/v2/bidsAskSpread"
+    is_spread_mode = request.scope["path"] == "/bidsAskSpread"
 
     result = []
     pointers = [0] * len(exchanges_data)
