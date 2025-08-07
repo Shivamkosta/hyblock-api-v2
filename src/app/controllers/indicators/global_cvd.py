@@ -100,7 +100,7 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
     open_time = common_args.get("startTime", 0)
     request_path = request.scope["path"]
 
-    if request_path == "/v2/anchoredCVD":
+    if request_path == "/anchoredCVD":
         period_seconds = ANCHOR_SECONDS.get(params.anchor, 3600)  # Default to 1 hour
         last_anchor_time = open_time - (open_time % period_seconds)
         common_args["startTime"] = last_anchor_time
@@ -119,10 +119,10 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
     aggregated_data = aggregate_exchange_nested_data(merged_data, outer_keys, common_args)
 
     # --- Path-specific Calculations ---
-    if request_path == "/v2/volumeDelta":
+    if request_path == "/volumeDelta":
         for data_point in aggregated_data:
             data_point["volumeDelta"] = data_point.pop("buyVolume", 0) - data_point.pop("sellVolume", 0)
-    elif request_path == "/v2/anchoredCVD":
+    elif request_path == "/anchoredCVD":
         aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
 
     # --- Logging and Response ---

@@ -47,11 +47,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
         agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
 
-        if request.scope["path"] == "/v2/transferOfContracts":
+        if request.scope["path"] == "/transferOfContracts":
             for item in agg_data:
                 item["transfer_of_contracts"] = item["transferOfContracts"]
 
-        if request.scope["path"] == "/v2/participationRatio":
+        if request.scope["path"] == "/participationRatio":
             for item in agg_data:
                 if item["volume"] != 0:
                     participation_ratio = item["oiDelta"] / item["volume"]

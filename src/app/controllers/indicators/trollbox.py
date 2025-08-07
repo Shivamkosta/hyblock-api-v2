@@ -16,7 +16,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     try:
         field_mapper = {"total": ("$sum", 0)}
         args = construct_args(params, field_mapper, Indicators.OKX_TTALU.value)
-        if request.scope["path"] == "/v2/trollbox":
+        if request.scope["path"] == "/trollbox":
             args["collection_name"] = "troll_box_raw"
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         result = await fetch_trollbox_db_data(args, params, resources)

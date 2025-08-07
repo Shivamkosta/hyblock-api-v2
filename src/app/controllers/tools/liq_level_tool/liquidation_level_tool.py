@@ -67,7 +67,7 @@ async def fetch_data(args, background_tasks, request, resources: Resources):
     close_multiply_coefficient(trade_data, backend_config["backend_config"][args["coin"]][args["exchange"]], args)
     result = []
     calculate(trade_data, args, result, request.scope["path"])
-    if request.scope["path"] == "/v2/cumulativeLiqLevel":
+    if request.scope["path"] == "/cumulativeLiqLevel":
         result = get_cumulative_delta(trade_data)
     return result
 
