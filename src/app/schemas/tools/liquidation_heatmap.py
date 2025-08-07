@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from src.app.core.constants import INTERVALS, LEVERAGE, LOOKBACK_MAPPER, exchange_mapping
-from src.app.core.enums import Lookback, Scaling
+from src.app.core.enums import Lookback, OHLCGraph, Scaling
 from src.app.core.utilities.data_helper import get_exchange_alias
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import CoinExchangeModel
@@ -16,7 +16,7 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 class LiquidationHeatmapRequest(CoinExchangeModel):
     lookback: Lookback = Field(Query("12h", description="Please select the valid lookback."))
     leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. L1, L2, L3, L4, L5)."))
-    ohlcgraph: str = Field(Query("", description="Please select the valid OHLCGrapph."))
+    ohlcgraph: OHLCGraph = Field(Query(..., description="Please select an exchange for the ohlcgraph."))
     scaling: Scaling = Field(Query("relative", description="Please enter valid scale, (e.g. relative, max)"))
     timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp the default will be the current time (e.g. 1661236020)."))
 

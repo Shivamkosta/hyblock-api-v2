@@ -10,21 +10,52 @@ from src.app.schemas.indicators.limit_market_order import LimitMarketOrderReques
 
 # Define route metadata to avoid repetition
 route_configs = [
-    ("market_order_count", "Get Market Order Count data", LimitMarketOrderResponse, ["buyMarketCount", "sellMarketCount"]),
-    ("market_order_avg_size", "Get Market Order Average Size data", LimitMarketOrderResponse, ["buySizeUSD", "sellSizeUSD", "buyMarketCount", "sellMarketCount"]),
-    ("limit_order_count", "Get Limit Order Count data", LimitMarketOrderResponse, ["buyLimitCount", "sellLimitCount"]),
-    ("limit_order_avg_size", "Get Limit Order Average Size data", LimitMarketOrderResponse, ["buySizeUSD", "sellSizeUSD", "buyLimitCount", "sellLimitCount"]),
+    (
+        "market_order_count",
+        "Get Market Order Count data",
+        LimitMarketOrderResponse,
+        ["buyMarketCount", "sellMarketCount"],
+        "This indicator measures the count (number) of market orders executed for a specific ticker within a set time period, providing insights into aggressive buying or selling pressure.",
+    ),
+    (
+        "market_order_avg_size",
+        "Get Market Order Average Size data",
+        LimitMarketOrderResponse,
+        ["buySizeUSD", "sellSizeUSD", "buyMarketCount", "sellMarketCount"],
+        "This metric calculates the average size of market orders for a given ticker over a specified time period or candle, providing insight into typical market order size during that interval.",
+    ),
+    (
+        "limit_order_count",
+        "Get Limit Order Count data",
+        LimitMarketOrderResponse,
+        ["buyLimitCount", "sellLimitCount"],
+        "This indicator measures the count (number) of limit orders executed for a specific ticker within a set time period, providing insights into passive buying or selling pressure.",
+    ),
+    (
+        "limit_order_avg_size",
+        "Get Limit Order Average Size data",
+        LimitMarketOrderResponse,
+        ["buySizeUSD", "sellSizeUSD", "buyLimitCount", "sellLimitCount"],
+        "This metric calculates the average size of limit orders for a given ticker over a specified time period or candle, providing insight into typical limit order size during that interval.",
+    ),
 ]
 
 # Dictionary to store routers
 limit_market_routers = {}
 
 
-def create_router(name: str, summary: str, response_model: LimitMarketOrderRequest, aggregation_fields: list):
+def create_router(name: str, summary: str, response_model: LimitMarketOrderRequest, aggregation_fields: list, description: str):
     """Create and return an APIRouter with a dynamically generated handler."""
     router = APIRouter()
 
-    @router.get("", status_code=status.HTTP_200_OK, response_model=response_model, summary=summary, response_description="Request was successful")
+    @router.get(
+        "",
+        status_code=status.HTTP_200_OK,
+        response_model=response_model,
+        summary=summary,
+        description=description,
+        response_description="Request was successful",
+    )
     async def handler(
         resources: Annotated[Resources, Depends(get_resources)],
         request: Request,
