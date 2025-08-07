@@ -243,3 +243,9 @@ class Tier(CaseInsensitiveStrEnum):
 class Normalize(CaseInsensitiveStrEnum):
     TRUE = "true"
     FALSE = "false"
+
+
+class OHLCGraph(CaseInsensitiveStrEnum):
+    BINANCE = "binance_perp_stablem"
+    BYBIT = "bybit_perp_coinm"
+    BITMEX = "bitmex_perp_coinm"
