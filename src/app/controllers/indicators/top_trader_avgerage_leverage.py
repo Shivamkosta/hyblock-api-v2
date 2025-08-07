@@ -21,7 +21,7 @@ from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         field_mapper = {"longLeverage": ("$last", 3), "shortLeverage": ("$last", 4)}
-        indicator = Indicators.OKX_TTALU.value if request.scope["path"] == "/averageLeverageUsed" else Indicators.OKX_TTALD.value
+        indicator = Indicators.OKX_TTALU.value if request.scope["path"] == "/v2/averageLeverageUsed" else Indicators.OKX_TTALD.value
         args = construct_args(params, field_mapper, indicator)
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["path"] = request.scope["path"]
@@ -44,7 +44,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         else:
             merged_data = normalize_response(redis_data)
 
-        if request.scope["path"] == "/averageLeverageUsed":
+        if request.scope["path"] == "/v2/averageLeverageUsed":
             for data in merged_data:
                 data["avgLongLev"] = data["longLeverage"]
                 data["avgShortLev"] = data["shortLeverage"]

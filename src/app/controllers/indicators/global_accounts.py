@@ -64,7 +64,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["path"] = request.scope["path"]
         args["collection_interval_in_second"] = 300
         open_time = args["startTime"]
-        if request.scope["path"] == "/anchoredGlobalAccounts":
+        if request.scope["path"] == "/v2/anchoredGlobalAccounts":
             period_seconds = ANCHOR_SECONDS[params.anchor]
             last_anchor_time = open_time - (open_time % period_seconds)
             args["startTime"] = last_anchor_time
@@ -85,13 +85,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         else:
             merged_data = normalize_response(redis_data)
 
-        if request.scope["path"] == "/globalAccounts":
+        if request.scope["path"] == "/v2/globalAccounts":
             for data in merged_data:
                 data["longPct"] = data["longAccountPct"]
                 data["shortPct"] = data["shortAccountPct"]
                 data["lsRatio"] = data["longShortRatio"]
 
-        if request.scope["path"] == "/anchoredGlobalAccounts":
+        if request.scope["path"] == "/v2/anchoredGlobalAccounts":
             merged_data = accumulate_global_account(merged_data, params.anchor)
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
         background_tasks.add_task(logger, request, params, 200)

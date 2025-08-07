@@ -30,18 +30,18 @@ def add_a_month(open_date):
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields, resources: Resources):
     try:
         field_mapper = {"pdOpen": ("$last", 0), "pdHigh": ("$last", 1), "pdLow": ("$last", 2), "pdEq": ("$last", 4)}
-        path_to_type = {"/pdLevels": "day", "/pmLevels": "month", "/pwLevels": "week"}
+        path_to_type = {"/v2/pdLevels": "day", "/v2/pmLevels": "month", "/v2/pwLevels": "week"}
         type = path_to_type.get(request.scope["path"])
 
         args = construct_args(
-            params, field_mapper, Indicators.PDL.value if request.scope["path"] == "/pdLevels" else Indicators.PWL.value if request.scope["path"] == "/pwLevels" else Indicators.PML.value
+            params, field_mapper, Indicators.PDL.value if request.scope["path"] == "/v2/pdLevels" else Indicators.PWL.value if request.scope["path"] == "/v2/pwLevels" else Indicators.PML.value
         ) | {"aggregation_fields": aggregation_fields, "type": type}
         start_time = args["startTime"] - 86400
         args["collection_intervals"] = {"1m", "5m", "15m", "1h", "4h", "1d"}
         args["path"] = request.scope["path"]
         args["is_single_coll"] = True
         args["collection_interval_in_second"] = 86400
-        if request.scope["path"] == "/pdLevels":
+        if request.scope["path"] == "/v2/pdLevels":
             args["startTime"] = start_time
 
         # Fetch from Redis
@@ -64,13 +64,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         # Merge and aggregate data
         merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
-        if request.scope["path"] == "/pdLevels":
+        if request.scope["path"] == "/v2/pdLevels":
             shifted_db_datas = [[{**item, "openDate": item["openDate"] + 86400} for item in inner_list] for inner_list in merged_data]
             merged_data = shifted_db_datas
-        if request.scope["path"] == "/pwLevels":
+        if request.scope["path"] == "/v2/pwLevels":
             for idx, item in enumerate(merged_data[0]):
                 merged_data[0][idx]["closeDate"] = item["openDate"] + 604800
-        if request.scope["path"] == "/pmLevels":
+        if request.scope["path"] == "/v2/pmLevels":
             for idx, item in enumerate(merged_data[0]):
                 merged_data[0][idx]["closeDate"] = add_a_month(item["openDate"])
 
