@@ -26,6 +26,10 @@ def custom_openapi(app):
         description=app.description,
         routes=app.routes,
     )
+    # Add the equivalent of host + basePath
+    openapi_schema["servers"] = [
+        {"url": settings.base_url}
+    ]
     openapi_schema["components"]["schemas"].update(
         {
             "ErrorDetail": {"type": "object", "properties": {"error_code": {"type": "string"}, "message": {"type": "string"}}, "required": ["error_code", "message"]},
