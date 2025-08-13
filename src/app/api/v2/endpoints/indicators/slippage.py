@@ -15,7 +15,7 @@ slippage_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=SlippageResponse,
-    summary="Get Slippage data",
+    summary="Slippage",
     description="Slippage is the difference between the expected price of a trade and the actual price at which the trade is executed, which can occur due to delays or insufficient liquidity in the market.",
     response_description="Request was successful",
 )

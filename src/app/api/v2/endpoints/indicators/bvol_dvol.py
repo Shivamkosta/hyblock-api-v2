@@ -15,7 +15,7 @@ bvol_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=BvolDvolResponse,
-    summary="Get Bvol data",
+    summary="Bvol",
     description="Users can use Binance Volatility Inex to gauge market sentiments, improve risk management, and make more informed trading decisions on Binance Options. A high BVOL indicates that significant price changes are anticipated, while a low BVOL suggests minor price fluctuations are expected.",
     response_description="Request was successful",
 )
@@ -39,7 +39,7 @@ dvol_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=BvolDvolResponse,
-    summary="Get Dvol data",
+    summary="Dvol",
     description="This deribit implied volatility index uses the implied volatility smile of the relevant expiries to output one number that gives a gauge of the 30 day annualised implied volatility. The DVOL is forward-looking volatility. What does the calculated value mean? It gives the 30 day (forward-looking) annualised expectation of volatilit.",
     response_description="Request was successful",
 )

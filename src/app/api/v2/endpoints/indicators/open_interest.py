@@ -15,7 +15,7 @@ open_interest_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=OpenInterestResponse,
-    summary="Get Open Interest data",
+    summary="Open Interest",
     description="Open Interest (OI) is the contracts (or positions) open (or outstanding) in the market.",
     response_description="Request was successful",
 )
@@ -38,7 +38,7 @@ open_interest_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=OpenInterestDeltaResponse,
-    summary="Get Open Interest Delta data",
+    summary="Open Interest Delta",
     description="Change in open interest over a specific time period.",
     response_description="Request was successful",
 )
@@ -61,7 +61,7 @@ anchored_oi_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=AnchoredOIDeltaResponse,
-    summary="Get Anchored OI Delta data",
+    summary="Anchored OI Delta",
     description="Measures Open Interest Delta (OIDelta) anchored daily, 4-hourly, or hourly (UTC timezone), offering comparative insights into open interest changes against prior periods.",
     response_description="Request was successful",
 )

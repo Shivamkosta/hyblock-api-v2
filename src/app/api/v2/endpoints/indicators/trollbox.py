@@ -15,7 +15,7 @@ trollbox_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=TrollBoxResponse,
-    summary="Get Trollbox data",
+    summary="Trollbox",
     description="The long and short positions posted in the Bitmex chat (trollbox) that are real positions verified by Bitmex. This is aggregated across all users or filtered on a specific user.",
     response_description="Request was successful",
 )

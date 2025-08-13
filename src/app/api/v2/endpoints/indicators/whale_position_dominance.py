@@ -15,7 +15,7 @@ whale_position_dominance_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=WhalePositionDominanceResponse,
-    summary="Get Whale Position Dominance data",
+    summary="Whale Position Dominance",
     description="Evaluates the influence of larger positions in the market compared to broader account-level sentiment among prominent traders. Offers insights into whether larger positions are exerting outsized influence on the market relative to the overall positioning of significant accounts. Serves as a proxy for whale activity, helping users understand how concentrated larger positions are and whether they align with broader sentiment trends.",
     response_description="Request was successful",
 )

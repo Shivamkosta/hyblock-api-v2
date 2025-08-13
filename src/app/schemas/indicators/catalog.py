@@ -8,7 +8,7 @@ class CatalogRequest(BaseModel):
     endpointName: str = Field(
         Query(
             "all",
-            description="Please enter valid endpointName.",
+            description="Please enter valid endpoint name.",
         )
     )
     exchange: str = Field(

@@ -15,7 +15,7 @@ global_accounts_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=GlobalAccountsResponse,
-    summary="Get Global Accounts data",
+    summary="Global Accounts",
     description="This measures the total number of accounts that are long or short on given exchange like Binance. So for example, if there are 1million accounts on Binance and 600k of them are net long, then the global accounts long% is 60% (and short% = 40%). Each account gets one 'vote'.",
     response_description="Request was successful",
 )
@@ -38,7 +38,7 @@ anchored_global_accounts_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=AnchoredGlobalAccountsResponse,
-    summary="Get Anchored Global Accounts data",
+    summary="Anchored Global Accounts",
     description="Measures global accounts, anchored daily, 4-hourly, or hourly (UTC timezone), capturing the total number of Binance accounts holding long or short positions. Each account is counted as a single 'vote' to determine the percentage of accounts that are net long or net short. For example, if Binance has 1,000,000 active accounts and 600,000 are net long, the global accounts long percentage is 60%, and the short percentage is 40%. This endpoint provides insights into market sentiment and directional bias among Binance users.",
     response_description="Request was successful",
 )

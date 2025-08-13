@@ -12,28 +12,28 @@ from src.app.schemas.indicators.limit_market_order import LimitMarketOrderReques
 route_configs = [
     (
         "market_order_count",
-        "Get Market Order Count data",
+        "Market Order Count",
         LimitMarketOrderResponse,
         ["buyMarketCount", "sellMarketCount"],
         "This indicator measures the count (number) of market orders executed for a specific ticker within a set time period, providing insights into aggressive buying or selling pressure.",
     ),
     (
         "market_order_avg_size",
-        "Get Market Order Average Size data",
+        "Market Order Average Size",
         LimitMarketOrderResponse,
         ["buySizeUSD", "sellSizeUSD", "buyMarketCount", "sellMarketCount"],
         "This metric calculates the average size of market orders for a given ticker over a specified time period or candle, providing insight into typical market order size during that interval.",
     ),
     (
         "limit_order_count",
-        "Get Limit Order Count data",
+        "Limit Order Count",
         LimitMarketOrderResponse,
         ["buyLimitCount", "sellLimitCount"],
         "This indicator measures the count (number) of limit orders executed for a specific ticker within a set time period, providing insights into passive buying or selling pressure.",
     ),
     (
         "limit_order_avg_size",
-        "Get Limit Order Average Size data",
+        "Limit Order Average Size",
         LimitMarketOrderResponse,
         ["buySizeUSD", "sellSizeUSD", "buyLimitCount", "sellLimitCount"],
         "This metric calculates the average size of limit orders for a given ticker over a specified time period or candle, providing insight into typical limit order size during that interval.",

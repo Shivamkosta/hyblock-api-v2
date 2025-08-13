@@ -15,7 +15,7 @@ wbtc_mint_burn_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=WBTCMintBurnResponse,
-    summary="Get WBTC Mint Burn data",
+    summary="WBTC Mint Burn",
     description="Wrapped Bitcoin (WBTC) is an ERC20 token backed 1:1 with Bitcoin. Track when wBTC is minted (btc is exchanged to create wBTC) and burned (wBTC is swapped back for BTC) across a variety of members (approved entities).",
     response_description="Request was successful",
 )

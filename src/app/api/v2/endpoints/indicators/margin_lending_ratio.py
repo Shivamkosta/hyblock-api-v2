@@ -15,7 +15,7 @@ margin_lending_ratio_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=MarginLendingRatioResponse,
-    summary="Get Margin Lending Ratio data",
+    summary="Margin Lending Ratio",
     description="This indicator shows the ratio of cumulative data value between BTC/USDT leverage quote currency (USDT) and underlying asset (BTC) over a given period of time.",
     response_description="Request was successful",
 )

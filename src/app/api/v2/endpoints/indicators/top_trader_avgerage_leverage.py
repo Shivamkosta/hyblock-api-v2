@@ -15,7 +15,7 @@ average_leverage_used_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=TopTraderAverageLeverageUsedResponse,
-    summary="Get Top Trader Average Leverage Used data",
+    summary="Top Trader Average Leverage Used",
     description="This metric shows the average leverage used in long and short positions by top traders, identified as those within the top percentage holding the largest open position values.",
     response_description="Request was successful",
 )
@@ -38,7 +38,7 @@ average_leverage_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=TopTraderAverageLeverageDeltaResponse,
-    summary="Get Top Trader Average Leverage Delta data",
+    summary="Top Trader Average Leverage Delta",
     description="This metric captures the difference between the average leverage used in long and short positions by top traders, highlighting which side is utilizing more leverage.",
     response_description="Request was successful",
 )

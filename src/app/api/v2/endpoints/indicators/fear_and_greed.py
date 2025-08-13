@@ -15,7 +15,7 @@ fear_and_greed_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=FearAndGreedResponse,
-    summary="Get Fear And Greed data",
+    summary="Fear And Greed",
     description="The Crypto Fear and Greed Index assigns a score ranging from 0 to 100, which gauges the sentiment surrounding Bitcoin, from extreme fear to extreme greed.",
     response_description="Request was successful",
 )

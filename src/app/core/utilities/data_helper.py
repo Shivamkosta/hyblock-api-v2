@@ -246,7 +246,7 @@ def class_to_dict(obj):
 
 
 def get_default_exchanges(path):
-    return ",".join(list(CatalogLoader.get_catalog(request_type=path).keys()))
+    return ", ".join(list(CatalogLoader.get_catalog(request_type=path).keys()))
 
 
 def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_values=None, remove_keys=None, align_to_period=True):

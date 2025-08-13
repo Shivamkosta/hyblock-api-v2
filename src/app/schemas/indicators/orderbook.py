@@ -14,7 +14,7 @@ class OBRequest(BaseRequestModel):
     depth: str = Field(
         Query(
             "0,5",
-            description="You can enter one or more than two depth with comma separated, you can add the depth. so if user types in 1,2 it will do 1+2 as a sum.",
+            description="You can enter one or more depths separated by commas to add them together. For example, if you type `\"1,2\"`, it will calculate the sum as `1+2`",
         )
     )
     marketTypes: MarketType = Field(

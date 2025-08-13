@@ -15,7 +15,7 @@ router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=FundingRateResponse,
-    summary="Get Funding Rate data",
+    summary="Funding Rate",
     description="Periodic payments between long and short traders to make perpetual futures price stay in sync with index (spot) price.",
     response_description="Request was successful",
 )

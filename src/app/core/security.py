@@ -1,6 +1,6 @@
 from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel
-
+import json
 from src.app.core.config import settings
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.data_helper import get_default_exchanges, replace_exchange_aliases
@@ -41,11 +41,11 @@ def custom_openapi(app):
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}, "example": {"detail": {"error_code": "BAD_REQUEST", "message": "endpoint_name is missing"}}}},
         },
         "401": {
-            "description": "Authentication error. Possible codes:\n"
-            "- INVALID_API_KEY: Unauthorized: Invalid API key\n"
-            "- TOKEN_EXPIRED: Unauthorized: Token expired\n"
-            "- MISSING_API_KEY: Unauthorized: Missing api key\n"
-            "- INVALID_TOKEN: Unauthorized: Invalid token",
+            "description": "Authentication failed. Possible reasons:\n"
+            "- INVALID_API_KEY: Provided API key is invalid\n"
+            "- TOKEN_EXPIRED: Bearer token has expired\n"
+            "- MISSING_API_KEY: API key not provided\n"
+            "- INVALID_TOKEN: Bearer token is invalid",
             "content": {
                 "application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}, "example": {"detail": {"error_code": "TOKEN_EXPIRED", "message": "Unauthorized: Token expired"}}}
             },
@@ -105,9 +105,20 @@ def custom_openapi(app):
                 exchanges = replace_exchange_aliases(exchanges)
                 if methods.get("get", {}).get("parameters")[index]["schema"].get("default") is not None:
                     methods.get("get", {}).get("parameters")[index]["schema"]["default"] = exchanges
+
         for method in methods:
-            if "responses" in openapi_schema["paths"][path][method]:
-                openapi_schema["paths"][path][method]["responses"].update(global_responses)
+            method_data = openapi_schema["paths"][path][method]
+            if "responses" in method_data:
+                method_data["responses"].update(global_responses)
+            if "parameters" in method_data :
+                for param in method_data["parameters"]:
+                    schema = param.get("schema")
+                    if schema:
+                        if "title" in schema:
+                           del schema['title']
+                        if param.get("required") != True and "anyOf" in schema:
+                            filtered_con = [item for item in schema["anyOf"] if item.get("type") != "null"]
+                            schema["anyOf"] = filtered_con
 
     app.openapi_schema = openapi_schema
     app.openapi_schema["info"]["description"] = (
@@ -117,4 +128,22 @@ def custom_openapi(app):
         .replace("{site_url}", settings.base_url.replace("api.", "").replace("/v2", ""))
     )
 
+    '''
+      Moves all schemas from components.schemas to internal_schemas,
+      updates all $ref paths from "#/components/schemas" to "#/internal_schemas",
+      and then keeps only schemas whose names end with "Response" (excluding "ErrorResponse")
+      in components.schemas. This ensures non-response schemas are hidden from the UI.
+    '''
+    openapi_schema_stringified = json.dumps(openapi_schema, separators=(',', ':'))
+    openapi_schema_stringified = openapi_schema_stringified.replace("#/components/schemas", "#/internal_schemas")
+    openapi_schema = json.loads(openapi_schema_stringified)
+    openapi_schema["internal_schemas"] = openapi_schema["components"]["schemas"]
+
+    all_schemas = openapi_schema["components"]["schemas"]
+    response_schemas = {
+        k: v
+        for k, v in all_schemas.items()
+        if k.endswith("Response") and k != "ErrorResponse"
+    }
+    openapi_schema["components"]["schemas"] = response_schemas
     return openapi_schema

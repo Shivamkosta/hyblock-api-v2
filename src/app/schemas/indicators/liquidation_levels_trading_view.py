@@ -76,7 +76,7 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
     oidv: str = Field(
         Query(
             "-1,1",
-            description="The open interest delta divided by volume, representing the ratio of positions entering or exiting on that volume. A tuple of two floats between -1 and 1 (e.g., [0, 1], [-1, 1], [-0.2, 0.2]) to filter for positive open interest delta when positive.",
+            description="The open interest delta divided by volume, representing the ratio of positions entering or exiting on that volume. A tuple of two floats between -1 and 1 (e.g., `\"0,1\"`, `\"-1,1\"`, `\"-0.2,0.2\"`) to filter for positive open interest delta when positive.",
         )
     )
 

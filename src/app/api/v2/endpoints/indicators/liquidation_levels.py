@@ -15,7 +15,7 @@ anchored_liq_levels_count_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=LiquidationLevelsCountResponse,
-    summary="Get Anchored Cumulative Liquidation Levels Count Delta data",
+    summary="Anchored Cumulative Liquidation Levels Count Delta",
     description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
     response_description="Request was successful",
 )
@@ -38,7 +38,7 @@ anchored_liq_levels_size_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=LiquidationLevelsSizeResponse,
-    summary="Get Anchored Cumulative Liquidation Levels Size Delta data",
+    summary="Anchored Cumulative Liquidation Levels Size Delta",
     description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
     response_description="Request was successful",
 )

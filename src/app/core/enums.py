@@ -129,6 +129,15 @@ class MarketType(CaseInsensitiveStrEnum):
     SPOT = "spot"
     PERPETUALS = "perpetuals"
 
+class BucketSize(CaseInsensitiveStrEnum):
+    ALL = 'all'
+    BUCKET_1 = '1'
+    BUCKET_2 = '2'
+    BUCKET_3 = '3'
+    BUCKET_4 = '4'
+    BUCKET_5 = '5'
+    BUCKET_6 = '6'
+    BUCKET_7 = '7'
 
 class Lookback(CaseInsensitiveStrEnum):
     TWELVE_HOUR = "12h"
@@ -178,6 +187,12 @@ class LookbackOiProfile(CaseInsensitiveStrEnum):
     Y = "y"
     D365 = "365d"
 
+    @classmethod
+    def __get_pydantic_json_schema__(cls, core_schema, handler):
+        schema = handler(core_schema)
+        schema['title'] = 'Lookback'
+        return schema
+
 
 class ProfilesType(CaseInsensitiveStrEnum):
     NET_LONGS = "netLongs"
@@ -193,6 +208,12 @@ class ProfilesType(CaseInsensitiveStrEnum):
 
     LIQUIDATION = "liquidations"
     LIQUIDATION_DELTA = "liquidationDelta"
+
+    @classmethod
+    def __get_pydantic_json_schema__(cls, core_schema, handler):
+        schema = handler(core_schema)
+        schema['title'] = 'ProfileType'
+        return schema
 
 
 class Precision(CaseInsensitiveStrEnum):

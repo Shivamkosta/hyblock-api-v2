@@ -6,7 +6,7 @@ from src.app.controllers.indicators.previous_level import get_data
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.indicators.previous_level import PreviousDayLevelResponse, PreviousLevelRequest, PreviousWeekMonthLevelResponse
+from src.app.schemas.indicators.previous_level import PreviousDayLevelResponse, PreviousLevelRequest, PreviousWeekLevelResponse, PreviousMonthLevelResponse
 
 previous_day_level_router = APIRouter()
 
@@ -15,7 +15,7 @@ previous_day_level_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=PreviousDayLevelResponse,
-    summary="Get Previous Day Level data",
+    summary="Previous Day Level",
     description="Tracks key technical levels from the previous day (UTC). These key levels are previous day high, previous day low, previous day open, and previous day equilibrium (which is the average of high and low).",
     response_description="Request was successful",
 )
@@ -37,8 +37,8 @@ previous_month_level_router = APIRouter()
 @previous_month_level_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=PreviousWeekMonthLevelResponse,
-    summary="Get Previous Month Level data",
+    response_model=PreviousMonthLevelResponse,
+    summary="Previous Month Level",
     description="Tracks key technical levels from the previous month (UTC). These key levels are previous month high, previous month low, previous month open, and previous month equilibrium (which is the average of high and low).",
     response_description="Request was successful",
 )
@@ -60,8 +60,8 @@ previous_week_level_router = APIRouter()
 @previous_week_level_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=PreviousWeekMonthLevelResponse,
-    summary="Get Previous Week Level data",
+    response_model=PreviousWeekLevelResponse,
+    summary="Previous Week Level",
     description="Tracks key technical levels from the previous week (UTC). These key levels are previous week high, previous week low, previous week open, and previous week equilibrium (which is the average of high and low).",
     response_description="Request was successful",
 )

@@ -5,7 +5,7 @@ from src.app.core.constants import exchange_mapping
 
 
 class DataAvailabilityRequest(BaseModel):
-    endpoint_name: str = Field(Query(..., description="Please enter valid endpoint-name."))
+    endpoint_name: str = Field(Query(..., description="Please enter valid endpoint name."))
     coin: str = Field(
         Query(
             ...,

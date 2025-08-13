@@ -15,7 +15,7 @@ liquidation_levels_tv = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=LiquidationLevelsTVResponse,
-    summary="Get Liquidation Levels Trading View data",
+    summary="Liquidation Levels Trading View",
     description="This endpoint provides access to open liquidation levels for specified coins and exchanges on TradingView charts, retrieving detailed information based on filters like leverage, position, tier, open duration, and open interest delta to volume ratio (oidv).",
     response_description="Request was successful",
 )

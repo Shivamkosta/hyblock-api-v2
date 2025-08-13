@@ -15,7 +15,7 @@ leaderboard_notional_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=LeaderboardNotionalRoeResponse,
-    summary="Get Leaderboard Notional Profit data",
+    summary="Leaderboard Notional Profit",
     description="The Bitmex Notional Leaderboard show the most profitable all-time traders on BitMEX in terms of notional value (only active and verified accounts are included). Unless a user has chosen to display their real name, an account pseudonym is used.",
     response_description="Request was successful",
 )
@@ -38,7 +38,7 @@ leaderboard_roe_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=LeaderboardNotionalRoeResponse,
-    summary="Get Leaderboard ROE Profit data",
+    summary="Leaderboard ROE Profit",
     description="The Bitmex ROE Leaderboard show the most profitable all-time traders on BitMEX in terms of ROE or return on equity (only active and verified accounts are included). Unless a user has chosen to display their real name, an account pseudonym is used.",
     response_description="Request was successful",
 )

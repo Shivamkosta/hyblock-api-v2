@@ -15,8 +15,8 @@ liquidation_heatmap_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=LiquidationHeatmapResponse,
-    summary="Get Liquidation Heatmap data",
-    description="The Liquidation Heatmap calculates the liquidation levels based on market data and different leverage amounts. The calculated levels are then added to a price bucket on the chart.",
+    summary="Liquidation Heatmap",
+    description="The Liquidation Heatmap API endpoint, provided by Hyblock, predicts price buckets where liquidations may occur, enabling traders to visualize and anticipate potential liquidation levels. It delivers data on open predictive liquidations with the most recent timestamp, helping traders identify high-liquidity zones where significant liquidation events are likely.",
     response_description="Request was successful",
 )
 async def liquidation_heatmap_handler(

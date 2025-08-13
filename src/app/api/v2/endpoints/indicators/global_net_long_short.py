@@ -22,7 +22,7 @@ global_net_long_short_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=GlobalNetLongShortResponse,
-    summary="Get Global Net Long Short data",
+    summary="Net Long Short",
     description="Estimated net longs and net shorts derived from taker orders & open interest.",
     response_description="Request was successful",
 )
@@ -45,7 +45,7 @@ global_net_long_short_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=GlobalNetLongShortDeltaResponse,
-    summary="Get Global Net Long Short Delta data",
+    summary="Net Long Short Delta",
     description="The difference between Net Longs and Net Shorts.",
     response_description="Request was successful",
 )
@@ -68,7 +68,7 @@ anchored_clsd_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=AnchoredCLSDResponse,
-    summary="Get Anchored CLSD data",
+    summary="Anchored CLSD",
     description="Tracks the cumulative sum of net longs and shorts delta (CLSD) with a daily, 4-hourly, or hourly anchor (UTC timezone), allowing clearer insights into net long versus short positioning trends over time.",
     response_description="Request was successful",
 )
@@ -91,7 +91,7 @@ anchored_cls_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=AnchoredCLSResponse,
-    summary="Get Anchored CLS data",
+    summary="Anchored CLS",
     description="Tracks the cumulative sum of net longs and shorts (CLS) with a daily, 4-hourly, or hourly anchor (UTC timezone), allowing clearer insights into net long versus short positioning trends over time.",
     response_description="Request was successful",
 )

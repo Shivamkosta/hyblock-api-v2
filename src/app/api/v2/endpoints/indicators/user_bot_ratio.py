@@ -15,7 +15,7 @@ user_bot_ratio_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=UserBotRatioResponse,
-    summary="Get User Bot Ratio data",
+    summary="User Bot Ratio",
     description="This indicator shows the number of users and bots (via api) connected to Bitmex and the ratio between them.",
     response_description="Request was successful",
 )
