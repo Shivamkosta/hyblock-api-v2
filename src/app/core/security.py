@@ -95,6 +95,16 @@ def custom_openapi(app):
         {"ApiKeyAuth": []},
     ]
 
+    # Removing /v2 from open api specifications
+    updated_paths = {}
+    for path, methods in openapi_schema["paths"].items():
+        if path.startswith("/v2/"):
+            new_path = path[3:] 
+        else:
+            new_path = path
+        updated_paths[new_path] = methods
+    openapi_schema["paths"] = updated_paths
+
     # Apply global responses to every endpoint
     for path, methods in openapi_schema["paths"].items():
         split_path = path.split("/", 1)
