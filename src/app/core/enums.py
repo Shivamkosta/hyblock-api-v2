@@ -177,14 +177,14 @@ class Scaling(CaseInsensitiveStrEnum):
 
 class LookbackOiProfile(CaseInsensitiveStrEnum):
     D = "d"
-    D1 = "1d"
     W = "w"
-    D7 = "7d"
     M = "m"
-    D30 = "30d"
     Q = "qtr"
-    D90 = "90d"
     Y = "y"
+    D1 = "1d"
+    D7 = "7d"
+    D30 = "30d"
+    D90 = "90d"
     D365 = "365d"
 
     @classmethod
@@ -267,6 +267,6 @@ class Normalize(CaseInsensitiveStrEnum):
 
 
 class OHLCGraph(CaseInsensitiveStrEnum):
-    BINANCE = "binance_perp_stablem"
-    BYBIT = "bybit_perp_coinm"
-    BITMEX = "bitmex_perp_coinm"
+    BINANCE = "binance_perp_stable"
+    BYBIT = "bybit_perp_coin"
+    BITMEX = "bitmex_perp_coin"

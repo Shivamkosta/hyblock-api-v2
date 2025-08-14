@@ -18,13 +18,13 @@ class TraderSentimentGapRequest(BaseRequestModel):
 
 class TraderSentimentGap(BaseModel):
     openDate: int
-    trader_sentiment_gap: float
+    traderSentimentGap: float
 
-    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1736161800, "trader_sentiment_gap": 4.175000000000004}})
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1736161800, "traderSentimentGap": 4.175000000000004}})
 
 
 class TraderSentimentGapResponse(BaseModel):
     data: list[TraderSentimentGap]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1736161800, "trader_sentiment_gap": 4.175000000000004}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1736161800, "traderSentimentGap": 4.175000000000004}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})

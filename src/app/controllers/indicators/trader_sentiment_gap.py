@@ -23,13 +23,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 
         while i < len(tta) and j < len(trls):
             if tta[i]["openDate"] < trls[j]["openDate"]:
-                result.append({**tta[i], "trader_sentiment_gap": 0.0})
+                result.append({**tta[i], "traderSentimentGap": 0.0})
                 i += 1
             elif tta[i]["openDate"] > trls[j]["openDate"]:
-                result.append({**trls[j], "trader_sentiment_gap": 0.0})
+                result.append({**trls[j], "traderSentimentGap": 0.0})
                 j += 1
             else:
-                merged_entry = {**tta[i], **trls[j], "trader_sentiment_gap": tta[i]["longPct"] - trls[j]["longPct"]}
+                merged_entry = {**tta[i], **trls[j], "traderSentimentGap": tta[i]["longPct"] - trls[j]["longPct"]}
                 result.append(merged_entry)
                 i += 1
                 j += 1

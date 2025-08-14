@@ -190,21 +190,21 @@ SNAPSHOT_BASE_PATH = {
 
 
 exchange_mapping = {
-    "arkham": "arkham_perp_stablem",
+    "arkham": "arkham_perp_stable",
     "arkhamspot": "arkham_spot",
-    "binancecoinmargin": "binance_perp_coinm",
+    "binancecoinmargin": "binance_perp_coin",
     "binancespot": "binance_spot",
-    "binance": "binance_perp_stablem",
-    "bitfinex": "bitfinex_perp_stablem",
-    "bitmex": "bitmex_perp_coinm",
-    "bybit": "bybit_perp_coinm",
+    "binance": "binance_perp_stable",
+    "bitfinex": "bitfinex_perp_stable",
+    "bitmex": "bitmex_perp_coin",
+    "bybit": "bybit_perp_coin",
     "coinbase": "coinbase_spot",
-    "deribit": "deribit_perp_stablem",
+    "deribit": "deribit_perp_stable",
     "gemini": "gemini_spot",
-    "huobi": "huobi_perp_coinm",
-    "okx": "okx_perp_coinm",
+    "huobi": "huobi_perp_coin",
+    "okx": "okx_perp_coin",
     "okxqtrly": "okx_qtrly",
-    "phemex": "phemex_perp_stablem",
+    "phemex": "phemex_perp_stable",
 }
 
 MARKET_TYPE = {

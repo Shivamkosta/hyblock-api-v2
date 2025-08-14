@@ -12,7 +12,7 @@ from src.app.core.utilities.time_helper import round_down_timestamp
 
 def get_pattern_of_exchanges(exchanges: str) -> str:
     for name, pattern in exchange_mapping.items():
-        exchanges = re.sub(rf"\b{pattern}\b", name, exchanges)  # name: binance, pattern: binance_perp_stablem
+        exchanges = re.sub(rf"\b{pattern}\b", name, exchanges)  # name: binance, pattern: binance_perp_stable
     return exchanges
 
 

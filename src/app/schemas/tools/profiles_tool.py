@@ -22,7 +22,17 @@ class BaseProfileRequest(CoinExchangeModel, Generic[T]):
     lookback: LookbackOiProfile = Field(
         Query(
             "1d",
-            description="Please select the valid lookback: `d`: Daily, `w`: Weekly, `m`: Monthly, `qtr`: Quarterly, `y`: Yearly, `1d`: 1 Day period, `7d`: 7 Days period, `30d`: 30 Days period, `90d`: 90 Days period, `365d`: 365 Days period",
+            description="Please select the valid lookback: <br>\
+              `d`: `Today | 5 min timeframe`, <br>\
+              `w`: `This Week | 5 min timeframe`, <br>\
+              `m`: `This Month | 5 min timeframe`, <br>\
+              `qtr`: `This Quarter | 15 min timeframe`, <br>\
+              `y`: `This Year | 1h timeframe`, <br>\
+              `1d`: `1 Day | 5 min timeframe`, <br>\
+              `7d`: `7 Days | 5 min timeframe`, <br>\
+              `30d`: `30 Days | 5 min timeframe`, <br>\
+              `90d`: `90 Days | 15 min timeframe`, <br>\
+              `365d`: `365 Days |1h timeframe`",
         )
     )
     profileType: T = Field(
