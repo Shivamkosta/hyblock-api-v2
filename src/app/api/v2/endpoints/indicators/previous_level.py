@@ -6,7 +6,7 @@ from src.app.controllers.indicators.previous_level import get_data
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.indicators.previous_level import PreviousDayLevelResponse, PreviousLevelRequest, PreviousWeekLevelResponse, PreviousMonthLevelResponse
+from src.app.schemas.indicators.previous_level import PreviousDayLevelResponse, PreviousLevelRequest, PreviousMonthLevelResponse, PreviousWeekLevelResponse
 
 previous_day_level_router = APIRouter()
 

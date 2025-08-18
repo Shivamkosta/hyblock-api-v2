@@ -5,7 +5,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field, model_validator
 
 from src.app.core.constants import INTERVALS, exchange_mapping
-from src.app.core.enums import Interval, Limit, Normalize, SortType
+from src.app.core.enums import Interval, Limit, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
 
@@ -54,14 +54,6 @@ class CommonRequestModel(BaseModel):
     startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime. If you do not enter any startTime, the default will be the current time (e.g. 1661236020)."))
     endTime: Optional[int] = Field(Query(None, description="Please enter the valid endTime. If you do not enter any endTime, the default will be the current time (e.g. 1661236035)."))
     sort: SortType = Field(Query(SortType.ASC.value, description="If `desc`, will sort results newest first."))
-    normalize: Normalize = Field(
-        Query(
-            Normalize.FALSE.value,
-            description="Controls normalization of the indicator value.\n\n"
-            "- `true`: Normalize using the coin's own historical min/max with the formula `(value - min) / (max - min)`.\n"
-            "- `false`: Use the precomputed market-level value of the indicator without applying any normalization.\n",
-        )
-    )
 
     @model_validator(mode="before")
     def validate_and_calculate_times(cls, values):
@@ -107,12 +99,6 @@ class CommonRequestModel(BaseModel):
 
 
 class BaseRequestModel(CommonRequestModel, CoinExchangeModel):
-    @model_validator(mode="before")
-    def normalize_fields(cls, values):
-        values["coin"] = values.get("coin", "").lower()
-        values["exchange"] = values.get("exchange", "").lower()
-        return values
-
     class Config:
         min_ancestry_length = 1
         ancestry_strip_whitespace = True

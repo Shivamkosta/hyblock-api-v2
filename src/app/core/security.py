@@ -1,6 +1,8 @@
+import json
+
 from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel
-import json
+
 from src.app.core.config import settings
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.data_helper import get_default_exchanges, replace_exchange_aliases
@@ -98,10 +100,7 @@ def custom_openapi(app):
     # Removing /v2 from open api specifications
     updated_paths = {}
     for path, methods in openapi_schema["paths"].items():
-        if path.startswith("/v2/"):
-            new_path = path[3:] 
-        else:
-            new_path = path
+        new_path = path[3:] if path.startswith("/v2/") else path
         updated_paths[new_path] = methods
     openapi_schema["paths"] = updated_paths
 
@@ -120,12 +119,12 @@ def custom_openapi(app):
             method_data = openapi_schema["paths"][path][method]
             if "responses" in method_data:
                 method_data["responses"].update(global_responses)
-            if "parameters" in method_data :
+            if "parameters" in method_data:
                 for param in method_data["parameters"]:
                     schema = param.get("schema")
                     if schema:
                         if "title" in schema:
-                           del schema['title']
+                            del schema["title"]
                         if param.get("required") != True and "anyOf" in schema:
                             filtered_con = [item for item in schema["anyOf"] if item.get("type") != "null"]
                             schema["anyOf"] = filtered_con
@@ -138,22 +137,18 @@ def custom_openapi(app):
         .replace("{site_url}", settings.base_url.replace("api.", "").replace("/v2", ""))
     )
 
-    '''
+    """
       Moves all schemas from components.schemas to internal_schemas,
       updates all $ref paths from "#/components/schemas" to "#/internal_schemas",
       and then keeps only schemas whose names end with "Response" (excluding "ErrorResponse")
       in components.schemas. This ensures non-response schemas are hidden from the UI.
-    '''
-    openapi_schema_stringified = json.dumps(openapi_schema, separators=(',', ':'))
+    """
+    openapi_schema_stringified = json.dumps(openapi_schema, separators=(",", ":"))
     openapi_schema_stringified = openapi_schema_stringified.replace("#/components/schemas", "#/internal_schemas")
     openapi_schema = json.loads(openapi_schema_stringified)
     openapi_schema["internal_schemas"] = openapi_schema["components"]["schemas"]
 
     all_schemas = openapi_schema["components"]["schemas"]
-    response_schemas = {
-        k: v
-        for k, v in all_schemas.items()
-        if k.endswith("Response") and k != "ErrorResponse"
-    }
+    response_schemas = {k: v for k, v in all_schemas.items() if k.endswith("Response") and k != "ErrorResponse"}
     openapi_schema["components"]["schemas"] = response_schemas
     return openapi_schema

@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from src.app.controllers.tools.liq_level_tool.utils.util import date_floor
-from src.app.core.constants import LEVERAGE, LIQ_LEVERAGE, POSITION, exchange_mapping
+from src.app.core.constants import LIQ_LEVERAGE, POSITION, exchange_mapping
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -33,15 +33,15 @@ class LiquidationLevelRequest(CoinExchangeModel):
             description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
         )
     )
-    leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. 25, 50, 100, all)."))
+    leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. high, medium, low, all)."))
     timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp. Default will be the current time."))
     position: str = Field(Query("all", description="Please enter a valid position (e.g. long, short, all)."))
 
     @field_validator("leverage")
     def check_leverage(cls, value: str):
         if value == "all":
-            return LEVERAGE
-        leverage_list = [l.upper().strip() for l in value.split(",")]
+            return LIQ_LEVERAGE
+        leverage_list = [l.lower().strip() for l in value.split(",")]
         for idx, lev in enumerate(leverage_list):
             if lev not in LIQ_LEVERAGE:
                 raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{lev} is not a valid leverage. It should be one of {LIQ_LEVERAGE}.")

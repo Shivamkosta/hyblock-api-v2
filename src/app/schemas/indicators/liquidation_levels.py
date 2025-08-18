@@ -11,7 +11,7 @@ class LiquidationLevelsRequest(BaseRequestModel):
     anchor: Anchor = Field(
         Query(
             default="1d",
-            description="Please enter the anchor period (e.g. `\"1d\", \"1h\", \"4h\"`). If you do not enter any value the default will be `\"1d\"`.",
+            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). If you do not enter any value the default will be `"1d"`.',
         )
     )
     level: str = Field(
@@ -36,7 +36,7 @@ class LiquidationLevelsDeltaCountAndSizeRequest(BaseRequestModel):
     anchor: Anchor = Field(
         Query(
             default="1d",
-            description="Please enter the anchor period (e.g. `\"1d\", \"1h\", \"4h\"`). If you do not enter any value the default will be `\"1d\"`.",
+            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). If you do not enter any value the default will be `"1d"`.',
         )
     )
 

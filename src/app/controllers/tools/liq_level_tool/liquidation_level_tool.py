@@ -15,7 +15,7 @@ from src.app.controllers.tools.liq_level_tool.utils.util import (
     mark_liquidation_candles,
     transform_trade_data,
 )
-from src.app.core.constants import INTERVALS, exchange_mapping
+from src.app.core.constants import INTERVALS, LEVERAGE_MAP, exchange_mapping
 from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -57,13 +57,11 @@ async def fetch_data(args, background_tasks, request, resources: Resources):
 
     threshold_list = response[1]
     trade_data = transform_trade_data(response[0])
-
     # this runs when there is no threshold in db
     if not threshold_list:
         await calculate_threshold(trade_data, threshold_list, args, resources)
 
     mark_liquidation_candles(threshold_list, trade_data)
-
     close_multiply_coefficient(trade_data, backend_config["backend_config"][args["coin"]][args["exchange"]], args)
     result = []
     calculate(trade_data, args, result, request.scope["path"])
@@ -80,8 +78,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         exchange = ",".join(params["exchange"]).lower()
         coin = params["coin"].lower()
         leverage = params["leverage"]
+        leverage = [LEVERAGE_MAP.get(lv, lv) for lv in leverage] if isinstance(leverage, list) else [LEVERAGE_MAP.get(leverage, leverage)]
         timestamp = params["timestamp"]
         position = params["position"]
+
         if timestamp:
             timestamp = int(timestamp)
             params["end_time"] = get_utc_date(timestamp).replace(second=0, microsecond=0)

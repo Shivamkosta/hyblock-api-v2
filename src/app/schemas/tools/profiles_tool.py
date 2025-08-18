@@ -35,9 +35,7 @@ class BaseProfileRequest(CoinExchangeModel, Generic[T]):
               `365d`: `365 Days |1h timeframe`",
         )
     )
-    profileType: T = Field(
-        Query(..., description="Please select the valid profile type.")
-    )
+    profileType: T = Field(Query(..., description="Please select the valid profile type."))
     precision: Precision = Field(Query("2", description="Please select the precision."))
 
     model_config = ConfigDict(
@@ -75,9 +73,7 @@ class ProfileTool(BaseModel):
 class ProfileMetadata(BaseModel):
     exchanges: list[str]
 
-    model_config = ConfigDict(
-        json_schema_extra={"example": {"exchanges": [exchange_mapping["binance"]]}}
-    )
+    model_config = ConfigDict(json_schema_extra={"example": {"exchanges": [exchange_mapping["binance"]]}})
 
 
 class ProfileToolResponse(BaseModel):

@@ -164,7 +164,7 @@ RELATIVE_SCALING_FACTOR = {"bitmex": 30000, "binance": 30000, "bybit": 50000}
 
 POSITION = ["long", "short"]
 
-LIQ_LEVERAGE = ["25", "50", "100"]
+LIQ_LEVERAGE = ["high", "medium", "low"]
 
 SCALING = ["relative", "max"]
 
@@ -249,4 +249,10 @@ BUCKET_MAPPING = {
     "1h": "bucket_size_1h",
     "4h": "bucket_size_4h",
     "1d": "bucket_size_1d",
+}
+
+LEVERAGE_MAP = {
+    "high": "100",
+    "medium": "50",
+    "low": "25",
 }
