@@ -94,7 +94,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "symbol": params.coin,
         "timeframe": timeframe,
         "limit": params.limit if isinstance(params.limit, str) else params.limit.value,
-        "startTime": params.startTime if params.normalize.value == "false" else params.startTime - normalize_lookback * INTERVALS[params.timeframe],
+        "startTime": params.startTime if params.normalize == "false" else params.startTime - normalize_lookback * INTERVALS[params.timeframe],
         "endTime": params.endTime,
         "indicator": indicator,
         "interval": INTERVALS[params.timeframe],
@@ -106,7 +106,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "outer_keys": outer_keys,
         "normalize_lookback": normalize_lookback,
         "original_start_time": params.startTime,
-        "normalize": params.normalize.value,
+        "normalize": params.normalize,
     }
 
 

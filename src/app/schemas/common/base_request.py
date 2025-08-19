@@ -5,7 +5,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field, model_validator
 
 from src.app.core.constants import INTERVALS, exchange_mapping
-from src.app.core.enums import Interval, Limit, SortType
+from src.app.core.enums import Interval, Limit, Normalize, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
 
@@ -46,6 +46,29 @@ class CoinExchangeModel(BaseModel):
             )
 
         return {**values, "coin": values.get("coin", "").strip().lower(), "exchange": exchanges}
+
+
+class NormalizeModel(BaseModel):
+    normalize: Normalize = Field(
+        Query(
+            Normalize.FALSE.value,
+            description="Controls normalization of the indicator value.\n\n"
+            "- `true`: Normalize using the coin's own historical min/max with the formula `(value - min) / (max - min)`.\n"
+            "- `false`: Use the precomputed market-level value of the indicator without applying any normalization.\n",
+        )
+    )
+
+    @model_validator(mode="after")
+    def normalize_fields(cls, values):
+        norm = values.normalize.value.strip().lower()
+        if norm not in {Normalize.TRUE.value, Normalize.FALSE.value}:
+            raise raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message="`normalize` must be either 'true' or 'false'",
+            )
+        values.normalize = norm
+        return values
 
 
 class CommonRequestModel(BaseModel):
