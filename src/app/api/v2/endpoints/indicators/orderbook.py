@@ -119,7 +119,7 @@ bid_ask_spread_router = APIRouter()
     status_code=status.HTTP_200_OK,
     response_model=BidAskSpreadResponse,
     summary="Bids Ask Spread",
-    description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
+    description="The bid-ask spread represents the difference between the best bid (highest price a buyer is willing to pay) and the best ask (lowest price a seller is willing to accept). Tracking the spread provides insights into market liquidity, trading costs, and potential slippage. A narrower spread typically signals higher liquidity and lower transaction costs, while a wider spread can indicate lower liquidity or heightened volatility.",
     response_description="Request was successful",
 )
 async def bid_ask_spread_handler(
