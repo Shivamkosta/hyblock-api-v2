@@ -15,8 +15,8 @@ anchored_liq_levels_count_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=LiquidationLevelsCountResponse,
-    summary="Anchored Cumulative Liquidation Levels Count Delta",
-    description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
+    summary="Anchored Liquidation Levels Count",
+    description="Measures the number of predicted liquidation levels, anchored daily, 4-hourly, or hourly (UTC timezone). It captures the total count of long and short liquidation levels at each anchor point, along with the delta (difference between long and short counts). This provides insights into where liquidation pressure is concentrated and whether it skews toward longs or shorts.",
     response_description="Request was successful",
 )
 async def anchored_liq_levels_count_delta_handler(
@@ -38,8 +38,8 @@ anchored_liq_levels_size_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=LiquidationLevelsSizeResponse,
-    summary="Anchored Cumulative Liquidation Levels Size Delta",
-    description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
+    summary="Anchored Liquidation Levels Size",
+    description="Measures the aggregated size of predicted liquidation levels, anchored daily, 4-hourly, or hourly (UTC timezone). It calculates the total notional size of long and short liquidation levels at each anchor point, along with the delta (difference between long and short sizes). This highlights not only the magnitude of potential liquidation events but also the directional imbalance between long and short positioning.",
     response_description="Request was successful",
 )
 async def anchored_liq_levels_size_delta_handler(
