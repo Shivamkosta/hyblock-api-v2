@@ -1,5 +1,4 @@
 import re
-from collections import deque
 from datetime import timezone
 from enum import Enum
 
@@ -88,13 +87,14 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         params = DotDict(params)
     timeframe = params.timeframe if isinstance(params.timeframe, str) else params.timeframe.value
     collection_interval_in_second, collection_name = get_one_hour_collection_name(COLLECTION[indicator]) if timeframe in temp_timeframe else (60, COLLECTION[indicator])
+    normalize = getattr(params, "normalize", "false")
     return {
         "exchanges": params.exchange,
         "exchange": params.exchange[0],
         "symbol": params.coin,
         "timeframe": timeframe,
         "limit": params.limit if isinstance(params.limit, str) else params.limit.value,
-        "startTime": params.startTime if params.normalize == "false" else params.startTime - normalize_lookback * INTERVALS[params.timeframe],
+        "startTime": params.startTime if normalize == "false" else params.startTime - normalize_lookback * INTERVALS[params.timeframe],
         "endTime": params.endTime,
         "indicator": indicator,
         "interval": INTERVALS[params.timeframe],
@@ -106,7 +106,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
         "outer_keys": outer_keys,
         "normalize_lookback": normalize_lookback,
         "original_start_time": params.startTime,
-        "normalize": params.normalize,
+        "normalize": normalize,
     }
 
 
@@ -285,52 +285,91 @@ def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_v
     return data
 
 
+# def normalize_data(data, args):
+#     max_seconds = args["normalize_lookback"] * INTERVALS[args["timeframe"]]
+#     original_start_time = args["original_start_time"]
+#     # fields = ['value']
+#     fields = [item for item in data[0] if item != "openDate"]
+#     global_min_max = {}
+#     for field in fields:
+#         global_min_max[field] = {
+#             "max_deque": deque(),  # Stores index of max values
+#             "min_deque": deque(),  # Stores index of min values
+#         }
+#     result = []
+#
+#     for idx, item in enumerate(data):
+#         current_step_data = item.copy()
+#
+#         for field in fields:
+#             max_deque = global_min_max[field]["max_deque"]
+#             min_deque = global_min_max[field]["min_deque"]
+#             # Remove old indices from max deque
+#             while max_deque and (item["openDate"] - data[max_deque[0]]["openDate"]) > max_seconds:
+#                 max_deque.popleft()
+#
+#             # Maintain decreasing order in max deque
+#             while max_deque and data[max_deque[-1]][field] <= item[field]:
+#                 max_deque.pop()
+#             max_deque.append(idx)
+#
+#             # Remove old indices from min deque
+#             while min_deque and (item["openDate"] - data[min_deque[0]]["openDate"]) > max_seconds:
+#                 min_deque.popleft()
+#
+#             # Maintain increasing order in min deque
+#             while min_deque and data[min_deque[-1]][field] >= item[field]:
+#                 min_deque.pop()
+#             min_deque.append(idx)
+#             max_val = data[max_deque[0]][field]
+#             min_val = data[min_deque[0]][field]
+#             print(max_val, min_val, item[field], item["openDate"])
+#             if max_val == min_val:
+#                 current_step_data[field] = 0.0
+#             else:
+#                 # Normalize current value relative to min-max range
+#                 current_step_data[field] = ((item[field] - min_val) / (max_val - min_val)) * 100
+#         if item["openDate"] >= original_start_time:
+#             result.append(current_step_data)
+#     # print("result-------->>", result)
+#     return result
+
+
 def normalize_data(data, args):
-    max_seconds = args["normalize_lookback"] * INTERVALS[args["timeframe"]]
+    lookback = args["normalize_lookback"]  # e.g., 100
     original_start_time = args["original_start_time"]
-    # fields = ['value']
-    fields = [item for item in data[0] if item != "openDate"]
-    global_min_max = {}
-    for field in fields:
-        global_min_max[field] = {
-            "max_deque": deque(),  # Stores index of max values
-            "min_deque": deque(),  # Stores index of min values
-        }
+
+    # Get all fields except openDate
+    fields = [field for field in data[0] if field != "openDate"]
 
     result = []
 
     for idx, item in enumerate(data):
         current_step_data = item.copy()
 
-        for field in fields:
-            max_deque = global_min_max[field]["max_deque"]
-            min_deque = global_min_max[field]["min_deque"]
+        # Only start normalizing once we have at least `lookback` points
+        if idx >= lookback - 1:
+            window = data[idx - lookback + 1 : idx + 1]  # slice lookback window
 
-            # Remove old indices from max deque
-            while max_deque and (item["openDate"] - data[max_deque[0]]["openDate"]) > max_seconds:
-                max_deque.popleft()
+            for field in fields:
+                values = [d[field] for d in window if d[field] is not None]
 
-            # Maintain decreasing order in max deque
-            while max_deque and data[max_deque[-1]][field] <= item[field]:
-                max_deque.pop()
-            max_deque.append(idx)
+                if not values:  # if all None
+                    current_step_data[field] = None
+                    continue
 
-            # Remove old indices from min deque
-            while min_deque and (item["openDate"] - data[min_deque[0]]["openDate"]) > max_seconds:
-                min_deque.popleft()
+                min_val = min(values)
+                max_val = max(values)
+                if max_val == min_val:
+                    current_step_data[field] = 0.0
+                else:
+                    current_step_data[field] = ((item[field] - min_val) / (max_val - min_val)) * 100
 
-            # Maintain increasing order in min deque
-            while min_deque and data[min_deque[-1]][field] >= item[field]:
-                min_deque.pop()
-            min_deque.append(idx)
-            max_val = data[max_deque[0]][field]
-            min_val = data[min_deque[0]][field]
+        else:
+            # Before we have enough data, set None or 0
+            for field in fields:
+                current_step_data[field] = None
 
-            if max_val == min_val:
-                current_step_data[field] = 0.0
-            else:
-                # Normalize current value relative to min-max range
-                current_step_data[field] = ((item[field] - min_val) / (max_val - min_val)) * 100
         if item["openDate"] >= original_start_time:
             result.append(current_step_data)
 
