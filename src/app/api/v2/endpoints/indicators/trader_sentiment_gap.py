@@ -15,7 +15,7 @@ trader_sentiment_gap_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=TraderSentimentGapResponse,
-    summary="Get Trader Sentiment Gap data",
+    summary="Trader Sentiment Gap",
     description="Highlights the sentiment divergence between larger, more influential accounts and smaller retail accounts. Provides a measure of how positioning sentiment differs between these two groups, offering insights into whether they are aligned or moving in opposite directions. Helps identify potential behavioral patterns across different trader segments, revealing shifts in market sentiment that may not be immediately apparent from broader metrics.",
     response_description="Request was successful",
 )

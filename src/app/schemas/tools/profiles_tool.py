@@ -19,11 +19,35 @@ class BaseProfileRequest(CoinExchangeModel, Generic[T]):
             description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
         )
     )
-    lookback: LookbackOiProfile = Field(Query("1d", description="Please select the valid lookback."))
+    lookback: LookbackOiProfile = Field(
+        Query(
+            "1d",
+            description="Please select the valid lookback: <br>\
+              `d`: `Today | 5 min timeframe`, <br>\
+              `w`: `This Week | 5 min timeframe`, <br>\
+              `m`: `This Month | 5 min timeframe`, <br>\
+              `qtr`: `This Quarter | 15 min timeframe`, <br>\
+              `y`: `This Year | 1h timeframe`, <br>\
+              `1d`: `1 Day | 5 min timeframe`, <br>\
+              `7d`: `7 Days | 5 min timeframe`, <br>\
+              `30d`: `30 Days | 5 min timeframe`, <br>\
+              `90d`: `90 Days | 15 min timeframe`, <br>\
+              `365d`: `365 Days |1h timeframe`",
+        )
+    )
     profileType: T = Field(Query(..., description="Please select the valid profile type."))
     precision: Precision = Field(Query("2", description="Please select the precision."))
 
-    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "exchange": exchange_mapping["binance"],
+                "coin": "BTC",
+                "timeframe": "1m",
+                "limit": 50,
+            }
+        }
+    )
 
 
 class ProfilesToolRequest(BaseProfileRequest[ProfilesType]):

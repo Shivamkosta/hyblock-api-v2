@@ -32,6 +32,6 @@ def create_position_heatmap_handler(router: APIRouter, request_model: type(BaseM
 create_position_heatmap_handler(
     router=position_heatmap_router,
     request_model=PositionHeatmapToolRequest,
-    summary="Get Positions Heatmap Data",
-    description="This provides the latest data snapshot with dynamic min/max color scaling. It helps reduce visual noise and emphasizes key value ranges, making it easier to identify significant data points at a glance. Ideal for dashboards and visualizations that require focused insights from the most recent data.",
+    summary="Positions Heatmap Data",
+    description="The Positions Heatmap API endpoint tracks open interest, net longs, net shorts, and net long-short delta across price buckets, visualizing where traders are opening or closing positions. It provides insights into market sentiment, support/resistance zones, and potential trapped traders, with data reflecting the most recent timestamp only for up-to-date market positioning.",
 )

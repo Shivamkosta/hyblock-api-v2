@@ -3,11 +3,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
 from src.app.core.enums import MarketType, TradeType
-from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class SlippageRequest(BaseRequestModel):
+class SlippageRequest(NormalizeModel, BaseRequestModel):
     marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
     tradeType: TradeType = Field(Query(default="all", description="Please select the valid tradeType (e.g. All, Buy, Sell, Delta)"))
 

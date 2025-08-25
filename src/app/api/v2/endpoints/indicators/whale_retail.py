@@ -15,7 +15,7 @@ whale_retail_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=WhaleRetailDeltaResponse,
-    summary="Get Whale Retail Delta data",
+    summary="Whale Retail Delta",
     description="This is the difference between top trader positions long% ('whales') and global accounts long% ('retail').",
     response_description="Request was successful",
 )
@@ -38,7 +38,7 @@ anchored_whale_retail_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=AnchoredWhaleRetailDeltaResponse,
-    summary="Get Anchored Whale Retail Delta data",
+    summary="Anchored Whale Retail Delta",
     description="Measures whale vs retail delta anchored daily, 4-hourly, or hourly (UTC timezone), calculating the difference between the long percentage of top trader positions ('whales') and the long percentage of global accounts ('retail') on Binance. Top trader positions are those within the top 20% in terms of margin or balance, as classified by Binance. For example, if top trader positions have a long percentage of 65% and global accounts have a long percentage of 55%, the whale-retail delta is +10. This endpoint provides insights into the divergence in market sentiment between Binance's top traders positions and the broader retail account base.",
     response_description="Request was successful",
 )

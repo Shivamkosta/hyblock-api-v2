@@ -8,7 +8,7 @@ class CatalogRequest(BaseModel):
     endpointName: str = Field(
         Query(
             "all",
-            description="Please enter valid endpointName.",
+            description="Please enter valid endpoint name.",
         )
     )
     exchange: str = Field(
@@ -30,7 +30,19 @@ class CatalogRequest(BaseModel):
 
 
 class Catalog(RootModel[dict[str, list[str]]]):
-    model_config = {"json_schema_extra": {"example": {exchange_mapping["binance"]: ["btc", "eth"]}}}
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "data": {
+                    "arkham_perp_stable": ["ton", "wif", "avax", "move"],
+                    "arkham_spot": ["ton", "wif", "avax"],
+                    "binance_perp_stable": ["gmt", "act", "inj"],
+                    "binance_perp_coin": ["sand", "axs", "fil"],
+                    "binance_spot": ["fil", "uma", "uni"],
+                }
+            }
+        }
+    }
 
 
 class CatalogResponse(BaseModel):

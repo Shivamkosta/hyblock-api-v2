@@ -4,17 +4,17 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from src.app.core.constants import DEPTH, exchange_mapping
 from src.app.core.enums import MarketType
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 min_depth = 2
 
 
-class OBRequest(BaseRequestModel):
+class OBRequest(NormalizeModel, BaseRequestModel):
     depth: str = Field(
         Query(
             "0,5",
-            description="You can enter one or more than two depth with comma separated, you can add the depth. so if user types in 1,2 it will do 1+2 as a sum.",
+            description='You can enter one or more depths separated by commas to add them together. For example, if you type `"1,2"`, it will calculate the sum as `1+2`',
         )
     )
     marketTypes: MarketType = Field(
@@ -43,13 +43,14 @@ class OBRequest(BaseRequestModel):
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
-class BidAskSpreadRequest(BaseRequestModel):
+class BidAskSpreadRequest(NormalizeModel, BaseRequestModel):
     marketTypes: MarketType = Field(
         Query(
             "all",
             description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals).",
         )
     )
+
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 

@@ -15,7 +15,7 @@ global_liquidation_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=GlobalLiquidationResponse,
-    summary="Get Global Liquidation data",
+    summary="Liquidation",
     description="Event where a trader’s leveraged position is forced to close, due to margin not being enough to cover the loss.",
     response_description="Request was successful",
 )

@@ -26,7 +26,7 @@ bid_ask_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=BidAskResponse,
-    summary="Get Bid Ask data",
+    summary="Bid Ask",
     description="A bid (or limit buy) is a “passive” buyer who advertises the price and size they would like to buy at. An asks (or limit sell) is a “passive” seller who advertises the price and size they would like to sell at.",
     response_description="Request was successful",
 )
@@ -49,7 +49,7 @@ bid_ask_ratio_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=BidAskRatioResponse,
-    summary="Get Bid Ask Ratio data",
+    summary="Bid Ask Ratio",
     description="Bid Ask Ratio is an oscillator that ranges from -1 to 1. The mathematical formula is (Bids - Asks) / (Bids + Asks).",
     response_description="Request was successful",
 )
@@ -72,7 +72,7 @@ bid_ask_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=BidAskDeltaResponse,
-    summary="Get Bid Ask Delta data",
+    summary="Bid Ask Delta",
     description="Evaluate the immediate disparity between buy and sell orders.",
     response_description="Request was successful",
 )
@@ -95,7 +95,7 @@ bid_ask_ratio_diff_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=BidAskRatioDiffResponse,
-    summary="Get Bid Ask Ratio Diff data",
+    summary="Bid Ask Ratio Diff",
     description="Change in orderbook bid ask ratio over a specified period of time.",
     response_description="Request was successful",
 )
@@ -118,8 +118,8 @@ bid_ask_spread_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=BidAskSpreadResponse,
-    summary="Get Bids Ask Spread data",
-    description="Anchored Liq Level Count shows the number of buying and selling by dividing the OI Delta from Volume.",
+    summary="Bids Ask Spread",
+    description="The bid-ask spread represents the difference between the best bid (highest price a buyer is willing to pay) and the best ask (lowest price a seller is willing to accept). Tracking the spread provides insights into market liquidity, trading costs, and potential slippage. A narrower spread typically signals higher liquidity and lower transaction costs, while a wider spread can indicate lower liquidity or heightened volatility.",
     response_description="Request was successful",
 )
 async def bid_ask_spread_handler(
@@ -141,7 +141,7 @@ combined_book_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=CombinedBookResponse,
-    summary="Get Combined Book data",
+    summary="Combined Book",
     description="A consolidated perspective of the market's orderbook dynamics.",
     response_description="Request was successful",
 )
@@ -164,7 +164,7 @@ bids_increase_decrease_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=BidsIncreaseDecreaseResponse,
-    summary="Get Bids Increase Decrease data",
+    summary="Bids Increase Decrease",
     description="Change in orderbook Bids over a specific time period. The mathematical formula is Current Bid - Previous Bid",
     response_description="Request was successful",
 )
@@ -187,7 +187,7 @@ asks_increase_decrease_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=AsksIncreaseDecreaseResponse,
-    summary="Get Asks Increase Decrease data",
+    summary="Asks Increase Decrease",
     description="Change in orderbook Asks over a specific time period. The mathematical formula is Current Ask - Previous Ask",
     response_description="Request was successful",
 )

@@ -15,7 +15,7 @@ transfer_of_contracts_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=TransferOfContractsResponse,
-    summary="Get Transfer Of Contracts data",
+    summary="Transfer Of Contracts",
     description="This metric captures the absolute difference between volume and open interest, highlighting the volume involved in contract transfers that do not alter the net open interest.",
     response_description="Request was successful",
 )
@@ -43,7 +43,7 @@ participation_ratio_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=ParticipationRatioResponse,
-    summary="Get Participation Ratio data",
+    summary="Participation Ratio",
     description="This metric indicates the percentage of volume attributed to net position openings by dividing OI Delta by Volume, showing the share of total volume represented by open interest changes.",
     response_description="Request was successful",
 )

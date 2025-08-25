@@ -1,11 +1,11 @@
 from pydantic import BaseModel, ConfigDict
 
 from src.app.core.constants import exchange_mapping
-from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class TOCPRRequest(BaseRequestModel):
+class TOCPRRequest(NormalizeModel, BaseRequestModel):
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass

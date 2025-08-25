@@ -15,7 +15,7 @@ premium_p2p_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=PremiumP2PResponse,
-    summary="Get Premium P2P data",
+    summary="Premium P2P",
     description="The relative ratio of USDT and USDC relative to the 1:1 USD peg, otherwise known as 'premium', on the Okx peer-to-peer market.",
     response_description="Request was successful",
 )

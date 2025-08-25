@@ -2,13 +2,13 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
-from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 min_depth = 1
 
 
-class PreviousLevelRequest(BaseRequestModel):
+class PreviousLevelRequest(NormalizeModel, BaseRequestModel):
     exchange: str = Field(
         Query(
             default=..., description="Please enter the valid exchange, you can enter single exchange. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint."
@@ -39,7 +39,7 @@ class PreviousDayLevelResponse(BaseModel):
     )
 
 
-class PreviousWeekMonthLevel(BaseModel):
+class PreviousMonthLevel(BaseModel):
     openDate: int
     pdOpen: float
     pdHigh: float
@@ -47,17 +47,42 @@ class PreviousWeekMonthLevel(BaseModel):
     pdEq: float
     closeDate: int
 
-    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1749513600, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4, "closeDate": 1750032000}})
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1749513600, "pmOpen": 29075.9, "pmHigh": 29274.5, "pmLow": 28682.3, "pmEq": 28978.4, "closeDate": 1750032000}})
 
 
-class PreviousWeekMonthLevelResponse(BaseModel):
-    data: list[PreviousWeekMonthLevel]
+class PreviousMonthLevelResponse(BaseModel):
+    data: list[PreviousMonthLevel]
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "data": [{"openDate": 1749513600, "pdOpen": 29075.9, "pdHigh": 29274.5, "pdLow": 28682.3, "pdEq": 28978.4, "closeDate": 1750032000}],
+                "data": [{"openDate": 1749513600, "pmOpen": 29075.9, "pmHigh": 29274.5, "pmLow": 28682.3, "pmEq": 28978.4, "closeDate": 1750032000}],
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
+            }
+        }
+    )
+
+
+class PreviousWeekLevel(BaseModel):
+    openDate: int
+    pdOpen: float
+    pdHigh: float
+    pdLow: float
+    pdEq: float
+    closeDate: int
+
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1749513600, "pwOpen": 29075.9, "pwHigh": 29274.5, "pwLow": 28682.3, "pwEq": 28978.4, "closeDate": 1750032000}})
+
+
+class PreviousWeekLevelResponse(BaseModel):
+    data: list[PreviousWeekLevel]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "data": [{"openDate": 1749513600, "pwOpen": 29075.9, "pwHigh": 29274.5, "pwLow": 28682.3, "pwEq": 28978.4, "closeDate": 1750032000}],
                 "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }

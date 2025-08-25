@@ -3,11 +3,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Anchor
-from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class WhaleRetailRequest(BaseRequestModel):
+class WhaleRetailRequest(NormalizeModel, BaseRequestModel):
     exchange: str = Field(
         Query(
             default=..., description="Please enter the valid exchange, you can enter single exchange. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint."
@@ -28,7 +28,7 @@ class AnchoredWhaleRetailRequest(BaseRequestModel):
     anchor: Anchor = Field(
         Query(
             default="1d",
-            description="Please enter the anchor period (e.g. 1d, 1h, 4h). If you do not enter any value the default will be '1d'.",
+            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). If you do not enter any value the default will be `"1d"`.',
         )
     )
 
@@ -55,11 +55,13 @@ class AnchoredWhaleRetailDelta(BaseModel):
     openDate: int
     cumulativeWhaleRetailDelta: float
 
-    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}})
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1755070200, "cumulativeWhaleRetailDelta": -0.7599999999999909}})
 
 
 class AnchoredWhaleRetailDeltaResponse(BaseModel):
     data: list[AnchoredWhaleRetailDelta]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1735344000, "cumulativeWhaleRetailDelta": 0}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1755070200, "cumulativeWhaleRetailDelta": -0.7599999999999909}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )

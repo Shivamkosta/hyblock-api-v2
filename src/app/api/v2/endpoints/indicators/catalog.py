@@ -13,7 +13,7 @@ catalog_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=CatalogResponse,
-    summary="Get Catalog data",
+    summary="Catalog",
     description="List of supported symbols, endpoinNames, and exchanges.",
     response_description="Request was successful.",
 )

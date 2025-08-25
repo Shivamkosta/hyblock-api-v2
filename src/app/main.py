@@ -116,7 +116,7 @@ app.add_middleware(
 app.openapi = lambda: custom_openapi(app)
 
 # Register API Routes
-app.include_router(v2_router, prefix="")
+app.include_router(v2_router, prefix="/v2")
 
 if __name__ == "__main__":
     host = os.getenv("HOST", "0.0.0.0")  # Use 0.0.0.0 for Docker, override if needed  # noqa: S104

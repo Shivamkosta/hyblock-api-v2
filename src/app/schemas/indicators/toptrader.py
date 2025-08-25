@@ -3,11 +3,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Anchor
-from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class TTRequest(BaseRequestModel):
+class TTRequest(NormalizeModel, BaseRequestModel):
     exchange: str = Field(
         Query(
             default=..., description="Please enter the valid exchange, you can enter single exchange. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint."
@@ -26,7 +26,7 @@ class AnchoredTopTraderRequest(BaseRequestModel):
     anchor: Anchor = Field(
         Query(
             default="1d",
-            description="Please enter the anchor period (e.g. 1d, 1h, 4h). If you do not enter any value the default will be '1d'.",
+            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). If you do not enter any value the default will be `"1d"`.',
         )
     )
 
@@ -58,7 +58,7 @@ class AnchoredTopTraderAccountsPositions(BaseModel):
     cumulativeLongPct: float
     cumulativeShortPct: float
 
-    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}})
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1755069000, "cumulativeLongPct": 2.8700000000000045, "cumulativeShortPct": -2.86999999999999030}})
 
 
 class AnchoredTopTraderAccountsPositionsResponse(BaseModel):
@@ -66,5 +66,10 @@ class AnchoredTopTraderAccountsPositionsResponse(BaseModel):
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"openDate": 1735761600, "cumulativeLongPct": 0, "cumulativeShortPct": 0}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+        json_schema_extra={
+            "example": {
+                "data": [{"openDate": 1755069000, "cumulativeLongPct": 2.8700000000000045, "cumulativeShortPct": -2.86999999999999030}],
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
+            }
+        }
     )

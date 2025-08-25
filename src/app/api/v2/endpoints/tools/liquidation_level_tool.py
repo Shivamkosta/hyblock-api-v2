@@ -15,7 +15,7 @@ liquidation_levels_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=LiquidationLevelResponse,
-    summary="Get Liquidation Levels data",
+    summary="Liquidation Levels",
     description="Liquidation Levels are estimates of potential price levels where liquidation events may occur.",
     response_description="Request was successful",
 )
@@ -38,7 +38,7 @@ cumulative_liq_level_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=CumulativeLiqLevelResponse,
-    summary="Get Cumulative Liq Level data",
+    summary="Cumulative Liq Level",
     description="Shows the general statistics of predicted liquidation levels, including the number of open long and short liquidation levels by size and count and the differences between them.",
     response_description="Request was successful",
 )

@@ -3,11 +3,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
 from src.app.core.enums import AggregationType
-from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class FundingRateRequest(BaseRequestModel):
+class FundingRateRequest(NormalizeModel, BaseRequestModel):
     aggregationType: AggregationType = Field(
         Query(
             "sum",

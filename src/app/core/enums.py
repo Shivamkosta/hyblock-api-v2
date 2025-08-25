@@ -130,6 +130,17 @@ class MarketType(CaseInsensitiveStrEnum):
     PERPETUALS = "perpetuals"
 
 
+class BucketSize(CaseInsensitiveStrEnum):
+    ALL = "all"
+    BUCKET_1 = "1"
+    BUCKET_2 = "2"
+    BUCKET_3 = "3"
+    BUCKET_4 = "4"
+    BUCKET_5 = "5"
+    BUCKET_6 = "6"
+    BUCKET_7 = "7"
+
+
 class Lookback(CaseInsensitiveStrEnum):
     TWELVE_HOUR = "12h"
     ONE_DAY = "1d"
@@ -168,15 +179,21 @@ class Scaling(CaseInsensitiveStrEnum):
 
 class LookbackOiProfile(CaseInsensitiveStrEnum):
     D = "d"
-    D1 = "1d"
     W = "w"
-    D7 = "7d"
     M = "m"
-    D30 = "30d"
     Q = "qtr"
-    D90 = "90d"
     Y = "y"
+    D1 = "1d"
+    D7 = "7d"
+    D30 = "30d"
+    D90 = "90d"
     D365 = "365d"
+
+    @classmethod
+    def __get_pydantic_json_schema__(cls, core_schema, handler):
+        schema = handler(core_schema)
+        schema["title"] = "Lookback"
+        return schema
 
 
 class ProfilesType(CaseInsensitiveStrEnum):
@@ -193,6 +210,12 @@ class ProfilesType(CaseInsensitiveStrEnum):
 
     LIQUIDATION = "liquidations"
     LIQUIDATION_DELTA = "liquidationDelta"
+
+    @classmethod
+    def __get_pydantic_json_schema__(cls, core_schema, handler):
+        schema = handler(core_schema)
+        schema["title"] = "ProfileType"
+        return schema
 
 
 class Precision(CaseInsensitiveStrEnum):
@@ -246,6 +269,6 @@ class Normalize(CaseInsensitiveStrEnum):
 
 
 class OHLCGraph(CaseInsensitiveStrEnum):
-    BINANCE = "binance_perp_stablem"
-    BYBIT = "bybit_perp_coinm"
-    BITMEX = "bitmex_perp_coinm"
+    BINANCE = "binance_perp_stable"
+    BYBIT = "bybit_perp_coin"
+    BITMEX = "bitmex_perp_coin"

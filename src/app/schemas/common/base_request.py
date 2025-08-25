@@ -12,7 +12,7 @@ from src.app.core.utilities.time_helper import round_down_timestamp
 
 def get_pattern_of_exchanges(exchanges: str) -> str:
     for name, pattern in exchange_mapping.items():
-        exchanges = re.sub(rf"\b{pattern}\b", name, exchanges)  # name: binance, pattern: binance_perp_stablem
+        exchanges = re.sub(rf"\b{pattern}\b", name, exchanges)  # name: binance, pattern: binance_perp_stable
     return exchanges
 
 
@@ -48,12 +48,7 @@ class CoinExchangeModel(BaseModel):
         return {**values, "coin": values.get("coin", "").strip().lower(), "exchange": exchanges}
 
 
-class CommonRequestModel(BaseModel):
-    timeframe: Interval = Field(Query(..., description="Please select the timeframe (e.g. 1m, 5m, 15m, 1h, 4h, 1d)."))
-    limit: Limit = Field(Query(Limit.FIFTY.value, description="Please select the limit size."))
-    startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime. If you do not enter any startTime, the default will be the current time (e.g. 1661236020)."))
-    endTime: Optional[int] = Field(Query(None, description="Please enter the valid endTime. If you do not enter any endTime, the default will be the current time (e.g. 1661236035)."))
-    sort: SortType = Field(Query(SortType.ASC.value, description="If `desc`, will sort results newest first."))
+class NormalizeModel(BaseModel):
     normalize: Normalize = Field(
         Query(
             Normalize.FALSE.value,
@@ -62,6 +57,26 @@ class CommonRequestModel(BaseModel):
             "- `false`: Use the precomputed market-level value of the indicator without applying any normalization.\n",
         )
     )
+
+    @model_validator(mode="after")
+    def normalize_fields(cls, values):
+        norm = values.normalize.value.strip().lower()
+        if norm not in {Normalize.TRUE.value, Normalize.FALSE.value}:
+            raise raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message="`normalize` must be either 'true' or 'false'",
+            )
+        values.normalize = norm
+        return values
+
+
+class CommonRequestModel(BaseModel):
+    timeframe: Interval = Field(Query(..., description="Please select the timeframe (e.g. 1m, 5m, 15m, 1h, 4h, 1d)."))
+    limit: Limit = Field(Query(Limit.FIFTY.value, description="Please select the limit size."))
+    startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime. If you do not enter any startTime, the default will be the current time (e.g. 1661236020)."))
+    endTime: Optional[int] = Field(Query(None, description="Please enter the valid endTime. If you do not enter any endTime, the default will be the current time (e.g. 1661236035)."))
+    sort: SortType = Field(Query(SortType.ASC.value, description="If `desc`, will sort results newest first."))
 
     @model_validator(mode="before")
     def validate_and_calculate_times(cls, values):
@@ -107,12 +122,6 @@ class CommonRequestModel(BaseModel):
 
 
 class BaseRequestModel(CommonRequestModel, CoinExchangeModel):
-    @model_validator(mode="before")
-    def normalize_fields(cls, values):
-        values["coin"] = values.get("coin", "").lower()
-        values["exchange"] = values.get("exchange", "").lower()
-        return values
-
     class Config:
         min_ancestry_length = 1
         ancestry_strip_whitespace = True

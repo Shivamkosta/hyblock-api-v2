@@ -15,7 +15,7 @@ buy_volume_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=BuyVolumeResponse,
-    summary="Get Buy volume data",
+    summary="Buy volume",
     description="Aggregates the volume from market buy orders, summing the size of every market order on the buy side to reflect buying pressure.",
     response_description="Request was successful",
 )
@@ -38,7 +38,7 @@ sell_volume_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=SellVolumeResponse,
-    summary="Get Sell volume data",
+    summary="Sell volume",
     description="Aggregates the volume from market sell orders, summing the size of every market order on the sell side to reflect sell ing pressure.",
     response_description="Request was successful",
 )
@@ -61,7 +61,7 @@ volume_delta_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=VolumeDeltaResponse,
-    summary="Get volume delta data",
+    summary="Volume delta",
     description="Calculates the difference between buy and sell volume, revealing which side (buy or sell) holds dominance in the market.",
     response_description="Request was successful",
 )
@@ -84,7 +84,7 @@ anchored_cvd_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=AnchoredCVDResponse,
-    summary="Get anchored cvd data",
+    summary="Anchored cvd",
     description="Calculates the Cumulative Volume Delta (CVD), anchored daily, 4-hourly, or hourly (UTC timezone), enabling users to easily track volume shifts relative to previous periods for trend analysis.",
     response_description="Request was successful",
 )

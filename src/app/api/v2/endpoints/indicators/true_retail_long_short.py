@@ -15,7 +15,7 @@ true_retail_long_short_router = APIRouter()
     "",
     status_code=status.HTTP_200_OK,
     response_model=TrueRetailLongShortResponse,
-    summary="Get True Retail Long Short data",
+    summary="True Retail Long Short",
     description="This metric shows the percentage of retail accounts in long versus short positions, with each account equally contributing one vote, regardless of position size.",
     response_description="Request was successful",
 )

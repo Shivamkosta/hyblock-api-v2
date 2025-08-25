@@ -96,7 +96,17 @@ class LiquidationHeatmap(BaseModel):
     endingPrice: float
     side: str
 
-    model_config = ConfigDict(json_schema_extra={"example": {"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}})
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "timestamp": 1755076980,
+                "size": 33.41666666666667,
+                "startingPrice": 149400,
+                "endingPrice": 149425,
+                "side": "short",
+            }
+        }
+    )
 
 
 class LiquidationHeatmapResponse(BaseModel):
@@ -105,6 +115,17 @@ class LiquidationHeatmapResponse(BaseModel):
 
     model_config = ConfigDict(
         json_schema_extra={
-            "example": {"data": [{"timestamp": 1694433600, "size": 0, "startingPrice": 21443.6, "endingPrice": 21493.6, "side": "long"}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}
+            "example": {
+                "data": [
+                    {
+                        "timestamp": 1755076980,
+                        "size": 33.41666666666667,
+                        "startingPrice": 149400,
+                        "endingPrice": 149425,
+                        "side": "short",
+                    }
+                ],
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
+            }
         }
     )
