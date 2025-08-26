@@ -129,14 +129,6 @@ def custom_openapi(app):
                             filtered_con = [item for item in schema["anyOf"] if item.get("type") != "null"]
                             schema["anyOf"] = filtered_con
 
-    app.openapi_schema = openapi_schema
-    app.openapi_schema["info"]["description"] = (
-        app.openapi_schema["info"]["description"]
-        .replace("{amazon_auth_url}", settings.amazon_auth_url)
-        .replace("{base_url}", settings.base_url)
-        .replace("{site_url}", settings.base_url.replace("api.", "").replace("/v2", ""))
-    )
-
     """
       Moves all schemas from components.schemas to internal_schemas,
       updates all $ref paths from "#/components/schemas" to "#/internal_schemas",
@@ -151,4 +143,12 @@ def custom_openapi(app):
     all_schemas = openapi_schema["components"]["schemas"]
     response_schemas = {k: v for k, v in all_schemas.items() if k.endswith("Response") and k != "ErrorResponse"}
     openapi_schema["components"]["schemas"] = response_schemas
+
+    app.openapi_schema = openapi_schema
+    app.openapi_schema["info"]["description"] = (
+        app.openapi_schema["info"]["description"]
+        .replace("{amazon_auth_url}", settings.amazon_auth_url)
+        .replace("{base_url}", settings.base_url)
+        .replace("{site_url}", settings.base_url.replace("api.", "").replace("/v2", ""))
+    )
     return openapi_schema
