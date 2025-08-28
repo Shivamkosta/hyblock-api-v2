@@ -64,7 +64,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         background_tasks.add_task(logger, request, params, 200)
         return sanitize_json_response(merged_data, args)
 
-    except HTTPException as e:
+    except HTTPException:
         print("error i am shivam======================>>>")
         return raise_http_exception(
             status_code=500,
