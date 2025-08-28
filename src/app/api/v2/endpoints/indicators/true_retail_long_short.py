@@ -27,5 +27,6 @@ async def top_trader_acc_handler(
 ):
     try:
         return await get_data(request, params, background_tasks, resources)
-    except HTTPException:
+    except HTTPException as e:
+        print("Error1: ", e)
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
