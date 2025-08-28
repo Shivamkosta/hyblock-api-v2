@@ -65,9 +65,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         return sanitize_json_response(merged_data, args)
 
     except HTTPException as e:
-        print("error: ", e)
+        print("error i am shivam======================>>>")
         return raise_http_exception(
-            status_code=400,
+            status_code=500,
             error_code="INTERNAL_SERVER_ERROR",
             message="Interval Server Error",
         )

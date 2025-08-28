@@ -155,9 +155,19 @@ def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:
     return params
 
 
-def get_validator(model: type[T], is_multi_exchange=True):
-    def validator(request: Request, params: model = Depends(model)) -> model:
-        params = params or Depends(model)
-        return validate_request(request, params, is_multi_exchange)
+# def get_validator(model: type[T], is_multi_exchange=True):
+#     def validator(request: Request, params: model = Depends(model)) -> model:
+#         params = params or Depends(model)
+#         return validate_request(request, params, is_multi_exchange)
+#
+#     return validator
 
+def get_validator(model: type[T], is_multi_exchange: bool = True):
+    def validator(request: Request, params: model = Depends(model)) -> model:
+        try:
+            params = params or Depends(model)
+            return validate_request(request, params, is_multi_exchange)
+        except Exception as e:
+            # log with traceback for debugging
+            print(f"Validation error", e)
     return validator
