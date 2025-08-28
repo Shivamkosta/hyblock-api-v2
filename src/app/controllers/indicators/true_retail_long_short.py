@@ -64,7 +64,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         background_tasks.add_task(logger, request, params, 200)
         return sanitize_json_response(merged_data, args)
 
-    except HTTPException:
+    except HTTPException as e:
+        print("error: ", e)
         return raise_http_exception(
             status_code=400,
             error_code="INTERNAL_SERVER_ERROR",
