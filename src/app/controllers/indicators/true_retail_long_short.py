@@ -1,4 +1,5 @@
 import copy
+import math
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
@@ -18,6 +19,16 @@ from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
+def replace_nan_with_zero(data_list):
+    """Faster version: clean NaN/Infinity only in known keys."""
+    for row in data_list:
+        for key in ("longAccountPct", "shortAccountPct"):
+            val = row.get(key)
+            if isinstance(val, float) and (math.isnan(val) or math.isinf(val)):
+                row[key] = 0.0
+    return data_list
+
+
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         field_mapper = {
@@ -28,7 +39,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["symbol"] = get_symbol(args["exchange"], params.coin)
         args["path"] = request.scope["path"]
         args["collection_interval_in_second"] = 300
-
         # Attempt to retrieve data from Redis
         redis_data = await get_redis_data(args, resources.redis)
 
@@ -45,6 +55,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         else:
             merged_data = normalize_response(redis_data)
 
+        merged_data = replace_nan_with_zero(merged_data)
         for data in merged_data:
             data["longPct"] = data["longAccountPct"]
             data["shortPct"] = data["shortAccountPct"]
