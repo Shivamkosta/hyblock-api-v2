@@ -16,7 +16,6 @@ redis_manager = RedisManager()
 async def startup_redis_client():
     """Create the redis client on startup."""
     if redis_manager.client is None:
-        print("This is reddis 1", redis)
         redis_manager.client = redis.Redis(
             host=settings.redis_host,
             port=settings.redis_port,
@@ -25,7 +24,6 @@ async def startup_redis_client():
             decode_responses=True,
         )
     if redis_manager.auth_client is None:
-        print("This is reddis 2", redis)
         redis_manager.auth_client = redis.Redis(
             host=settings.tools_redis_host,
             port=settings.tools_redis_port,

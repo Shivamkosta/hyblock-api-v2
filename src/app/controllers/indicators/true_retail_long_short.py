@@ -65,7 +65,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         return sanitize_json_response(merged_data, args)
 
     except HTTPException:
-        print("error i am shivam======================>>>")
         return raise_http_exception(
             status_code=500,
             error_code="INTERNAL_SERVER_ERROR",
