@@ -55,6 +55,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         else:
             merged_data = normalize_response(redis_data)
 
+        if len(merged_data) == 0:
+            return sanitize_json_response([], args)
+
         merged_data = replace_nan_with_zero(merged_data)
         for data in merged_data:
             data["longPct"] = data["longAccountPct"]

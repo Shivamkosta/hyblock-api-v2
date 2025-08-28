@@ -289,6 +289,9 @@ def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_v
 def normalize_data(data, args):
     max_seconds = args["normalize_lookback"] * INTERVALS[args["timeframe"]]
     original_start_time = args["original_start_time"]
+    if not data:
+        data = []
+        return data
     fields = [item for item in data[0] if item != "openDate"]
     global_min_max = {}
     for field in fields:
