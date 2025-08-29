@@ -20,7 +20,7 @@ class BaseHeatmapToolRequest(CoinExchangeModel, Generic[T]):
             description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
         )
     )
-    lookback: LookbackPositionHeatmap = Field(Query("12_hours", description="Please select the valid lookback."))
+    lookback: LookbackPositionHeatmap = Field(Query("12h", description="Please select the valid lookback."))
     graphType: T = Field(Query(..., description="Please select the valid graph type."))
     timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp. If you do not enter any timestamp the default will be the current time (e.g. 1661236020)."))
 
