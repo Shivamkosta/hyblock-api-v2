@@ -33,7 +33,7 @@ class LiquidationLevelRequest(CoinExchangeModel):
             description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
         )
     )
-    leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. high, medium, low, all)."))
+    leverage: str = Field(Query("all", description='Please enter the valid leverage(e.g. "all, high, medium, low").'))
     timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp. Default will be the current time."))
     position: str = Field(Query("all", description="Please enter a valid position (e.g. long, short, all)."))
 

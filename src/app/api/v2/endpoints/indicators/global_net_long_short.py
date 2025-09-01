@@ -10,9 +10,9 @@ from src.app.schemas.indicators.global_net_long_short import (
     AnchoredCLSDResponse,
     AnchoredCLSResponse,
     AnchoredGlobalLongShortRequest,
-    GlobalNetLongShortDeltaResponse,
-    GlobalNetLongShortRequest,
-    GlobalNetLongShortResponse,
+    NetLongShortDeltaResponse,
+    NetLongShortRequest,
+    NetLongShortResponse,
 )
 
 global_net_long_short_router = APIRouter()
@@ -21,7 +21,7 @@ global_net_long_short_router = APIRouter()
 @global_net_long_short_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=GlobalNetLongShortResponse,
+    response_model=NetLongShortResponse,
     summary="Net Long Short",
     description="Estimated net longs and net shorts derived from taker orders & open interest.",
     response_description="Request was successful",
@@ -30,7 +30,7 @@ async def net_long_short_handler(
     resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
-    params: GlobalNetLongShortRequest = Depends(get_validator(GlobalNetLongShortRequest, is_multi_exchange=True)),
+    params: NetLongShortRequest = Depends(get_validator(NetLongShortRequest, is_multi_exchange=True)),
 ):
     try:
         return await get_data(request, params, background_tasks, resources)
@@ -44,7 +44,7 @@ global_net_long_short_delta_router = APIRouter()
 @global_net_long_short_delta_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=GlobalNetLongShortDeltaResponse,
+    response_model=NetLongShortDeltaResponse,
     summary="Net Long Short Delta",
     description="The difference between Net Longs and Net Shorts.",
     response_description="Request was successful",
@@ -53,7 +53,7 @@ async def net_long_short_delta_handler(
     resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
-    params: GlobalNetLongShortRequest = Depends(get_validator(GlobalNetLongShortRequest, is_multi_exchange=True)),
+    params: NetLongShortRequest = Depends(get_validator(NetLongShortRequest, is_multi_exchange=True)),
 ):
     try:
         return await get_data(request, params, background_tasks, resources)
