@@ -8,7 +8,7 @@ from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class GlobalLiquidationRequest(NormalizeModel, BaseRequestModel):
+class LiquidationRequest(NormalizeModel, BaseRequestModel):
     bucket: BucketSize = Field(
         Query(
             "all",
@@ -33,7 +33,7 @@ class GlobalLiquidationRequest(NormalizeModel, BaseRequestModel):
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
-class GlobalLiquidation(BaseModel):
+class Liquidation(BaseModel):
     openDate: int
     longLiquidation: float
     shortLiquidation: float
@@ -41,8 +41,8 @@ class GlobalLiquidation(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "longLiquidation": 32050, "shortLiquidation": 40}})
 
 
-class GlobalLiquidationResponse(BaseModel):
-    data: list[GlobalLiquidation]
+class LiquidationResponse(BaseModel):
+    data: list[Liquidation]
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
