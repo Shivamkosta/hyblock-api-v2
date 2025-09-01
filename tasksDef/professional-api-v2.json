@@ -33,11 +33,11 @@
                 },
                 {
                     "name": "TOOLS_REDIS_HOST",
-                    "value": "$TOOLS_REDIS_HOST"
+                    "value": "$REDIS_HOST"
                 },
                 {
                     "name": "TOOLS_REDIS_PASS",
-                    "value": "$TOOLS_REDIS_PASS"
+                    "value": "$REDIS_PASS"
                 },
                 {
                     "name": "TOOLS_REDIS_PORT",
