@@ -1,3 +1,10 @@
+indicator_map = {
+    "netLongs": "net_longs",
+    "netShorts": "net_shorts",
+    "netLongShortDelta": "long_short_delta",
+    "openInterest": "open_interest",
+}
+
 lookback_map = {
     "12h": "12_hours",
     "1d": "1_day",
