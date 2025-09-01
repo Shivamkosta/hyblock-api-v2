@@ -22,13 +22,13 @@ async def get_result(params, background_tasks: BackgroundTasks, resources: Resou
 
         while i < len(ttp) and j < len(tta):
             if ttp[i]["openDate"] < tta[j]["openDate"]:
-                result.append({**ttp[i], "whale_position_dominance": 0.0})
+                result.append({**ttp[i], "whalePositionDominance": 0.0})
                 i += 1
             elif ttp[i]["openDate"] > tta[j]["openDate"]:
-                result.append({**tta[j], "whale_position_dominance": 0.0})
+                result.append({**tta[j], "whalePositionDominance": 0.0})
                 j += 1
             else:
-                merged_entry = {**ttp[i], **tta[j], "whale_position_dominance": ttp[i]["longPct"] - tta[j]["longPct"]}
+                merged_entry = {**ttp[i], **tta[j], "whalePositionDominance": ttp[i]["longPct"] - tta[j]["longPct"]}
                 result.append(merged_entry)
                 i += 1
                 j += 1
