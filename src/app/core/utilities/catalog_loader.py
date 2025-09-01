@@ -58,7 +58,14 @@ class CatalogLoader:
         """Fetch and cache the WBTC members list asynchronously."""
         db = get_db_client()
         collection = db["WBTC"]["members"]
-        cursor = collection.find({}, {"name": 1, "_id": 0}).sort("name", 1)
+        cursor = collection.aggregate(
+            [
+                {"$group": {"_id": "$name"}},
+                {"$project": {"name": "$_id", "_id": 0}},
+                {"$match": {"name": {"$ne": "Unknown"}}},
+                {"$sort": {"name": 1}},
+            ]
+        )
         data = await cursor.to_list(length=None)  # PERF402 optimized
         members_data = ["all"] + [item["name"] for item in data if item.get("name") != "Unknown"]
         self.cache_members = list(set(members_data))
