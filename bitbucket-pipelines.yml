@@ -1,0 +1,24 @@
+image: atlassian/default-image:3
+
+pipelines:
+  pull-requests:
+    "**":   # runs for all PRs
+      - step:
+          name: Check branch base
+          runs-on: 
+           - self.hosted
+           - linux
+          script:
+            - git fetch origin master
+            # Find common ancestor commit between current branch and master
+            - BASE_COMMIT=$(git merge-base HEAD origin/master)
+            - MASTER_HEAD=$(git rev-parse origin/master)
+            - "echo Base commit: $BASE_COMMIT"
+            - "echo Master head: $MASTER_HEAD"
+            - "echo REPO URL IS: $BITBUCKET_GIT_HTTP_ORIGIN"
+            - if [ "$BASE_COMMIT" = "$MASTER_HEAD" ]; then
+                echo "✅ Branch created from master";
+              else
+                echo "❌ Branch NOT created from master";
+                exit 1;
+              fi
