@@ -212,7 +212,7 @@ def find_level_intersecting_candle_index(trade_data, next_greater_index, level_t
                         creation_date = trade_data["x"][trade_data[level_type][index]["i"]]
                         if comparator(value, traversed_index):
                             size = abs(trade_data[vol_type][trade_data[level_type][index]["i"]])
-                            if path == "/liquidationLevels":
+                            if path == "/v2/liquidationLevels":
                                 result.append(
                                     {
                                         "timestamp": timestamp,
