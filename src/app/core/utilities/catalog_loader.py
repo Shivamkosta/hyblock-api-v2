@@ -24,6 +24,7 @@ class CatalogLoader:
             self._initialization_started = True
 
             self.cache_members = set()
+            self.cache_coin_symbol_map = {}
             self.cache_users = set()
             self.cache_trollbox_users = set()
             self.cache_endpoint_name = []  # Initialized as list in original code
@@ -160,7 +161,15 @@ class CatalogLoader:
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
                 assets_data = db_client_coin_config.get(exchange_key_in_config, [])
-                catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true")}
+                catalog[exchange_key_in_config] = set()
+                self.cache_coin_symbol_map[exchange_key_in_config] = {}
+
+                for entry in assets_data:
+                    if isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true"):
+                        baseasset = entry["baseasset"].lower()
+                        catalog[exchange_key_in_config].add(baseasset)
+                        self.cache_coin_symbol_map[exchange_key_in_config][baseasset] = entry.get("name", "").lower()
+                        
         elif coin_map_key == "oiprofile":
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
@@ -182,6 +191,11 @@ class CatalogLoader:
     def get_wbtc_members(cls):
         """Return cached WBTC members list."""
         return cls._instance.cache_members if cls._instance and hasattr(cls._instance, "cache_members") else set()
+
+    @classmethod
+    def get_coin_symbol_map(cls):
+        """Return cached coin symbol map."""
+        return cls._instance.cache_coin_symbol_map if cls._instance and hasattr(cls._instance, "cache_coin_symbol_map") else {}
 
     @classmethod
     def get_trollbox_users(cls):
