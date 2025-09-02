@@ -47,17 +47,15 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
         agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
 
-        if request.scope["path"] == "/v2/transferOfContracts":
-            for item in agg_data:
-                item["transfer_of_contracts"] = item["transferOfContracts"]
-
         if request.scope["path"] == "/v2/participationRatio":
-            for item in agg_data:
-                if item["volume"] != 0:
-                    participation_ratio = item["oiDelta"] / item["volume"]
-                    item["participation_ratio"] = participation_ratio if -1 <= participation_ratio <= 1 else 0
+            for idx, item in enumerate(agg_data):
+                volume = item.get("volume") or 0
+                oi_delta = item.get("oiDelta") or 0
+                if volume != 0:
+                    ratio = oi_delta / volume
+                    agg_data[idx]["participationRatio"] = ratio if -1 <= ratio <= 1 else 0
                 else:
-                    item["participation_ratio"] = 0
+                    agg_data[idx]["participationRatio"] = 0
 
         background_tasks.add_task(logger, request, params, 200)
         return sanitize_json_response(agg_data, args)

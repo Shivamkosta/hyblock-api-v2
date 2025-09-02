@@ -18,9 +18,9 @@ class WhalePositionDominanceRequest(NormalizeModel, BaseRequestModel):
 
 class WhalePositionDominance(BaseModel):
     openDate: int
-    whale_position_dominance: float
+    whalePositionDominance: float
 
-    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1736232600, "whale_position_dominance": 17.020000000000003}})
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1736232600, "whalePositionDominance": 17.020000000000003}})
 
 
 class WhalePositionDominanceResponse(BaseModel):
@@ -28,5 +28,5 @@ class WhalePositionDominanceResponse(BaseModel):
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"openDate": 1736232600, "whale_position_dominance": 17.020000000000003}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+        json_schema_extra={"example": {"data": [{"openDate": 1736232600, "whalePositionDominance": 17.020000000000003}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
     )
