@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     amazon_auth_url: str
     base_url: str
     products_base_url: str
+    rate_limit: str = "600"
+    rate_limit_window: str = "60"
+    burst_limit: str = "10"
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", case_sensitive=False)
 
     def __init__(self, **kwargs):
