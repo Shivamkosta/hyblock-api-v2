@@ -104,13 +104,13 @@ EXCLUDED_PATHS = {"/v2/doc", "/v2/api-explorer", "/v2/openapi.json", "/v2/ping"}
 
 app.add_middleware(
     RateLimitMiddleware,
-    limit=int(settings.rate_limit),
-    window=int(settings.rate_limit_window),
+    limit=int(settings.rate_limit or 600),
+    window=int(settings.rate_limit_window or 60),
     excluded_paths=EXCLUDED_PATHS,
 )
 app.add_middleware(
     BurstLimitMiddleware,
-    burst_limit=int(settings.burst_limit),
+    burst_limit=int(settings.burst_limit or 10),
     excluded_paths=EXCLUDED_PATHS,
 )
 app.add_middleware(AuthMiddleware, excluded_paths=EXCLUDED_PATHS)
