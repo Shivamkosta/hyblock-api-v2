@@ -7,7 +7,7 @@ from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class GlobalNetLongShortRequest(NormalizeModel, BaseRequestModel):
+class NetLongShortRequest(NormalizeModel, BaseRequestModel):
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
@@ -26,7 +26,7 @@ class AnchoredGlobalLongShortRequest(BaseRequestModel):
     pass
 
 
-class GlobalNetLongShort(BaseModel):
+class NetLongShort(BaseModel):
     openDate: int
     netLongs: float
     netShorts: float
@@ -34,8 +34,8 @@ class GlobalNetLongShort(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1691895600, "netLongs": 143148.06752739966, "netShorts": 1380851.9324726004}})
 
 
-class GlobalNetLongShortResponse(BaseModel):
-    data: list[GlobalNetLongShort]
+class NetLongShortResponse(BaseModel):
+    data: list[NetLongShort]
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
@@ -43,15 +43,15 @@ class GlobalNetLongShortResponse(BaseModel):
     )
 
 
-class GlobalNetLongShortDelta(BaseModel):
+class NetLongShortDelta(BaseModel):
     openDate: int
     netLongShortDelta: float
 
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1691747820, "netLongShortDelta": -1680200}})
 
 
-class GlobalNetLongShortDeltaResponse(BaseModel):
-    data: list[GlobalNetLongShortDelta]
+class NetLongShortDeltaResponse(BaseModel):
+    data: list[NetLongShortDelta]
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1691747820, "netLongShortDelta": -1680200}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})

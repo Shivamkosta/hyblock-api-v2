@@ -15,78 +15,90 @@
             ],
             "essential": true,
             "environment": [
-                {
-                    "name": "MONGO_URI",
-                    "value": "$MONGO_URI"
-                },
-                {
-                    "name": "REDIS_HOST",
-                    "value": "$REDIS_HOST"
-                },
-                {
-                    "name": "REDIS_PASS",
-                    "value": "$REDIS_PASS"
-                },
-                {
-                    "name": "REDIS_PORT",
-                    "value": "6379"
-                },
-                {
-                    "name": "TOOLS_REDIS_HOST",
-                    "value": "$REDIS_HOST"
-                },
-                {
-                    "name": "TOOLS_REDIS_PASS",
-                    "value": "$REDIS_PASS"
-                },
-                {
-                    "name": "TOOLS_REDIS_PORT",
-                    "value": "6379"
-                },
-                {
-                    "name": "ENC_KEY",
-                    "value": "$ENC_KEY"
-                },
-                {
-                    "name": "REGION",
-                    "value": "us-east-2"
-                },
-                {
-                    "name": "USER_POOL_ID",
-                    "value": "$PROFESSIONAL_USER_POOL_ID"
-                },
-                {
-                    "name": "APP_CLIENT_ID",
-                    "value": "$APP_CLIENT_ID"
-                },
-                {
-                    "name": "COIN_LIST_URL",
-                    "value": "$COIN_URL"
-                },
-                {
-                    "name": "AUTH_TOKEN_URL",
-                    "value": "$AUTH_TOKEN_URL"
-                },
-                {
-                    "name": "ACCOUNT_ID",
-                    "value": "$ACCOUNT_ID"
-                },
-                {
-                    "name": "PROFESSIONAL_API_QUEUE_NAME",
-                    "value": "$PROFESSIONAL_API_QUEUE_NAME"
-                },
-                {
-                    "name": "AMAZON_AUTH_URL",
-                    "value": "$AUTH_TOKEN_URL"
-                },
-                {
-                    "name": "BASE_URL",
-                    "value": "$BASE_URL"
-                },
-                {
-                    "name": "PRODUCTS_BASE_URL",
-                    "value": "$PRODUCTS_BASE_URL"
-                }
+              {
+                "name": "MONGO_URI",
+                "value": "$MONGO_URI"
+              },
+              {
+                "name": "REDIS_HOST",
+                "value": "$REDIS_HOST"
+              },
+              {
+                "name": "REDIS_PASS",
+                "value": "$REDIS_PASS"
+              },
+              {
+                "name": "REDIS_PORT",
+                "value": "6379"
+              },
+              {
+                "name": "TOOLS_REDIS_HOST",
+                "value": "$REDIS_HOST"
+              },
+              {
+                "name": "TOOLS_REDIS_PASS",
+                "value": "$REDIS_PASS"
+              },
+              {
+                "name": "TOOLS_REDIS_PORT",
+                "value": "6379"
+              },
+              {
+                "name": "ENC_KEY",
+                "value": "$ENC_KEY"
+              },
+              {
+                "name": "REGION",
+                "value": "us-east-2"
+              },
+              {
+                "name": "USER_POOL_ID",
+                "value": "$PROFESSIONAL_USER_POOL_ID"
+              },
+              {
+                "name": "APP_CLIENT_ID",
+                "value": "$APP_CLIENT_ID"
+              },
+              {
+                "name": "COIN_LIST_URL",
+                "value": "$COIN_URL"
+              },
+              {
+                "name": "AUTH_TOKEN_URL",
+                "value": "$AUTH_TOKEN_URL"
+              },
+              {
+                "name": "ACCOUNT_ID",
+                "value": "$ACCOUNT_ID"
+              },
+              {
+                "name": "PROFESSIONAL_API_QUEUE_NAME",
+                "value": "$PROFESSIONAL_API_QUEUE_NAME"
+              },
+              {
+                "name": "AMAZON_AUTH_URL",
+                "value": "$AUTH_TOKEN_URL"
+              },
+              {
+                "name": "BASE_URL",
+                "value": "$BASE_URL"
+              },
+              {
+                "name": "PRODUCTS_BASE_URL",
+                "value": "$PRODUCTS_BASE_URL"
+              },
+              {
+                "name": "RATE_LIMIT",
+                "value": "$RATE_LIMIT"
+              },
+              {
+                "name": "RATE_LIMIT_WINDOW",
+                "value": "$RATE_LIMIT_WINDOW"
+              },
+              {
+                "name": "BURST_LIMIT",
+                "value": "$BURST_LIMIT"
+              }
             ],
             "environmentFiles": [],
             "mountPoints": [],
