@@ -9,8 +9,9 @@ from src.app.core.constants import API_COLLECTION, exchange_mapping
 from src.app.core.enums import Database
 from src.app.core.resource import Resources
 from src.app.core.utilities.catalog_loader import CatalogLoader
-from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.data_helper import get_symbol
+from src.app.core.utilities.exception_helper import raise_http_exception
+
 
 async def get_api_data_availability(db: AsyncIOMotorClient, endpoint_name, exchanges, symbols, collection=None):
     try:
@@ -78,10 +79,7 @@ async def get_api_data_availability(db: AsyncIOMotorClient, endpoint_name, excha
 
 
 def get_coin_list(exchanges, coin):
-    coin_list = []
-    for exch in exchanges:
-        coin_list.append(get_symbol(exchange=exch, coin=coin))
-    return coin_list
+    return [get_symbol(exchange=exch, coin=coin) for exch in exchanges]
 
 
 def validate_exchange_and_coin(params, exchange_coin_info) -> Any | None:

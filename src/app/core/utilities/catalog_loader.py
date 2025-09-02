@@ -61,9 +61,7 @@ class CatalogLoader:
         """Fetch and cache coin config for coin_details and oi_profile asynchronously."""
         db = get_db_client()
         collection = db[Database.SETTINGS.value]["products_coin_list"]
-        cursor = collection.aggregate(
-            [{"$match": {"$or": [{"_id": "coin_details"}, {"_id": "oiprofile"}]}}]
-        )
+        cursor = collection.aggregate([{"$match": {"$or": [{"_id": "coin_details"}, {"_id": "oiprofile"}]}}])
         data = await cursor.to_list(length=None)
         coin_data = {item["_id"]: item for item in data}
         self.cache_coin_config = coin_data
@@ -169,7 +167,7 @@ class CatalogLoader:
                         baseasset = entry["baseasset"].lower()
                         catalog[exchange_key_in_config].add(baseasset)
                         self.cache_coin_symbol_map[exchange_key_in_config][baseasset] = entry.get("name", "").lower()
-                        
+
         elif coin_map_key == "oiprofile":
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")

@@ -209,6 +209,7 @@ def get_symbol(exchange, coin):
     coins = coin_symbol_map.get(exchange, {})
     return coins.get(coin, coin)
 
+
 def to_str(v, key):
     if isinstance(v, Enum):
         return v.value
