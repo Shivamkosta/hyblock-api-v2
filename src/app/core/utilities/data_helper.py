@@ -204,10 +204,13 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
     return result
 
 
-def get_symbol(exchange, coin):
+def get_symbol(exchange, coin, add_huobi_usdt=False):
     coin_symbol_map = CatalogLoader.get_coin_symbol_map()
     coins = coin_symbol_map.get(exchange, {})
-    return coins.get(coin, coin)
+    symbol = coins.get(coin, coin)
+    if add_huobi_usdt and exchange == "huobi":
+        symbol = f"{symbol}t"
+    return symbol
 
 
 def to_str(v, key):
