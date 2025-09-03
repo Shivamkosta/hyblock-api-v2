@@ -1,5 +1,5 @@
 import traceback
-from typing import Dict
+
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
@@ -36,7 +36,6 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
                     pipe.watch(concurrent_key)
                     current = await redis.get(concurrent_key)
                     current = int(current) if current else 0
-                    print("current", current)
                     if current >= self.burst_limit:
                         return JSONResponse(
                             status_code=429,
