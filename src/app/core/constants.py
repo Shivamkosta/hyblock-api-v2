@@ -240,6 +240,29 @@ MARKET_TYPE = {
     },
 }
 
+MARKET_TYPE_PERP_STABLE = {
+    "perp_stable": {"arkham", "binance", "bitfinex", "deribit", "phemex"},
+    "perp_coin": {
+        "binancecoinmargin",
+        "bitmex",
+        "bybit",
+        "huobi",
+        "okx",
+    },
+    "all": {
+        "arkham",
+        "binance",
+        "bitfinex",
+        "deribit",
+        "phemex",
+        "binancecoinmargin",
+        "bitmex",
+        "bybit",
+        "huobi",
+        "okx",
+    },
+}
+
 ANCHOR_SECONDS = {"1h": 3600, "4h": 14400, "1d": 86400}
 
 BUCKET_MAPPING = {

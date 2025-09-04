@@ -22,7 +22,7 @@ class BaseProfileRequest(CoinExchangeModel, Generic[T]):
     lookback: LookbackOiProfile = Field(
         Query(
             "1d",
-            description="Please select the valid lookback: <br>\
+            description="Please select the valid lookback, <br> The difference between 30d and m (This Month) is that 30d represents a rolling 30-day period, while m refers to the current calendar month. For example, if today is August 26, 2025, 30d covers the period from July 27, 2025, to August 26, 2025, whereas m refers to the period starting August 1, 2025. <br>\
               `d`: `Today | 5 min timeframe`, <br>\
               `w`: `This Week | 5 min timeframe`, <br>\
               `m`: `This Month | 5 min timeframe`, <br>\

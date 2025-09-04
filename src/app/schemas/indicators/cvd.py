@@ -9,7 +9,7 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class VolumeRequest(NormalizeModel, BaseRequestModel):
-    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
+    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. all, spot, perpetuals)."))
     bucket: BucketSize = Field(
         Query(
             "all",
@@ -43,11 +43,11 @@ class AnchoredCvdRequest(BaseRequestModel):
     )
     anchor: Anchor = Field(
         Query(
-            default="1d",
-            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). If you do not enter any value the default will be `"1d"`.',
+            default=Anchor.ONE_DAY.value,
+            description='Please enter the anchor period (e.g. "1h", "4h", "1d"). If you do not enter any value the default will be "1d".',
         )
     )
-    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
+    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. all, spot, perpetuals)."))
 
     @field_validator("bucket")
     def check_bucket(cls, value):

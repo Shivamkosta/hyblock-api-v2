@@ -8,8 +8,8 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class SlippageRequest(NormalizeModel, BaseRequestModel):
-    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
-    tradeType: TradeType = Field(Query(default="all", description="Please select the valid tradeType (e.g. All, Buy, Sell, Delta)"))
+    marketTypes: MarketType = Field(Query(MarketType.ALL.value, description='Please select the valid marketTypes (e.g. "all", "spot", "perpetuals").'))
+    tradeType: TradeType = Field(Query(default=TradeType.ALL.value, description='Please select the valid tradeType (e.g. "all", "buy", "sell", "delta")"'))
 
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 

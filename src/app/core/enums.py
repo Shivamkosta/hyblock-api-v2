@@ -130,6 +130,12 @@ class MarketType(CaseInsensitiveStrEnum):
     PERPETUALS = "perpetuals"
 
 
+class MaketTypePerpStable(CaseInsensitiveStrEnum):
+    ALL = "all"
+    PERP_STABLE = "perp_stable"
+    PERP_COIN = "perp_coin"
+
+
 class BucketSize(CaseInsensitiveStrEnum):
     ALL = "all"
     BUCKET_1 = "1"

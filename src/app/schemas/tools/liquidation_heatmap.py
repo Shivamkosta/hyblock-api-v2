@@ -14,8 +14,19 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class LiquidationHeatmapRequest(CoinExchangeModel):
-    lookback: Lookback = Field(Query("12h", description="Please select the valid lookback."))
-    leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. L1, L2, L3, L4, L5)."))
+    lookback: Lookback = Field(
+        Query(
+            "12h",
+            description="Please select the valid lookback: <br> `12h`: `12 hours | 1 Min timeframe` <br> `1d`: `1 day | 5 Min timeframe` <br> `3d`: `3 day | 5 Min timeframe` <br> `7d`: `7 day | 5 Min timeframe` <br> `1m`: `1 Month | 15 Min timeframe` <br> `3m`: `3 Months | 1 Hr timeframe` <br> `6m`: `6 Months | 4 Hr timeframe` <br> `1y`: `1 year | 1 Day timeframe` <br> `2y`: `2 year | 1 Day timeframe`",
+        )
+    )
+    leverage: str = Field(
+        Query(
+            "all",
+            description="Please enter the valid leverage: <br> `L1`: `Highest Leverage` <br> `L2`: `High Leverage` <br> `L3`: `Medium Leverage` <br> `L4`: `Low Leverage` <br> `L5`: `Lowest Leverage` <br> "
+            "Available Values: all, L1, L2, L3, L4, L5",
+        )
+    )
     ohlcgraph: OHLCGraph = Field(Query(..., description="Please select an exchange for the ohlcgraph."))
     scaling: Scaling = Field(Query("relative", description="Please enter valid scale, (e.g. relative, max)"))
     timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp the default will be the current time (e.g. 1661236020)."))

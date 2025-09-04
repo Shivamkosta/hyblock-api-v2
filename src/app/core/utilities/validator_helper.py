@@ -4,7 +4,7 @@ from typing import Any, TypeVar
 from fastapi import Depends, Request
 from pydantic import BaseModel
 
-from src.app.core.constants import DATA_LIMIT, DATA_LIMIT_DAYS, MARKET_TYPE, exchange_mapping
+from src.app.core.constants import DATA_LIMIT, DATA_LIMIT_DAYS, MARKET_TYPE, MARKET_TYPE_PERP_STABLE, exchange_mapping
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import (
@@ -21,15 +21,28 @@ def validate_exchange_and_coin(
     is_multi_exchange: bool,
 ) -> dict[str, Any]:
     exchange_list = params.exchange.split(",") if params.exchange else []
+    combined_market_types = {**MARKET_TYPE, **MARKET_TYPE_PERP_STABLE}
+
+    exchange_list = params.exchange.split(",") if params.exchange else []
+
     if not exchange_list:
+        # if hasattr(params, "marketTypes"):
+        #     market_type = MARKET_TYPE.get(params.marketTypes.value, {})
+        #     exchange_list = [exchange.strip() for exchange in exchange_coin_info if exchange in market_type]
+        #     if not exchange_list:
+        #         raise_http_exception(
+        #             status_code=422,
+        #             error_code="INVALID_INPUT",
+        #             message=f"No exchanges are available in the '{params.markettypes.value}' market for this indicator.",
+        #         )
         if hasattr(params, "marketTypes"):
-            market_type = MARKET_TYPE.get(params.marketTypes.value, {})
+            market_type = combined_market_types.get(params.marketTypes.value, {})
             exchange_list = [exchange.strip() for exchange in exchange_coin_info if exchange in market_type]
             if not exchange_list:
                 raise_http_exception(
                     status_code=422,
                     error_code="INVALID_INPUT",
-                    message=f"No exchanges are available in the '{params.markettypes.value}' market for this indicator.",
+                    message=(f"No exchanges are available in the '{params.marketTypes.value}' market for this indicator."),
                 )
         else:
             exchange_list = list(exchange_coin_info.keys())

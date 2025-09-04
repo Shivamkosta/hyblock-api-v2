@@ -11,7 +11,7 @@ min_depth = 1
 
 
 class LimitMarketOrderRequest(NormalizeModel, BaseRequestModel):
-    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
+    marketTypes: MarketType = Field(Query(MarketType.ALL.value, description='Please select the valid marketTypes (e.g. "all", "spot", "perpetuals").'))
     bucket: BucketSize = Field(
         Query(
             "all",
