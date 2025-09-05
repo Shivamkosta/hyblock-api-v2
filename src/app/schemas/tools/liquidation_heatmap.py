@@ -28,8 +28,8 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
         )
     )
     ohlcgraph: OHLCGraph = Field(Query(..., description="Please select an exchange for the ohlcgraph."))
-    scaling: Scaling = Field(Query("relative", description="Please enter valid scale, (e.g. relative, max)"))
-    timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp the default will be the current time (e.g. 1661236020)."))
+    scaling: Scaling = Field(Query("relative", description='Please enter valid scale, (e.g. "relative", "max")'))
+    timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp, the default will be the current time (e.g. 1751328000)."))
 
     @field_validator("leverage")
     def check_leverage(cls, value: str):
@@ -110,11 +110,11 @@ class LiquidationHeatmap(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "timestamp": 1755076980,
-                "size": 33.41666666666667,
-                "startingPrice": 149400,
-                "endingPrice": 149425,
-                "side": "short",
+                "timestamp": 1756711560,
+                "size": 37116941.87,
+                "startingPrice": 106775.0,
+                "endingPrice": 106800.0,
+                "side": "long",
             }
         }
     )
@@ -129,11 +129,11 @@ class LiquidationHeatmapResponse(BaseModel):
             "example": {
                 "data": [
                     {
-                        "timestamp": 1755076980,
-                        "size": 33.41666666666667,
-                        "startingPrice": 149400,
-                        "endingPrice": 149425,
-                        "side": "short",
+                        "timestamp": 1756711560,
+                        "size": 37116941.87,
+                        "startingPrice": 106775.0,
+                        "endingPrice": 106800.0,
+                        "side": "long",
                     }
                 ],
                 "metadata": {"exchanges": [exchange_mapping["binance"]]},

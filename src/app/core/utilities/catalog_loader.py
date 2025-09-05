@@ -24,10 +24,12 @@ class CatalogLoader:
             self._initialization_started = True
 
             self.cache_members = set()
+            self.cache_coin_symbol_map = {}
             self.cache_users = set()
             self.cache_trollbox_users = set()
             self.cache_endpoint_name = []  # Initialized as list in original code
             self.exchange_info_store = exchange_info_store
+            self.cache_coin_config = {}
 
             self._initial_load_event = asyncio.Event()
 
@@ -39,6 +41,7 @@ class CatalogLoader:
         try:
             # Gather all initial loading tasks to run them concurrently
             await asyncio.gather(
+                self.coin_config(),
                 self.wbtc_members_list(),
                 self.leaderboard_users_list(),
                 self.endpoint_name_list(),
@@ -53,6 +56,16 @@ class CatalogLoader:
         """Waits for the initial asynchronous data loading tasks to complete."""
         if hasattr(self, "_initial_load_event"):
             await self._initial_load_event.wait()
+
+    async def coin_config(self):
+        """Fetch and cache coin config for coin_details and oi_profile asynchronously."""
+        db = get_db_client()
+        collection = db[Database.SETTINGS.value]["products_coin_list"]
+        cursor = collection.aggregate([{"$match": {"$or": [{"_id": "coin_details"}, {"_id": "oiprofile"}]}}])
+        data = await cursor.to_list(length=None)
+        coin_data = {item["_id"]: item for item in data}
+        self.cache_coin_config = coin_data
+        return self.cache_coin_config
 
     async def wbtc_members_list(self):
         """Fetch and cache the WBTC members list asynchronously."""
@@ -131,7 +144,10 @@ class CatalogLoader:
             return {}
 
         coin_map_key = exchange_info.get("map_key")
-        db_client_coin_config = await db_client_coin_info.find_one({"_id": coin_map_key})
+        db_client_coin_config = self.cache_coin_config.get(coin_map_key)
+        if not db_client_coin_config:
+            db_client_coin_config = await db_client_coin_info.find_one({"_id": coin_map_key})
+            self.cache_coin_config[coin_map_key] = db_client_coin_config
 
         if not db_client_coin_config:
             self.cache[request_type] = {}
@@ -143,7 +159,15 @@ class CatalogLoader:
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
                 assets_data = db_client_coin_config.get(exchange_key_in_config, [])
-                catalog[exchange_key_in_config] = {entry["baseasset"].lower() for entry in assets_data if isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true")}
+                catalog[exchange_key_in_config] = set()
+                self.cache_coin_symbol_map[exchange_key_in_config] = {}
+
+                for entry in assets_data:
+                    if isinstance(entry, dict) and "baseasset" in entry and entry.get("mainchartlisting", "true"):
+                        baseasset = entry["baseasset"].lower()
+                        catalog[exchange_key_in_config].add(baseasset)
+                        self.cache_coin_symbol_map[exchange_key_in_config][baseasset] = entry.get("name", "").lower()
+
         elif coin_map_key == "oiprofile":
             for exchange in supported_exchanges:
                 exchange_key_in_config = exchange.lower().replace("_", "")
@@ -165,6 +189,11 @@ class CatalogLoader:
     def get_wbtc_members(cls):
         """Return cached WBTC members list."""
         return cls._instance.cache_members if cls._instance and hasattr(cls._instance, "cache_members") else set()
+
+    @classmethod
+    def get_coin_symbol_map(cls):
+        """Return cached coin symbol map."""
+        return cls._instance.cache_coin_symbol_map if cls._instance and hasattr(cls._instance, "cache_coin_symbol_map") else {}
 
     @classmethod
     def get_trollbox_users(cls):

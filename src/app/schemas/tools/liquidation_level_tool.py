@@ -33,9 +33,9 @@ class LiquidationLevelRequest(CoinExchangeModel):
             description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
         )
     )
-    leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. all, high, medium, low)."))
-    timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp. Default will be the current time."))
-    position: str = Field(Query("all", description="Please enter a valid position (e.g. all, long, short)."))
+    leverage: str = Field(Query("all", description='Please enter the valid leverage (e.g. "all", "high", "medium", "low") <br> Available values: "all", "high", "medium", "low".'))
+    timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp, default will be the current time. (e.g. 1751328000)"))
+    position: str = Field(Query("all", description='Please enter a valid position (e.g. "all", "long", "short"). <br> Available values: "all", "long", "short"'))
 
     @field_validator("leverage")
     def check_leverage(cls, value: str):

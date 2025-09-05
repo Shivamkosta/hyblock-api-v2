@@ -87,7 +87,7 @@ def validate_trollbox_leaderboard_req(user: str, path):
 
 def validate_endpoint_req(endpointName: str):
     if endpointName not in CatalogLoader.get_endpoint_names():
-        raise_http_exception(
+        raise raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
             message=f"Invalid endpoint name: '{endpointName}'.",

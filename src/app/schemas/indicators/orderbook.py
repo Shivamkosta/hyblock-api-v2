@@ -129,34 +129,30 @@ class CombinedBookResponse(BaseModel):
 
 class AsksIncreaseDecrease(BaseModel):
     openDate: int
-    asks_increase_decrease: float
+    asksIncreaseDecrease: float
 
-    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "asks_increase_decrease": 5048640.743506074}})
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "asksIncreaseDecrease": 5048640.743506074}})
 
 
 class AsksIncreaseDecreaseResponse(BaseModel):
     data: list[AsksIncreaseDecrease]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"openDate": 1695717720, "asks_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
-    )
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1695717720, "asksIncreaseDecrease": 5048640.743506074}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
 
 
 class BidsIncreaseDecrease(BaseModel):
     openDate: int
-    bids_increase_decrease: float
+    bidsIncreaseDecrease: float
 
-    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "bids_increase_decrease": 5048640.743506074}})
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "bidsIncreaseDecrease": 5048640.743506074}})
 
 
 class BidsIncreaseDecreaseResponse(BaseModel):
     data: list[BidsIncreaseDecrease]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"openDate": 1695717720, "bids_increase_decrease": 5048640.743506074}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
-    )
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1695717720, "bidsIncreaseDecrease": 5048640.743506074}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
 
 
 class BidAskSpread(BaseModel):
