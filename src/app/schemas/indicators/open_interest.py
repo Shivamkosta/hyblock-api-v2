@@ -2,22 +2,24 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
-from src.app.core.enums import Anchor
+from src.app.core.enums import Anchor, MaketTypePerpStable
 from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class OpenInterestRequest(NormalizeModel, BaseRequestModel):
+    marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
 
 class AnchoredOIDeltaRequest(BaseRequestModel):
+    marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
     anchor: Anchor = Field(
         Query(
-            default="1d",
-            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). If you do not enter any value the default will be `"1d"`.',
+            default=Anchor.ONE_DAY.value,
+            description='Please select the valid anchor period, If you do not select any value the default will be `"1d"`. <br> `1h`: `1 hour` <br> `4h`: `4 hours` <br> `1d`: `1 day`',
         )
     )
 

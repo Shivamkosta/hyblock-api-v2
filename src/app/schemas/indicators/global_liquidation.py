@@ -2,13 +2,14 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.app.core.constants import BUCKET, exchange_mapping
-from src.app.core.enums import BucketSize
+from src.app.core.enums import BucketSize, MaketTypePerpStable
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class LiquidationRequest(NormalizeModel, BaseRequestModel):
+    marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
     bucket: BucketSize = Field(
         Query(
             "all",

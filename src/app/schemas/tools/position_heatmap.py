@@ -22,7 +22,7 @@ class BaseHeatmapToolRequest(CoinExchangeModel, Generic[T]):
     )
     lookback: LookbackPositionHeatmap = Field(Query("12h", description="Please select the valid lookback."))
     graphType: T = Field(Query(..., description="Please select the valid graph type."))
-    timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp. If you do not enter any timestamp the default will be the current time (e.g. 1661236020)."))
+    timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp. If you do not enter any timestamp the default will be the current time (e.g. 1751328000)."))
 
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 

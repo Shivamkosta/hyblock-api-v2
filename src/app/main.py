@@ -15,8 +15,8 @@ from src.app.core.config import settings
 from src.app.core.database1 import get_db_client, shutdown_db_client, startup_db_client
 from src.app.core.enums import Database
 from src.app.core.middleware.auth import AuthMiddleware
-from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.middleware.burst_limiter import BurstLimitMiddleware
+from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.redis1 import shutdown_auth_redis_client, shutdown_redis_client, startup_redis_client
 from src.app.core.security import custom_openapi
 from src.app.core.utilities.catalog_loader import CatalogLoader
@@ -46,7 +46,8 @@ async def lifespan(app: FastAPI):
 desc = f"""
 [Base URL: {settings.base_url}]
 
-*Query params are case insensitive in all the APIs Endpoints.*
+*Query params are case insensitive in all the APIs Endpoints.*\n
+*Rate limit is 600 requests per minute and Burst limit is 10 requests.*
 """
 app = FastAPI(
     lifespan=lifespan,
