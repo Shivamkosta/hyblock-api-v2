@@ -1,11 +1,14 @@
-from pydantic import BaseModel, ConfigDict
+from fastapi import Query
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
+from src.app.core.enums import MaketTypePerpStable
 from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class TOCPRRequest(NormalizeModel, BaseRequestModel):
+    marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass

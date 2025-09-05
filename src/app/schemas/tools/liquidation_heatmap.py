@@ -24,7 +24,7 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
         Query(
             "all",
             description="Please enter the valid leverage: <br> `L1`: `Highest Leverage` <br> `L2`: `High Leverage` <br> `L3`: `Medium Leverage` <br> `L4`: `Low Leverage` <br> `L5`: `Lowest Leverage` <br> "
-            "Available Values: all, L1, L2, L3, L4, L5",
+            'Available values: "L1, L2, L3, L4, L5"',
         )
     )
     ohlcgraph: OHLCGraph = Field(Query(..., description="Please select an exchange for the ohlcgraph."))

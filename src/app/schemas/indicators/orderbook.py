@@ -14,7 +14,7 @@ class OBRequest(NormalizeModel, BaseRequestModel):
     depth: str = Field(
         Query(
             "0,5",
-            description='You can enter one or more depths separated by commas to add them together. For example, if you type `"1,2"`, it will calculate the sum as `1+2`',
+            description='You can enter one or more depths separated by commas to add them together. For example, if you type `"1,2"`, it will calculate the sum as `1+2` <br> `quote`: `quoteLevel` <br> `1`: `depth1` <br> `2`: `depth2` <br> `5`: `depth5` <br> `10`: `depth10` <br> `20`: `depth20` <br> `full`: `fullbook` <br> Available values: quote, 1, 2, 5, 10, 20, fullbook',
         )
     )
     marketTypes: MarketType = Field(

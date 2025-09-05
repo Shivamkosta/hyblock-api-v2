@@ -2,16 +2,17 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
-from src.app.core.enums import AggregationType
+from src.app.core.enums import AggregationType, MaketTypePerpStable
 from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class FundingRateRequest(NormalizeModel, BaseRequestModel):
+    marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
     aggregationType: AggregationType = Field(
         Query(
             "sum",
-            description="Please select the aggregationType By Default Sum (e.g. Sum,Average).",
+            description='Please select the aggregationType, By Default: "sum" (e.g. "sum", "average" ).',
         )
     )
 

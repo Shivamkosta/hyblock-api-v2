@@ -20,29 +20,19 @@ def validate_exchange_and_coin(
     exchange_coin_info: dict[str, Any],
     is_multi_exchange: bool,
 ) -> dict[str, Any]:
-    exchange_list = params.exchange.split(",") if params.exchange else []
     combined_market_types = {**MARKET_TYPE, **MARKET_TYPE_PERP_STABLE}
 
     exchange_list = params.exchange.split(",") if params.exchange else []
 
     if not exchange_list:
-        # if hasattr(params, "marketTypes"):
-        #     market_type = MARKET_TYPE.get(params.marketTypes.value, {})
-        #     exchange_list = [exchange.strip() for exchange in exchange_coin_info if exchange in market_type]
-        #     if not exchange_list:
-        #         raise_http_exception(
-        #             status_code=422,
-        #             error_code="INVALID_INPUT",
-        #             message=f"No exchanges are available in the '{params.markettypes.value}' market for this indicator.",
-        #         )
         if hasattr(params, "marketTypes"):
             market_type = combined_market_types.get(params.marketTypes.value, {})
             exchange_list = [exchange.strip() for exchange in exchange_coin_info if exchange in market_type]
             if not exchange_list:
-                raise_http_exception(
+                raise raise_http_exception(
                     status_code=422,
                     error_code="INVALID_INPUT",
-                    message=(f"No exchanges are available in the '{params.marketTypes.value}' market for this indicator."),
+                    message=f"No exchanges are available in the '{params.marketTypes.value}' market for this indicator.",
                 )
         else:
             exchange_list = list(exchange_coin_info.keys())
@@ -95,12 +85,12 @@ def validate_trollbox_leaderboard_req(user: str, path):
         )
 
 
-def validate_endpoint_req(endpoint_name: str):
-    if endpoint_name not in CatalogLoader.get_endpoint_names():
+def validate_endpoint_req(endpointName: str):
+    if endpointName not in CatalogLoader.get_endpoint_names():
         raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
-            message=f"Invalid endpoint name: '{endpoint_name}'.",
+            message=f"Invalid endpoint name: '{endpointName}'.",
         )
 
 
@@ -121,12 +111,12 @@ def validate_date_range(params: BaseModel, interval_name: str) -> None:
 def validate_market_types(params: BaseModel, exchange_list: list[str]) -> None:
     if hasattr(params, "marketTypes"):
         for exchange in exchange_list:
-            if exchange not in MARKET_TYPE[params.marketTypes.value]:
+            if exchange not in MARKET_TYPE.get(params.marketTypes.value, set()) and exchange not in MARKET_TYPE_PERP_STABLE.get(params.marketTypes.value, set()):
                 exchange = exchange_mapping.get(exchange, exchange)
                 raise_http_exception(
                     status_code=422,
                     error_code="INVALID_INPUT",
-                    message=f"{exchange} is not a valid exchange in the {params.marketTypes.value} marketTypes.",
+                    message=(f"{exchange} is not a valid exchange in the {params.marketTypes.value} marketTypes."),
                 )
         params.marketTypes = params.marketTypes.value
 
@@ -151,8 +141,8 @@ def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:
         validate_wbtc_req(params.member)
     if hasattr(params, "user"):
         validate_trollbox_leaderboard_req(params.user, request.scope["path"])
-    if hasattr(params, "endpoint_name"):
-        validate_endpoint_req(params.endpoint_name)
+    if hasattr(params, "endpointName"):
+        validate_endpoint_req(params.endpointName)
 
     api_name = request.url.path.strip("/").split("/")[1]
     exchange_coin_info = CatalogLoader.get_catalog(api_name)

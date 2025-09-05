@@ -119,9 +119,9 @@ class Bucket(int, Enum):
 
 
 class Anchor(CaseInsensitiveStrEnum):
-    ONE_DAY = "1d"
     ONE_HOUR = "1h"
     FOUR_HOUR = "4h"
+    ONE_DAY = "1d"
 
 
 class MarketType(CaseInsensitiveStrEnum):
