@@ -189,7 +189,7 @@ def find_level_intersecting_candle_index(trade_data, next_greater_index, level_t
     if level_type == "sv":
         vol_type = "sellVolume"
         side = "short"
-    precision = len(str(trade_data["close"][0]).split(".")[1]) if "close" in trade_data and trade_data["close"] else 0
+    precision = len(str(next((x for x in trade_data.get("close", []) if x is not None), 0)).split(".")[1]) if trade_data.get("close") else 0
 
     # Define a comparator function based on 'type' to check for intersection
     def comparator(value, traversed_index):
