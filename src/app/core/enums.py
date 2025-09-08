@@ -251,16 +251,16 @@ class TradeType(CaseInsensitiveStrEnum):
 
 
 class Leverage(CaseInsensitiveStrEnum):
-    All = "All"
-    LOW = "Low"
-    MEDIUM = "Medium"
-    HIGH = "High"
+    All = "all"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
 
 
 class Position(CaseInsensitiveStrEnum):
-    ALL = "All"
-    LONG = "Long"
-    SHORT = "Short"
+    ALL = "all"
+    LONG = "long"
+    SHORT = "short"
 
 
 class Tier(CaseInsensitiveStrEnum):

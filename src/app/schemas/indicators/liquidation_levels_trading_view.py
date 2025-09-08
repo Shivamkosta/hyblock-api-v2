@@ -48,17 +48,17 @@ class LiquidationLevelsTVRequest(CoinExchangeModel):
             default=..., description="Please enter the valid exchange, you can enter single exchange. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint."
         )
     )
-    timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp. Default will be the current time."))
+    timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp, the default will be the current time (e.g. 1751328000)."))
     leverage: Leverage = Field(
         Query(
             default=Leverage.All.value,
-            description="The leverage level(s) for the liquidation levels. Multiple values can be entered as a comma-separated list.",
+            description="The leverage level(s) for the liquidation levels.",
         )
     )
     position: Position = Field(
         Query(
             default=Position.ALL.value,
-            description="The position type for the liquidation levels. Only a single value is allowed.",
+            description="The position type for the liquidation levels, only a single value is allowed.",
         )
     )
     tier: Tier = Field(

@@ -46,8 +46,8 @@ class OBRequest(NormalizeModel, BaseRequestModel):
 class BidAskSpreadRequest(NormalizeModel, BaseRequestModel):
     marketTypes: MarketType = Field(
         Query(
-            "all",
-            description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals).",
+            MarketType.ALL.value,
+            description='Please select the valid marketTypes (e.g. "all", "spot", "perpetuals").',
         )
     )
 

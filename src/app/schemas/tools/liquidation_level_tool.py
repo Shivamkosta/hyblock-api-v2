@@ -7,6 +7,7 @@ from pydantic_core.core_schema import ValidationInfo
 
 from src.app.controllers.tools.liq_level_tool.utils.util import date_floor
 from src.app.core.constants import LIQ_LEVERAGE, POSITION, exchange_mapping
+from src.app.core.enums import Leverage, Position
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -33,9 +34,19 @@ class LiquidationLevelRequest(CoinExchangeModel):
             description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
         )
     )
-    leverage: str = Field(Query("all", description='Please enter the valid leverage (e.g. "all", "high", "medium", "low") <br> Available values: "all", "high", "medium", "low".'))
+    leverage: Leverage = Field(
+        Query(
+            default=Leverage.All.value,
+            description="The leverage level(s) for the liquidation levels.",
+        )
+    )
     timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp, default will be the current time. (e.g. 1751328000)"))
-    position: str = Field(Query("all", description='Please enter a valid position (e.g. "all", "long", "short"). <br> Available values: "all", "long", "short"'))
+    position: Position = Field(
+        Query(
+            default=Position.ALL.value,
+            description="The position type for the liquidation levels, only a single value is allowed.",
+        )
+    )
 
     @field_validator("leverage")
     def check_leverage(cls, value: str):
