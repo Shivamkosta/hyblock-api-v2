@@ -16,7 +16,7 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 class LiquidationHeatmapRequest(CoinExchangeModel):
     lookback: Lookback = Field(
         Query(
-            "12h",
+            Lookback.TWELVE_HOUR.value,
             description="Please select the valid lookback: <br> `12h`: `12 hours | 1 Min timeframe` <br> `1d`: `1 day | 5 Min timeframe` <br> `3d`: `3 day | 5 Min timeframe` <br> `7d`: `7 day | 5 Min timeframe` <br> `1m`: `1 Month | 15 Min timeframe` <br> `3m`: `3 Months | 1 Hr timeframe` <br> `6m`: `6 Months | 4 Hr timeframe` <br> `1y`: `1 year | 1 Day timeframe` <br> `2y`: `2 year | 1 Day timeframe`",
         )
     )

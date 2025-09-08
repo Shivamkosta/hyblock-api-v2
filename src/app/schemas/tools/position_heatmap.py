@@ -4,7 +4,7 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
-from src.app.core.enums import GraphTypePositionHeatmap, LookbackPositionHeatmap
+from src.app.core.enums import GraphTypePositionHeatmap, Lookback
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
@@ -20,7 +20,12 @@ class BaseHeatmapToolRequest(CoinExchangeModel, Generic[T]):
             description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
         )
     )
-    lookback: LookbackPositionHeatmap = Field(Query("12h", description="Please select the valid lookback."))
+    lookback: Lookback = Field(
+        Query(
+            Lookback.TWELVE_HOUR.value,
+            description="Please select the valid lookback: <br> `12h`: `12 hours | 1 Min timeframe` <br> `1d`: `1 day | 5 Min timeframe` <br> `3d`: `3 day | 5 Min timeframe` <br> `7d`: `7 day | 5 Min timeframe` <br> `1m`: `1 Month | 15 Min timeframe` <br> `3m`: `3 Months | 1 Hr timeframe` <br> `6m`: `6 Months | 4 Hr timeframe` <br> `1y`: `1 year | 1 Day timeframe` <br> `2y`: `2 year | 1 Day timeframe`",
+        )
+    )
     graphType: T = Field(Query(..., description="Please select the valid graph type."))
     timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp. If you do not enter any timestamp the default will be the current time (e.g. 1751328000)."))
 
