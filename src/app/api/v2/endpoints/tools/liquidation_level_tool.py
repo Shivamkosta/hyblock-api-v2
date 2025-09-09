@@ -27,8 +27,8 @@ async def liquidation_levels_handler(
 ):
     try:
         return await get_data(request, params, background_tasks, resources)
-    except HTTPException:
-        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+    except HTTPException as e:
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message=f"{e}")
 
 
 cumulative_liq_level_router = APIRouter()
@@ -50,5 +50,5 @@ async def cumulative_liq_level_handler(
 ):
     try:
         return await get_data(request, params, background_tasks, resources)
-    except HTTPException:
-        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+    except HTTPException as e:
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message=f"{e}")
