@@ -27,7 +27,7 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
             'Available values: "L1, L2, L3, L4, L5"',
         )
     )
-    ohlcgraph: OHLCGraph = Field(Query(..., description="Please select an exchange for the ohlcgraph."))
+    ohlcgraph: OHLCGraph = Field(Query(OHLCGraph.BINANCE.value, description="Please select an exchange for the ohlcgraph."))
     scaling: Scaling = Field(Query("relative", description='Please enter valid scale, (e.g. "relative", "max")'))
     timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp, the default will be the current time (e.g. 1751328000)."))
 

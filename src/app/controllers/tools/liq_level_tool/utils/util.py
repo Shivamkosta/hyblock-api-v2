@@ -182,6 +182,10 @@ def calculate(trade_data, args, result, path):
         find_level_intersecting_candle_index(trade_data, next_greater_index, "lv", result, args, path)
 
 
+def get_decimal_length(value):
+    return len(str(value).split(".")[1]) if "." in str(value) else 0
+
+
 def find_level_intersecting_candle_index(trade_data, next_greater_index, level_type, result, args, path):
     trade_len = len(trade_data["close"])
     vol_type = "buyVolume"
@@ -189,9 +193,17 @@ def find_level_intersecting_candle_index(trade_data, next_greater_index, level_t
     if level_type == "sv":
         vol_type = "sellVolume"
         side = "short"
-    precision = len(str(next((x for x in trade_data.get("close", []) if x is not None), 0)).split(".")[1]) if trade_data.get("close") else 0
 
-    # Define a comparator function based on 'type' to check for intersection
+    precision = 1
+    for i in range(trade_len):
+        precision = max(
+            precision,
+            get_decimal_length(trade_data["low"][i]),
+            get_decimal_length(trade_data["high"][i]),
+            get_decimal_length(trade_data["open"][i]),
+            get_decimal_length(trade_data["close"][i]),
+        )
+
     def comparator(value, traversed_index):
         if level_type == "sv":
             return value > trade_data["high"][traversed_index]
@@ -229,6 +241,8 @@ def find_level_intersecting_candle_index(trade_data, next_greater_index, level_t
                         break
                 else:
                     break
+
+    return result
 
 
 def find_candle_intersecting_candle_index(trade_data, next_greater_index, candle_type):
