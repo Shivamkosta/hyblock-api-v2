@@ -27,7 +27,7 @@ INDICATOR = Indicators.GLB_CVD.value
 def _compute_volume_delta(entry: dict[str, Any]):
     """Computes the volume delta from a data entry."""
     delta = entry.get("buyVolume", 0) - entry.get("sellVolume", 0)
-    return {"cumulativeDelta": delta}
+    return {"volumeDelta": delta}
 
 
 async def _fetch_data_from_redis(params, common_args, resources: Resources):
@@ -72,7 +72,7 @@ def _handle_anchored_cvd_calculation(aggregated_data: list[dict[str, Any]], para
         aggregated_data,
         anchor_period=params.anchor,
         compute_delta_fn=lambda entry, _: _compute_volume_delta(entry),
-        output_keys=["cumulativeDelta"],
+        output_keys=["volumeDelta"],
         remove_keys=["buyVolume", "sellVolume"],
     )
     # Find the index of the first entry at or after the open_time
@@ -99,8 +99,7 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
     common_args["aggregation_fields"] = aggregation_fields
     open_time = common_args.get("startTime", 0)
     request_path = request.scope["path"]
-
-    if request_path == "/v2/anchoredCVD":
+    if request_path == "/v2/anchoredCVD" or (request_path == "/v2/volumeDelta" and params.anchor.value != "None"):
         period_seconds = ANCHOR_SECONDS.get(params.anchor, 3600)  # Default to 1 hour
         last_anchor_time = open_time - (open_time % period_seconds)
         common_args["startTime"] = last_anchor_time
@@ -120,8 +119,11 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
 
     # --- Path-specific Calculations ---
     if request_path == "/v2/volumeDelta":
-        for data_point in aggregated_data:
-            data_point["volumeDelta"] = data_point.pop("buyVolume", 0) - data_point.pop("sellVolume", 0)
+        if params.anchor.value == "None":
+            for data_point in aggregated_data:
+                data_point["volumeDelta"] = data_point.pop("buyVolume", 0) - data_point.pop("sellVolume", 0)
+        else:
+            aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
     elif request_path == "/v2/anchoredCVD":
         aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
 
