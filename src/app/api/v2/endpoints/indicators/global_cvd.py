@@ -6,7 +6,7 @@ from src.app.controllers.indicators.global_cvd import get_data
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.indicators.cvd import AnchoredCvdRequest, AnchoredCVDResponse, BuyVolumeResponse, SellVolumeResponse, VolumeDeltaResponse, VolumeRequest
+from src.app.schemas.indicators.cvd import AnchoredCvdRequest, AnchoredCVDResponse, BuyVolumeResponse, SellVolumeResponse, VolumeDeltaRequest, VolumeDeltaResponse, VolumeRequest
 
 buy_volume_router = APIRouter()
 
@@ -69,7 +69,7 @@ async def volume_delta_handler(
     resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
-    params: VolumeRequest = Depends(get_validator(VolumeRequest, is_multi_exchange=True)),
+    params: VolumeDeltaRequest = Depends(get_validator(VolumeDeltaRequest, is_multi_exchange=True)),
 ):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"], resources=resources)
