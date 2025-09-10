@@ -46,7 +46,34 @@ class LimitMarketOrder(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}})
 
 
-class LimitMarketOrderResponse(BaseModel):
+class LimitOrderCountResponse(BaseModel):
+    data: list[LimitMarketOrder]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )
+
+
+class MarketOrderCountResponse(BaseModel):
+    data: list[LimitMarketOrder]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )
+
+
+class LimitOrderAverageSizeResponse(BaseModel):
+    data: list[LimitMarketOrder]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1676286000, "buy": 530, "sell": 535, "total": 1065, "delta": -5}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )
+
+
+class MarketOrderAverageSizeResponse(BaseModel):
     data: list[LimitMarketOrder]
     metadata: MetaDataExchanges
 

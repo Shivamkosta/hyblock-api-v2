@@ -225,13 +225,20 @@ def find_level_intersecting_candle_index(trade_data, next_greater_index, level_t
                         if comparator(value, traversed_index):
                             size = abs(trade_data[vol_type][trade_data[level_type][index]["i"]])
                             if path == "/v2/liquidationLevels":
+                                leverage_value = args["leverage"][i]
+                                leverage_map = {
+                                    "100": "high",
+                                    "50": "medium",
+                                    "25": "low",
+                                }
+                                leverage_label = leverage_map.get(leverage_value, str(leverage_value))
                                 result.append(
                                     {
                                         "timestamp": timestamp,
                                         "creationDate": creation_date,
                                         "size": size,
                                         "price": round(value, precision + 1),
-                                        "leverage": args["leverage"][i],
+                                        "leverage": leverage_label,
                                         "side": side,
                                         "openDuration": int(get_level_duration(creation_date, timestamp)),
                                     }

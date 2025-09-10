@@ -41,10 +41,10 @@ class PreviousDayLevelResponse(BaseModel):
 
 class PreviousMonthLevel(BaseModel):
     openDate: int
-    pdOpen: float
-    pdHigh: float
-    pdLow: float
-    pdEq: float
+    pmOpen: float
+    pmHigh: float
+    pmLow: float
+    pmEq: float
     closeDate: int
 
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1749513600, "pmOpen": 29075.9, "pmHigh": 29274.5, "pmLow": 28682.3, "pmEq": 28978.4, "closeDate": 1750032000}})
@@ -66,10 +66,10 @@ class PreviousMonthLevelResponse(BaseModel):
 
 class PreviousWeekLevel(BaseModel):
     openDate: int
-    pdOpen: float
-    pdHigh: float
-    pdLow: float
-    pdEq: float
+    pwOpen: float
+    pwHigh: float
+    pwLow: float
+    pwEq: float
     closeDate: int
 
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1749513600, "pwOpen": 29075.9, "pwHigh": 29274.5, "pwLow": 28682.3, "pwEq": 28978.4, "closeDate": 1750032000}})
