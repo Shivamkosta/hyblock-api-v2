@@ -1,6 +1,7 @@
 import json
 
 from fastapi.openapi.utils import get_openapi
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from src.app.core.config import settings
@@ -115,6 +116,12 @@ def custom_openapi(app):
                 if methods.get("get", {}).get("parameters")[index]["schema"].get("default") is not None:
                     methods.get("get", {}).get("parameters")[index]["schema"]["default"] = exchanges
 
+                schemaKey = f"{split_path[1]}Response"
+                schemaKey = f"{schemaKey[0].upper()}{schemaKey[1:]}"
+                currentMetaData = openapi_schema["components"].get("schemas", {}).get(schemaKey, {}).get("example", {}).get("metadata", None)
+                if currentMetaData and "exchanges" in currentMetaData and methods.get("get", {}).get("parameters")[index]["schema"].get("default") is not None:
+                    currentMetaData["exchanges"] = [item.strip() for item in exchanges.split(",")]
+
         for method in methods:
             method_data = openapi_schema["paths"][path][method]
             if "responses" in method_data:
@@ -128,7 +135,6 @@ def custom_openapi(app):
                         if param.get("required") != True and "anyOf" in schema:
                             filtered_con = [item for item in schema["anyOf"] if item.get("type") != "null"]
                             schema["anyOf"] = filtered_con
-
     """
       Moves all schemas from components.schemas to internal_schemas,
       updates all $ref paths from "#/components/schemas" to "#/internal_schemas",
@@ -142,6 +148,7 @@ def custom_openapi(app):
 
     all_schemas = openapi_schema["components"]["schemas"]
     response_schemas = {k: v for k, v in all_schemas.items() if k.endswith("Response") and k != "ErrorResponse"}
+
     openapi_schema["components"]["schemas"] = response_schemas
 
     app.openapi_schema = openapi_schema
@@ -152,3 +159,28 @@ def custom_openapi(app):
         .replace("{site_url}", settings.base_url.replace("api.", "").replace("/v2", ""))
     )
     return openapi_schema
+
+
+def get_custom_redoc_ui_html(openapi_url: str, title: str, redoc_favicon_url: str) -> HTMLResponse:
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>{title}</title>
+        <link rel="icon" href="{redoc_favicon_url}"/>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style> body {{ margin: 0; padding: 0; }} </style>
+      </head>
+      <body>
+        <redoc></redoc>
+        <script src="https://cdn.jsdelivr.net/npm/redoc@2/bundles/redoc.standalone.js"></script>
+        <script>
+          Redoc.init("{openapi_url}", {{
+            jsonSampleExpandLevel: "all",
+          }}, document.querySelector("redoc"));
+        </script>
+      </body>
+    </html>
+    """
+    return HTMLResponse(content=html)

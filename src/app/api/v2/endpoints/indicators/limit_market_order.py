@@ -6,35 +6,35 @@ from src.app.controllers.indicators.limit_market_order import get_data
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.indicators.limit_market_order import LimitMarketOrderRequest, LimitMarketOrderResponse
+from src.app.schemas.indicators.limit_market_order import LimitMarketOrderRequest, LimitOrderAverageSizeResponse, LimitOrderCountResponse, MarketOrderAverageSizeResponse, MarketOrderCountResponse
 
 # Define route metadata to avoid repetition
 route_configs = [
     (
         "market_order_count",
         "Market Order Count",
-        LimitMarketOrderResponse,
+        MarketOrderCountResponse,
         ["buyMarketCount", "sellMarketCount"],
         "This indicator measures the count (number) of market orders executed for a specific ticker within a set time period, providing insights into aggressive buying or selling pressure.",
     ),
     (
         "market_order_avg_size",
         "Market Order Average Size",
-        LimitMarketOrderResponse,
+        MarketOrderAverageSizeResponse,
         ["buySizeUSD", "sellSizeUSD", "buyMarketCount", "sellMarketCount"],
         "This metric calculates the average size of market orders for a given ticker over a specified time period or candle, providing insight into typical market order size during that interval.",
     ),
     (
         "limit_order_count",
         "Limit Order Count",
-        LimitMarketOrderResponse,
+        LimitOrderCountResponse,
         ["buyLimitCount", "sellLimitCount"],
         "This indicator measures the count (number) of limit orders executed for a specific ticker within a set time period, providing insights into passive buying or selling pressure.",
     ),
     (
         "limit_order_avg_size",
         "Limit Order Average Size",
-        LimitMarketOrderResponse,
+        LimitOrderAverageSizeResponse,
         ["buySizeUSD", "sellSizeUSD", "buyLimitCount", "sellLimitCount"],
         "This metric calculates the average size of limit orders for a given ticker over a specified time period or candle, providing insight into typical limit order size during that interval.",
     ),

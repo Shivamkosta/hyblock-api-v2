@@ -67,13 +67,21 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         if request.scope["path"] == "/v2/pdLevels":
             shifted_db_datas = [[{**item, "openDate": item["openDate"] + 86400} for item in inner_list] for inner_list in merged_data]
             merged_data = shifted_db_datas
-        if request.scope["path"] == "/v2/pwLevels":
-            for idx, item in enumerate(merged_data[0]):
-                merged_data[0][idx]["closeDate"] = item["openDate"] + 604800
-        if request.scope["path"] == "/v2/pmLevels":
-            for idx, item in enumerate(merged_data[0]):
-                merged_data[0][idx]["closeDate"] = add_a_month(item["openDate"])
 
+        if request.scope["path"] in ("/v2/pwLevels", "/v2/pmLevels"):
+            path = request.scope["path"]
+            key_prefix = "pw" if path == "/v2/pwLevels" else "pm"
+            for item in merged_data[0]:
+                item[f"{key_prefix}Open"] = item.get("pdOpen")
+                item[f"{key_prefix}High"] = item.get("pdHigh")
+                item[f"{key_prefix}Low"] = item.get("pdLow")
+                item[f"{key_prefix}Eq"] = item.get("pdEq")
+                item["openDate"] = item.get("openDate")
+
+                if path == "/v2/pwLevels":
+                    item["closeDate"] = item.get("openDate", 0) + 604800
+                else:
+                    item["closeDate"] = add_a_month(item.get("openDate"))
         background_tasks.add_task(logger, request, params, 200)
         return sanitize_json_response(merged_data[0], args)
 

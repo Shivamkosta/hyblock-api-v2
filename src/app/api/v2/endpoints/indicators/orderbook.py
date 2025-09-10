@@ -13,7 +13,7 @@ from src.app.schemas.indicators.orderbook import (
     BidAskRatioResponse,
     BidAskResponse,
     BidAskSpreadRequest,
-    BidAskSpreadResponse,
+    BidsAskSpreadResponse,
     BidsIncreaseDecreaseResponse,
     CombinedBookResponse,
     OBRequest,
@@ -117,7 +117,7 @@ bid_ask_spread_router = APIRouter()
 @bid_ask_spread_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=BidAskSpreadResponse,
+    response_model=BidsAskSpreadResponse,
     summary="Bids Ask Spread",
     description="The bid-ask spread represents the difference between the best bid (highest price a buyer is willing to pay) and the best ask (lowest price a seller is willing to accept). Tracking the spread provides insights into market liquidity, trading costs, and potential slippage. A narrower spread typically signals higher liquidity and lower transaction costs, while a wider spread can indicate lower liquidity or heightened volatility.",
     response_description="Request was successful",

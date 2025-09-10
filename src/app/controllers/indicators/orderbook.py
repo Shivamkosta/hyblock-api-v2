@@ -68,6 +68,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     # Merge redis and db data
     merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
     agg_data = aggregate_orderbook(request, merged_data, outer_keys, args)
+    if not agg_data:
+        return sanitize_json_response([], args, False)
 
     if request.scope["path"] == "/v2/bidAskRatio":
         for idx, data in enumerate(agg_data):
@@ -103,9 +105,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         for data in agg_data:
             current_ask = data["ask"]
             if current_ask == 0:
-                data["asks_increase_decrease"] = prev_ask
+                data["asksIncreaseDecrease"] = prev_ask
             else:
-                data["asks_increase_decrease"] = current_ask - prev_ask
+                data["asksIncreaseDecrease"] = current_ask - prev_ask
             prev_ask = current_ask
         for data in agg_data:
             del data["ask"], data["bid"]
@@ -116,9 +118,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         for data in agg_data:
             current_ask = data["bid"]
             if current_ask == 0:
-                data["bids_increase_decrease"] = prev_ask
+                data["bidsIncreaseDecrease"] = prev_ask
             else:
-                data["bids_increase_decrease"] = current_ask - prev_ask
+                data["bidsIncreaseDecrease"] = current_ask - prev_ask
             prev_ask = current_ask
         for data in agg_data:
             del data["ask"], data["bid"]

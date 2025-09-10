@@ -131,6 +131,12 @@ class MarketType(CaseInsensitiveStrEnum):
     PERPETUALS = "perpetuals"
 
 
+class MaketTypePerpStable(CaseInsensitiveStrEnum):
+    ALL = "all"
+    PERP_STABLE = "perp_stable"
+    PERP_COIN = "perp_coin"
+
+
 class BucketSize(CaseInsensitiveStrEnum):
     ALL = "all"
     BUCKET_1 = "1"
@@ -246,16 +252,16 @@ class TradeType(CaseInsensitiveStrEnum):
 
 
 class Leverage(CaseInsensitiveStrEnum):
-    All = "All"
-    LOW = "Low"
-    MEDIUM = "Medium"
-    HIGH = "High"
+    All = "all"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
 
 
 class Position(CaseInsensitiveStrEnum):
-    ALL = "All"
-    LONG = "Long"
-    SHORT = "Short"
+    ALL = "all"
+    LONG = "long"
+    SHORT = "short"
 
 
 class Tier(CaseInsensitiveStrEnum):

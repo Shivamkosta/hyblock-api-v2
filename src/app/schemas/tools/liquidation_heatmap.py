@@ -14,11 +14,49 @@ from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class LiquidationHeatmapRequest(CoinExchangeModel):
-    lookback: Lookback = Field(Query("12h", description="Please select the valid lookback."))
-    leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. L1, L2, L3, L4, L5)."))
-    ohlcgraph: OHLCGraph = Field(Query(..., description="Please select an exchange for the ohlcgraph."))
-    scaling: Scaling = Field(Query("relative", description="Please enter valid scale, (e.g. relative, max)"))
-    timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp the default will be the current time (e.g. 1661236020)."))
+    lookback: Lookback = Field(
+        Query(
+            Lookback.TWELVE_HOUR.value,
+            description="Please select the valid lookback: <br> `12h`: `12 hours | 1 Min timeframe` <br> `1d`: `1 day | 5 Min timeframe` <br> `3d`: `3 day | 5 Min timeframe` <br> `7d`: `7 day | 5 Min timeframe` <br> `1m`: `1 Month | 15 Min timeframe` <br> `3m`: `3 Months | 1 Hr timeframe` <br> `6m`: `6 Months | 4 Hr timeframe` <br> `1y`: `1 year | 1 Day timeframe` <br> `2y`: `2 year | 1 Day timeframe`",
+        )
+    )
+    leverage: str = Field(
+        Query(
+            "all",
+            description="Please enter the valid leverage: <br> `L1`: `Highest Leverage` <br> `L2`: `High Leverage` <br> `L3`: `Medium Leverage` <br> `L4`: `Low Leverage` <br> `L5`: `Lowest Leverage` <br> `all`: `L1,L2,L3,L4,L5` <br>"
+            'Available values: "L1, L2, L3, L4, L5"',
+        )
+    )
+    ohlcgraph: OHLCGraph = Field(Query(OHLCGraph.BINANCE.value, description="Please select an exchange for the ohlcgraph."))
+    scaling: Scaling = Field(Query("relative", description='Please enter valid scale, (e.g. "relative", "max")'))
+    timestamp: Optional[int] = Field(Query(None, description="Please enter the valid timestamp.If you do not enter any timestamp, the default will be the current time (e.g. 1751328000)."))
+
+    @field_validator("ohlcgraph")
+    def check_ohlcgraph(cls, value: str, values):
+        value = value.strip() if value else value
+        exchange_list = [ex.strip().lower() for ex in value.split(",") if ex.strip()]
+        raw_exchange = values.data.get("exchange", "")
+        exchanges = [ex.strip().lower() for ex in raw_exchange.split(",") if ex.strip()]
+        if not exchanges:
+            exchanges = ["binance", "bitmex", "bybit"]
+
+        ohlc_exch = get_exchange_alias(exchange_list[0])
+        if not ohlc_exch:
+            raise raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message="Invalid ohlcgraph exchange provided.",
+            )
+
+        if ohlc_exch not in exchanges:
+            raise raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message="ohlcgraph and exchange must be same.",
+            )
+
+        value = exchange_mapping.get(ohlc_exch, ohlc_exch)
+        return value.lower()
 
     @field_validator("leverage")
     def check_leverage(cls, value: str):
@@ -60,30 +98,6 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
 
         return value
 
-    @field_validator("ohlcgraph")
-    def check_ohlcgraph(cls, value: str, values):
-        value = value.strip() if value else value
-        exchange_list = [ex.strip().lower() for ex in value.split(",")]
-        exchanges = [ex.strip().lower() for ex in values.data["exchange"].split(",")]
-        ohlc_exch = get_exchange_alias(value)
-        if ohlc_exch not in exchanges:
-            return raise_http_exception(
-                status_code=422,
-                error_code="INVALID_INPUT",
-                message="ohlcgraph and exchange must be same.",
-            )
-
-        if len(set(exchange_list)) != len(exchange_list):
-            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Duplicate exchange is not allowed")
-        if len(exchange_list) > 1:
-            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Multiple exchanges are not allowed")
-
-        value = exchange_mapping.get(value, value)
-        if value in (None, ""):
-            return exchanges[0]
-
-        return value.lower()
-
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
@@ -99,11 +113,11 @@ class LiquidationHeatmap(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "timestamp": 1755076980,
-                "size": 33.41666666666667,
-                "startingPrice": 149400,
-                "endingPrice": 149425,
-                "side": "short",
+                "timestamp": 1756711560,
+                "size": 37116941.87,
+                "startingPrice": 106775.0,
+                "endingPrice": 106800.0,
+                "side": "long",
             }
         }
     )
@@ -118,11 +132,11 @@ class LiquidationHeatmapResponse(BaseModel):
             "example": {
                 "data": [
                     {
-                        "timestamp": 1755076980,
-                        "size": 33.41666666666667,
-                        "startingPrice": 149400,
-                        "endingPrice": 149425,
-                        "side": "short",
+                        "timestamp": 1756711560,
+                        "size": 37116941.87,
+                        "startingPrice": 106775.0,
+                        "endingPrice": 106800.0,
+                        "side": "long",
                     }
                 ],
                 "metadata": {"exchanges": [exchange_mapping["binance"]]},

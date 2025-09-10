@@ -28,7 +28,7 @@ class BvolDvol(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695892500, "open": 39.83476124, "low": 39.88290896, "high": 39.83478107, "close": 39.88290896}})
 
 
-class BvolDvolResponse(BaseModel):
+class BvolResponse(BaseModel):
     data: list[BvolDvol]
     metadata: MetaDataExchanges
 
@@ -37,6 +37,20 @@ class BvolDvolResponse(BaseModel):
             "example": {
                 "data": [{"openDate": 1695892500, "open": 39.83476124, "low": 39.88290896, "high": 39.83478107, "close": 39.88290896}],
                 "metadata": {"exchanges": [exchange_mapping["binance"]]},
+            }
+        }
+    )
+
+
+class DvolResponse(BaseModel):
+    data: list[BvolDvol]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "data": [{"openDate": 1695892500, "open": 39.83476124, "low": 39.88290896, "high": 39.83478107, "close": 39.88290896}],
+                "metadata": {"exchanges": [exchange_mapping["deribit"]]},
             }
         }
     )

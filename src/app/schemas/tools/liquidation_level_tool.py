@@ -7,6 +7,7 @@ from pydantic_core.core_schema import ValidationInfo
 
 from src.app.controllers.tools.liq_level_tool.utils.util import date_floor
 from src.app.core.constants import LIQ_LEVERAGE, POSITION, exchange_mapping
+from src.app.core.enums import Leverage, Position
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.schemas.common.base_request import CoinExchangeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
@@ -33,9 +34,19 @@ class LiquidationLevelRequest(CoinExchangeModel):
             description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
         )
     )
-    leverage: str = Field(Query("all", description="Please enter the valid leverage (e.g. high, medium, low, all)."))
-    timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp. Default will be the current time."))
-    position: str = Field(Query("all", description="Please enter a valid position (e.g. long, short, all)."))
+    leverage: Leverage = Field(
+        Query(
+            default=Leverage.All.value,
+            description="The leverage level(s) for the liquidation levels.",
+        )
+    )
+    timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp, default will be the current time. (e.g. 1751328000)"))
+    position: Position = Field(
+        Query(
+            default=Position.ALL.value,
+            description="The position type for the liquidation levels, only a single value is allowed.",
+        )
+    )
 
     @field_validator("leverage")
     def check_leverage(cls, value: str):
@@ -104,7 +115,11 @@ class LiquidationLevelResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "data": [{"timestamp": 1665047820, "creationDate": 1664972100, "size": 5377000, "price": 20705.260499999997, "leverage": "25x", "side": "short", "openDuration": 81600}],
+                "data": [
+                    {"timestamp": 1757510040, "creationDate": 1757507400, "size": 267845025.72, "price": 113963.47, "leverage": "high", "side": "short", "openDuration": 44},
+                    {"timestamp": 1757509860, "creationDate": 1757079840, "size": 3372666.0, "price": 114700.45944, "leverage": "medium", "side": "short", "openDuration": 7167},
+                    {"timestamp": 1757510040, "creationDate": 1757506680, "size": 21140143.41, "price": 116647.9, "leverage": "low", "side": "short", "openDuration": 56},
+                ],
                 "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }

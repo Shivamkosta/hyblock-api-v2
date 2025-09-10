@@ -26,4 +26,4 @@ class FearAndGreedResponse(BaseModel):
     data: list[FearAndGreed]
     metadata: MetaDataExchanges
 
-    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1691657100, "value": 53}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1691657100, "value": 53}], "metadata": {"exchanges": [exchange_mapping["bitmex"]]}}})

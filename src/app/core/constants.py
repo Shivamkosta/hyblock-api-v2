@@ -221,6 +221,14 @@ MARKET_TYPE = {
         "arkham",
         "phemex",
     },
+    "perp_stable": {"arkham", "binance", "bitfinex", "deribit", "phemex"},
+    "perp_coin": {
+        "binancecoinmargin",
+        "bitmex",
+        "bybit",
+        "huobi",
+        "okx",
+    },
     "all": {
         "arkham",
         "arkhamspot",

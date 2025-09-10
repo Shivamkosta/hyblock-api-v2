@@ -60,7 +60,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         # Merge and aggregate data
         merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
         agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
-
+        if not agg_data:
+            return sanitize_json_response([], args, False)
         if request.scope["path"] == "/v2/openInterestDelta":
             for data in agg_data:
                 data["openInterestDelta"] = data["close"] - data["open"]

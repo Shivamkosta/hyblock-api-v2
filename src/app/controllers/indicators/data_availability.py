@@ -9,6 +9,7 @@ from src.app.core.constants import API_COLLECTION, exchange_mapping
 from src.app.core.enums import Database
 from src.app.core.resource import Resources
 from src.app.core.utilities.catalog_loader import CatalogLoader
+from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
 
 
@@ -77,19 +78,8 @@ async def get_api_data_availability(db: AsyncIOMotorClient, endpoint_name, excha
         return raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Internal Server Error")
 
 
-def get_coinlist(exchanges, coin):
-    coinlist = []
-    for exch in exchanges:
-        if exch in {"binance", "phemex", "binancespot", "arkham", "arkhamspot"}:
-            symbol = f"{coin}usdt"
-        elif exch == "bitfinex":
-            symbol = f"t{coin}usd"
-        elif exch == "bitmex" and coin == "btc":
-            symbol = "xbtusd"
-        else:
-            symbol = f"{coin}usd"
-        coinlist.append(symbol)
-    return coinlist
+def get_coin_list(exchanges, coin):
+    return [get_symbol(exchange=exch, coin=coin) for exch in exchanges]
 
 
 def validate_exchange_and_coin(params, exchange_coin_info) -> Any | None:
@@ -109,17 +99,17 @@ def validate_exchange_and_coin(params, exchange_coin_info) -> Any | None:
 
 
 async def get_data(params, resources: Resources):
-    res = CatalogLoader.get_catalog(request_type=params.endpoint_name)
+    res = CatalogLoader.get_catalog(request_type=params.endpointName)
     if "not_found" in res:
         raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid Endpoint Name")
-    collection = API_COLLECTION[params.endpoint_name] if params.endpoint_name not in {"whalePositionDominance", "traderSentimentGap"} else None
+    collection = API_COLLECTION[params.endpointName] if params.endpointName not in {"whalePositionDominance", "traderSentimentGap"} else None
     exchange_list = list(res.keys())
     validate_exchange_and_coin(params, res)
-    symbol = get_coinlist(res, params.coin)
-    data = await get_api_data_availability(resources.mongo, params.endpoint_name, exchange_list, symbol, collection)
+    symbol = get_coin_list(res, params.coin)
+    data = await get_api_data_availability(resources.mongo, params.endpointName, exchange_list, symbol, collection)
     for idx, item in enumerate(data):
         meta = item.get("metaData", {})
-        data[idx]["availability_from"] = item.get("ts").strftime("%Y-%m-%d %H:%M:%S") if item.get("ts") else item.get("_id").strftime("%Y-%m-%d %H:%M:%S")
+        data[idx]["availabilityFrom"] = item.get("ts").strftime("%Y-%m-%d %H:%M:%S") if item.get("ts") else item.get("_id").strftime("%Y-%m-%d %H:%M:%S")
         data[idx]["exchange"] = meta.get("exchange", "NA")
         data[idx]["symbol"] = meta.get("symbol", "NA")
         item.pop("ts", None)

@@ -72,11 +72,13 @@ class NormalizeModel(BaseModel):
 
 
 class CommonRequestModel(BaseModel):
-    timeframe: Interval = Field(Query(..., description="Please select the timeframe (e.g. 1m, 5m, 15m, 1h, 4h, 1d)."))
+    timeframe: Interval = Field(
+        Query(..., description="Please select the timeframe: <br> `1m`: `1 minute` <br> `5m`: `5 minutes` <br> `15m`: `15 minutes` <br> `1h`: `1 hour` <br> `4h`: `4 hours` <br> `1d`: `1 day`")
+    )
     limit: Limit = Field(Query(Limit.FIFTY.value, description="Please select the limit size."))
     startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime. If you do not enter any startTime, the default will be the current time (e.g. 1748736000)."))
     endTime: Optional[int] = Field(Query(None, description="Please enter the valid endTime. If you do not enter any endTime, the default will be the current time (e.g. 1751328000)."))
-    sort: SortType = Field(Query(SortType.ASC.value, description="If `desc`, will sort results newest first."))
+    sort: SortType = Field(Query(SortType.ASC.value, description="If `desc`, will sort results newest first. <br> `asc`: `ascending order` <br> `desc`: `descending order`"))
 
     @model_validator(mode="before")
     def validate_and_calculate_times(cls, values):
