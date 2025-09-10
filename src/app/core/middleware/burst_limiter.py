@@ -33,7 +33,7 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
             # redis transactions for atomic operations
             async with redis.pipeline() as pipe:
                 try:
-                    pipe.watch(concurrent_key)
+                    await pipe.watch(concurrent_key)
                     current = await redis.get(concurrent_key)
                     current = int(current) if current else 0
                     if current >= self.burst_limit:

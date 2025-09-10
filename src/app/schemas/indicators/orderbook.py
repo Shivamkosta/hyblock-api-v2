@@ -164,7 +164,7 @@ class BidAskSpread(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}})
 
 
-class BidAskSpreadResponse(BaseModel):
+class BidsAskSpreadResponse(BaseModel):
     data: list[BidAskSpread]
     metadata: MetaDataExchanges
 
