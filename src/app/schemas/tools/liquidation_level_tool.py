@@ -115,7 +115,11 @@ class LiquidationLevelResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "data": [{"timestamp": 1665047820, "creationDate": 1664972100, "size": 5377000, "price": 20705.260499999997, "leverage": "25x", "side": "short", "openDuration": 81600}],
+                "data": [
+                    {"timestamp": 1757510040, "creationDate": 1757507400, "size": 267845025.72, "price": 113963.47, "leverage": "high", "side": "short", "openDuration": 44},
+                    {"timestamp": 1757509860, "creationDate": 1757079840, "size": 3372666.0, "price": 114700.45944, "leverage": "medium", "side": "short", "openDuration": 7167},
+                    {"timestamp": 1757510040, "creationDate": 1757506680, "size": 21140143.41, "price": 116647.9, "leverage": "low", "side": "short", "openDuration": 56},
+                ],
                 "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }

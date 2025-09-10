@@ -15,7 +15,16 @@ class OBRequest(NormalizeModel, BaseRequestModel):
         Query(
             "0,5",
             description="You can enter one or more depths separated by commas to add them together. "
-            "For example, right now it says says 1: depth1, 2: depth2 etc. but it should be more clear. if user types in only 1, it means 0-1%. if user types in 1,5 this means 1-5% right (it skips 0-1%)? <br> `quote`: `quoteLevel` <br> `1`: `depth1` <br> `2`: `depth2` <br> `5`: `depth5` <br> `10`: `depth10` <br> `20`: `depth20` <br> `full`: `fullbook` <br> Available values: quote, 1, 2, 5, 10, 20, full",
+            "For example, right now it says `1`: `depth1`, `2`: `depth2` etc. but it should be more clear. "
+            "If user types in only `1`, it means `0-1%`. If user types in `1,5` this means `1-5%` (it skips `0-1%`). <br>"
+            "`quote`: `quoteLevel` <br>"
+            "`1`: `depth1` <br>"
+            "`2`: `depth2` <br>"
+            "`5`: `depth5` <br>"
+            "`10`: `depth10` <br>"
+            "`20`: `depth20` <br>"
+            "`full`: `fullbook` <br>"
+            "Available values: quote, 1, 2, 5, 10, 20, full",
         )
     )
     marketTypes: MarketType = Field(
