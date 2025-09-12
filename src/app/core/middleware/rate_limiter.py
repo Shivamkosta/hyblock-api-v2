@@ -68,7 +68,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                             "X-RateLimit-Reset": str(reset_time),
                         },
                     )
-                await redis.incr(key)
+                # await redis.incr(key)
+                async with redis.pipeline() as pipeline:
+                    pipeline.incr(key)
+                    pipeline.expire(key, ttl if ttl > 0 else self.window)
+                    await pipeline.execute()
 
             response = await call_next(request)
 
