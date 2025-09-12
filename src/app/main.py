@@ -46,7 +46,8 @@ async def lifespan(app: FastAPI):
 desc = f"""
 [Base URL: {settings.base_url}]
 
-*Query params are case insensitive in all the APIs Endpoints.*
+*Query params are case insensitive in all the APIs Endpoints.*\n
+*Rate limit is 600 requests per minute and Burst limit is 10 requests.*
 """
 app = FastAPI(
     lifespan=lifespan,

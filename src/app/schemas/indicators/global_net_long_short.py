@@ -2,22 +2,24 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
-from src.app.core.enums import Anchor
+from src.app.core.enums import Anchor, MaketTypePerpStable
 from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class GlobalNetLongShortRequest(NormalizeModel, BaseRequestModel):
+class NetLongShortRequest(NormalizeModel, BaseRequestModel):
+    marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass
 
 
 class AnchoredGlobalLongShortRequest(BaseRequestModel):
+    marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
     anchor: Anchor = Field(
         Query(
-            default="1d",
-            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). If you do not enter any value the default will be `"1d"`.',
+            default=Anchor.ONE_DAY.value,
+            description='Please select the valid anchor period, If you do not select any value the default will be `"1d"`. <br> `1h`: `1 hour` <br> `4h`: `4 hours` <br> `1d`: `1 day`',
         )
     )
 
@@ -26,7 +28,7 @@ class AnchoredGlobalLongShortRequest(BaseRequestModel):
     pass
 
 
-class GlobalNetLongShort(BaseModel):
+class NetLongShort(BaseModel):
     openDate: int
     netLongs: float
     netShorts: float
@@ -34,8 +36,8 @@ class GlobalNetLongShort(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1691895600, "netLongs": 143148.06752739966, "netShorts": 1380851.9324726004}})
 
 
-class GlobalNetLongShortResponse(BaseModel):
-    data: list[GlobalNetLongShort]
+class NetLongShortResponse(BaseModel):
+    data: list[NetLongShort]
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
@@ -43,15 +45,15 @@ class GlobalNetLongShortResponse(BaseModel):
     )
 
 
-class GlobalNetLongShortDelta(BaseModel):
+class NetLongShortDelta(BaseModel):
     openDate: int
     netLongShortDelta: float
 
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1691747820, "netLongShortDelta": -1680200}})
 
 
-class GlobalNetLongShortDeltaResponse(BaseModel):
-    data: list[GlobalNetLongShortDelta]
+class NetLongShortDeltaResponse(BaseModel):
+    data: list[NetLongShortDelta]
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1691747820, "netLongShortDelta": -1680200}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})

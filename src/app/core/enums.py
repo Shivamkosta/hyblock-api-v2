@@ -119,15 +119,21 @@ class Bucket(int, Enum):
 
 
 class Anchor(CaseInsensitiveStrEnum):
-    ONE_DAY = "1d"
     ONE_HOUR = "1h"
     FOUR_HOUR = "4h"
+    ONE_DAY = "1d"
 
 
 class MarketType(CaseInsensitiveStrEnum):
     ALL = "all"
     SPOT = "spot"
     PERPETUALS = "perpetuals"
+
+
+class MaketTypePerpStable(CaseInsensitiveStrEnum):
+    ALL = "all"
+    PERP_STABLE = "perp_stable"
+    PERP_COIN = "perp_coin"
 
 
 class BucketSize(CaseInsensitiveStrEnum):
@@ -245,16 +251,16 @@ class TradeType(CaseInsensitiveStrEnum):
 
 
 class Leverage(CaseInsensitiveStrEnum):
-    All = "All"
-    LOW = "Low"
-    MEDIUM = "Medium"
-    HIGH = "High"
+    All = "all"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
 
 
 class Position(CaseInsensitiveStrEnum):
-    ALL = "All"
-    LONG = "Long"
-    SHORT = "Short"
+    ALL = "all"
+    LONG = "long"
+    SHORT = "short"
 
 
 class Tier(CaseInsensitiveStrEnum):

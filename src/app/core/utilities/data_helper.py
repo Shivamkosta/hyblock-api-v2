@@ -205,17 +205,12 @@ def aggregate_non_nested_data(exchanges_data, outer_keys, args):
 
 
 def get_symbol(exchange, coin, add_huobi_usdt=False):
+    coin_symbol_map = CatalogLoader.get_coin_symbol_map()
+    coins = coin_symbol_map.get(exchange, {})
+    symbol = coins.get(coin, coin)
     if add_huobi_usdt and exchange == "huobi":
-        return f"{coin}usdt"
-    else:
-        if exchange in {"binance", "phemex", "binancespot", "arkham", "arkhamspot"}:
-            return f"{coin}usdt"
-        elif exchange == "bitfinex":
-            return f"t{coin}usd"
-        elif exchange == "bitmex" and coin == "btc":
-            return "xbtusd"
-        else:
-            return f"{coin}usd"
+        symbol = f"{symbol}t"
+    return symbol
 
 
 def to_str(v, key):

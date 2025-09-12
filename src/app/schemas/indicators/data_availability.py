@@ -5,7 +5,7 @@ from src.app.core.constants import exchange_mapping
 
 
 class DataAvailabilityRequest(BaseModel):
-    endpoint_name: str = Field(Query(..., description="Please enter valid endpoint name."))
+    endpointName: str = Field(Query(..., description="Please enter valid endpointName."))
     coin: str = Field(
         Query(
             ...,
@@ -19,7 +19,7 @@ class DataAvailabilityRequest(BaseModel):
 
 
 class DataAvailability(BaseModel):
-    availability_from: str
+    availabilityFrom: str
     exchange: str
     symbol: str
 
@@ -28,7 +28,7 @@ class DataAvailability(BaseModel):
             "example": {
                 "exchange": exchange_mapping["binance"],
                 "symbol": "btcusdt",
-                "availability_from": "2023-12-06 10:15:00",
+                "availabilityFrom": "2023-12-06 10:15:00",
             }
         }
     )
