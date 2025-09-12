@@ -54,7 +54,7 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
 
                     pipe.multi()
                     pipe.incr(concurrent_key)
-                    pipe.expire(concurrent_key, 300)
+                    pipe.expire(concurrent_key, 1)
                     await pipe.execute()
                 except Exception:
                     # If transaction fails, reject request
