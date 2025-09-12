@@ -45,7 +45,7 @@ class VolumeDeltaRequest(NormalizeModel, BaseRequestModel):
     anchor: Anchor = Field(
         Query(
             default=Anchor.NONE.value,
-            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). If you do not enter any value the default will be `"None"`.',
+            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). <br> If you do not provide a value, the default will be "None", and anchored will not be calculated. <br> If you select any value other than "None", the API will calculate anchored indicators based on the specified period.',
         )
     )
 
