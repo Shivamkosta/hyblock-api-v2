@@ -6,7 +6,7 @@ from src.app.controllers.tools.liq_level_tool.liquidation_level_tool import get_
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.tools.liquidation_level_tool import CumulativeLiqLevelResponse, LiquidationLevelRequest, LiquidationLevelResponse
+from src.app.schemas.tools.liquidation_level_tool import CumulativeLiqLevelRequest, CumulativeLiqLevelResponse, LiquidationLevelRequest, LiquidationLevelResponse
 
 liquidation_levels_router = APIRouter()
 
@@ -46,7 +46,7 @@ async def cumulative_liq_level_handler(
     resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
-    params: LiquidationLevelRequest = Depends(get_validator(LiquidationLevelRequest, is_multi_exchange=False)),
+    params: CumulativeLiqLevelRequest = Depends(get_validator(CumulativeLiqLevelRequest, is_multi_exchange=False)),
 ):
     try:
         return await get_data(request, params, background_tasks, resources)
