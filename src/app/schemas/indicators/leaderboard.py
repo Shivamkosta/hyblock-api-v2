@@ -26,8 +26,15 @@ class LeaderboardNotionalRoe(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "total": 5951677969310}})
 
 
-class LeaderboardNotionalRoeResponse(BaseModel):
+class LeaderboardNotionalProfitResponse(BaseModel):
     data: list[LeaderboardNotionalRoe]
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "total": 5951677969310}], "metadata": {"exchanges": [exchange_mapping["bitmex"]]}}})
+
+
+class LeaderboardROEProfitResponse(BaseModel):
+    data: list[LeaderboardNotionalRoe]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1757462400, "total": 203236.97120665835}], "metadata": {"exchanges": [exchange_mapping["bitmex"]]}}})

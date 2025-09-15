@@ -18,7 +18,7 @@ class DataAvailabilityRequest(BaseModel):
     pass
 
 
-class DataAvailability(BaseModel):
+class DataAvailabilityResponse(BaseModel):
     availabilityFrom: str
     exchange: str
     symbol: str
@@ -26,9 +26,13 @@ class DataAvailability(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "exchange": exchange_mapping["binance"],
-                "symbol": "btcusdt",
-                "availabilityFrom": "2023-12-06 10:15:00",
+                "data": [
+                    {
+                        "exchange": exchange_mapping["binance"],
+                        "symbol": "btcusdt",
+                        "availabilityFrom": "2023-12-06 10:15:00",
+                    }
+                ],
             }
         }
     )
