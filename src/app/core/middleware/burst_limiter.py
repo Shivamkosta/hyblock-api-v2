@@ -5,7 +5,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
 from src.app.core.logger import log_error
-from src.app.core.redis1 import get_auth_redis_client
+from src.app.core.redis1 import get_redis_client
 from src.app.core.utilities.exception_helper import return_json_response
 
 
@@ -26,7 +26,7 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
                 return await call_next(request)
 
             user_key = request.state.user.get("api_key")
-            redis = get_auth_redis_client()
+            redis = get_redis_client()
 
             concurrent_key = f"burst_limit:concurrent:{user_key}"
 
