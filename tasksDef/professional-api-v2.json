@@ -32,18 +32,6 @@
                 "value": "6379"
               },
               {
-                "name": "TOOLS_REDIS_HOST",
-                "value": "$REDIS_HOST"
-              },
-              {
-                "name": "TOOLS_REDIS_PASS",
-                "value": "$REDIS_PASS"
-              },
-              {
-                "name": "TOOLS_REDIS_PORT",
-                "value": "6379"
-              },
-              {
                 "name": "ENC_KEY",
                 "value": "$ENC_KEY"
               },
