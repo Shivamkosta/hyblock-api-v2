@@ -118,4 +118,4 @@ async def get_data(params, resources: Resources):
     for item in data:
         if item["exchange"] in exchange_mapping:
             item["exchange"] = exchange_mapping[item["exchange"]]
-    return data
+    return {"data": data}
