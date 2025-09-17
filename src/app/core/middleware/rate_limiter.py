@@ -6,9 +6,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
 from src.app.core.logger import log_error
-from src.app.core.redis1 import get_auth_redis_client
-
-# from src.app.core.redis import auth_redis
+from src.app.core.redis1 import get_redis_client
 from src.app.core.utilities.exception_helper import return_json_response
 
 
@@ -44,7 +42,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             if request.url.path in self.excluded_paths:
                 return await call_next(request)
 
-            redis = get_auth_redis_client()
+            redis = get_redis_client()
             key = f"rate_limit:{request.state.user['api_key']}"
             ttl, count = await get_ttl_and_value(key, redis)
             reset_time = int(time.time()) + (ttl if ttl > 0 else self.window)
@@ -68,7 +66,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                             "X-RateLimit-Reset": str(reset_time),
                         },
                     )
-                await redis.incr(key)
+                # await redis.incr(key)
+                async with redis.pipeline() as pipeline:
+                    pipeline.incr(key)
+                    pipeline.expire(key, ttl if ttl > 0 else self.window)
+                    await pipeline.execute()
 
             response = await call_next(request)
 

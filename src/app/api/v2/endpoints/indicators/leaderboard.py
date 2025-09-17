@@ -6,7 +6,7 @@ from src.app.controllers.indicators.leaderboard import get_data
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.indicators.leaderboard import LeaderboardNotionalRoeResponse, LeaderBoardRequest
+from src.app.schemas.indicators.leaderboard import LeaderboardNotionalProfitResponse, LeaderBoardRequest, LeaderboardROEProfitResponse
 
 leaderboard_notional_router = APIRouter()
 
@@ -14,7 +14,7 @@ leaderboard_notional_router = APIRouter()
 @leaderboard_notional_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=LeaderboardNotionalRoeResponse,
+    response_model=LeaderboardNotionalProfitResponse,
     summary="Leaderboard Notional Profit",
     description="The Bitmex Notional Leaderboard show the most profitable all-time traders on BitMEX in terms of notional value (only active and verified accounts are included). Unless a user has chosen to display their real name, an account pseudonym is used.",
     response_description="Request was successful",
@@ -37,7 +37,7 @@ leaderboard_roe_router = APIRouter()
 @leaderboard_roe_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=LeaderboardNotionalRoeResponse,
+    response_model=LeaderboardROEProfitResponse,
     summary="Leaderboard ROE Profit",
     description="The Bitmex ROE Leaderboard show the most profitable all-time traders on BitMEX in terms of ROE or return on equity (only active and verified accounts are included). Unless a user has chosen to display their real name, an account pseudonym is used.",
     response_description="Request was successful",
