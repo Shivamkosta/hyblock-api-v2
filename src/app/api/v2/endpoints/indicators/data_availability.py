@@ -26,4 +26,4 @@ async def data_availability_handler(resources: Annotated[Resources, Depends(get_
         if e.status_code == HTTP_STATUS_UNPROCESSABLE_ENTITY:
             raise raise_http_exception(status_code=HTTP_STATUS_UNPROCESSABLE_ENTITY, error_code="INVALID_INPUT", message=e.detail.get("message"))
         else:
-            raise raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+            raise raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message=f"{e}")
