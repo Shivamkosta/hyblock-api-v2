@@ -20,6 +20,37 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
         self.burst_limit = burst_limit
         self.excluded_paths = excluded_paths or set()
 
+        # Lua script for atomic increment with limit check
+        self.increment_script = """
+            local key = KEYS[1]
+            local limit = tonumber(ARGV[1])
+            local ttl = tonumber(ARGV[2])
+            local current = tonumber(redis.call('GET', key) or '0')
+            if current >= limit then
+                return {current, 0}  -- return current count and failure flag
+            end
+            if current == 0 then
+                -- key does not exist, set with TTL
+                redis.call('SET', key, 1, 'EX', ttl)
+                return {1, 1}  -- new count, success
+            else
+                -- key exists, just increment
+                local new_count = redis.call('INCR', key)
+                return {new_count, 1}  -- new count, success
+            end
+        """
+
+        # Lua script for atomic decrement with non-negative check
+        self.decrement_script = """
+            local key = KEYS[1]
+            local current = tonumber(redis.call('GET', key) or '0')
+            if current > 0 then
+                return redis.call('DECR', key)
+            else
+                return 0
+            end
+        """
+
     async def dispatch(self, request: Request, call_next):
         try:
             if request.url.path in self.excluded_paths:
@@ -27,60 +58,78 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
 
             user_key = request.state.user.get("api_key")
             redis = get_redis_client()
-
             concurrent_key = f"burst_limit:concurrent:{user_key}"
 
-            # redis transactions for atomic operations
-            async with redis.pipeline() as pipe:
-                try:
-                    await pipe.watch(concurrent_key)
-                    current = await redis.get(concurrent_key)
-                    current = int(current) if current else 0
-                    if current >= self.burst_limit:
-                        return JSONResponse(
-                            status_code=429,
-                            content={
-                                "detail": {
-                                    "error_code": "BURST_LIMIT_EXCEEDED",
-                                    "message": f"Too many concurrent requests (limit: {self.burst_limit})",
-                                }
-                            },
-                            headers={
-                                "X-Burst-Limit": str(self.burst_limit),
-                                "X-Concurrent-Requests": str(current),
-                                "Retry-After": "1",
-                            },
-                        )
+            try:
+                result = await redis.eval(
+                    self.increment_script,
+                    1,  # number of keys
+                    concurrent_key,  # key
+                    str(self.burst_limit),  # limit
+                    "300",  # TTL in seconds (5 minutes)
+                )
 
-                    pipe.multi()
-                    pipe.incr(concurrent_key)
-                    pipe.expire(concurrent_key, 1)
-                    await pipe.execute()
-                except Exception:
-                    # If transaction fails, reject request
+                current_count, success = result[0], result[1]
+
+                if not success:
                     return JSONResponse(
                         status_code=429,
                         content={
                             "detail": {
                                 "error_code": "BURST_LIMIT_EXCEEDED",
-                                "message": "Too many concurrent requests",
+                                "message": f"Too many concurrent requests (limit: {self.burst_limit})",
                             }
                         },
                         headers={
                             "X-Burst-Limit": str(self.burst_limit),
+                            "X-Concurrent-Requests": str(current_count),
                             "Retry-After": "1",
                         },
                     )
 
+            except Exception as e:
+                log_error(f"Failed to increment burst counter: {e}")
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "detail": {
+                            "error_code": "BURST_LIMIT_EXCEEDED",
+                            "message": "Too many concurrent requests",
+                        }
+                    },
+                    headers={
+                        "X-Burst-Limit": str(self.burst_limit),
+                        "Retry-After": "1",
+                    },
+                )
+
+            # Process the request and ensure decrement happens regardless of outcome
+            response = None
+            exception_occurred = None
+
             try:
                 response = await call_next(request)
                 return response
+            except Exception as e:
+                exception_occurred = e
+                log_error(f"Request processing failed: {e}")
+                # Create error response
+                response = return_json_response(
+                    status_code=500,
+                    error_code="INTERNAL_SERVER_ERROR",
+                    message="Something went wrong!",
+                )
+                return response
             finally:
-                # Decrement counter after response or error
+                # Always decrement the counter using atomic Lua script
                 try:
-                    await redis.decr(concurrent_key)
+                    await redis.eval(self.decrement_script, 1, concurrent_key)
                 except Exception as e:
                     log_error(f"Failed to decrement burst counter: {e}")
+
+                if exception_occurred:
+                    raise exception_occurred
+
         except Exception as e:
             log_error(f"BurstLimitMiddleware error: {e}\n{traceback.format_exc()}")
             return return_json_response(
