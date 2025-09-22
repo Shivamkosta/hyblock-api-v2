@@ -14,7 +14,17 @@ class OBRequest(NormalizeModel, BaseRequestModel):
     depth: str = Field(
         Query(
             "0,5",
-            description='You can enter one or more depths separated by commas to add them together. For example, if you type `"1,2"`, it will calculate the sum as `1+2` <br> `quote`: `quoteLevel` <br> `1`: `depth1` <br> `2`: `depth2` <br> `5`: `depth5` <br> `10`: `depth10` <br> `20`: `depth20` <br> `full`: `fullbook` <br> Available values: quote, 1, 2, 5, 10, 20, fullbook',
+            description="You can enter one or more depths separated by commas to add them together. "
+            "For example, right now it says `1`: `depth1`, `2`: `depth2` etc. but it should be more clear. "
+            "If user types in only `1`, it means `0-1%`. If user types in `1,5` this means `1-5%` (it skips `0-1%`). <br>"
+            "`quote`: `quoteLevel` <br>"
+            "`1`: `depth1` <br>"
+            "`2`: `depth2` <br>"
+            "`5`: `depth5` <br>"
+            "`10`: `depth10` <br>"
+            "`20`: `depth20` <br>"
+            "`full`: `fullbook` <br>"
+            "Available values: quote, 1, 2, 5, 10, 20, full",
         )
     )
     marketTypes: MarketType = Field(
@@ -163,7 +173,7 @@ class BidAskSpread(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}})
 
 
-class BidAskSpreadResponse(BaseModel):
+class BidsAskSpreadResponse(BaseModel):
     data: list[BidAskSpread]
     metadata: MetaDataExchanges
 

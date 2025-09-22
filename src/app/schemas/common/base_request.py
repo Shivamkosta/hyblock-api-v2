@@ -73,7 +73,7 @@ class NormalizeModel(BaseModel):
 
 class CommonRequestModel(BaseModel):
     timeframe: Interval = Field(
-        Query(..., description="Please select the timeframe: <br> `1m`: `1 minute` <br> `5m`: `5 minute` <br> `15m`: `15 minute` <br> `1h`: `1 hour` <br> `4h`: `4 hours` <br> `1d`: `1 day`.")
+        Query(..., description="Please select the timeframe: <br> `1m`: `1 minute` <br> `5m`: `5 minutes` <br> `15m`: `15 minutes` <br> `1h`: `1 hour` <br> `4h`: `4 hours` <br> `1d`: `1 day`")
     )
     limit: Limit = Field(Query(Limit.FIFTY.value, description="Please select the limit size."))
     startTime: Optional[int] = Field(Query(None, description="Please enter the valid startTime. If you do not enter any startTime, the default will be the current time (e.g. 1748736000)."))

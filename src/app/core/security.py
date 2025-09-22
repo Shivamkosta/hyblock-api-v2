@@ -1,6 +1,7 @@
 import json
 
 from fastapi.openapi.utils import get_openapi
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from src.app.core.config import settings
@@ -158,3 +159,28 @@ def custom_openapi(app):
         .replace("{site_url}", settings.base_url.replace("api.", "").replace("/v2", ""))
     )
     return openapi_schema
+
+
+def get_custom_redoc_ui_html(openapi_url: str, title: str, redoc_favicon_url: str) -> HTMLResponse:
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>{title}</title>
+        <link rel="icon" href="{redoc_favicon_url}"/>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style> body {{ margin: 0; padding: 0; }} </style>
+      </head>
+      <body>
+        <redoc></redoc>
+        <script src="https://cdn.jsdelivr.net/npm/redoc@2/bundles/redoc.standalone.js"></script>
+        <script>
+          Redoc.init("{openapi_url}", {{
+            jsonSampleExpandLevel: "all",
+          }}, document.querySelector("redoc"));
+        </script>
+      </body>
+    </html>
+    """
+    return HTMLResponse(content=html)

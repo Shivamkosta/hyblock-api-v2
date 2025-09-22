@@ -6,7 +6,7 @@ from src.app.controllers.indicators.liquidation_levels import get_data
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.indicators.liquidation_levels import LiquidationLevelsCountResponse, LiquidationLevelsDeltaCountAndSizeRequest, LiquidationLevelsSizeResponse
+from src.app.schemas.indicators.liquidation_levels import AnchoredLiqLevelsCountResponse, AnchoredLiqLevelsSizeResponse, LiquidationLevelsDeltaCountAndSizeRequest
 
 anchored_liq_levels_count_delta_router = APIRouter()
 
@@ -14,7 +14,7 @@ anchored_liq_levels_count_delta_router = APIRouter()
 @anchored_liq_levels_count_delta_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=LiquidationLevelsCountResponse,
+    response_model=AnchoredLiqLevelsCountResponse,
     summary="Anchored Liquidation Levels Count",
     description="Measures the number of predicted liquidation levels, anchored daily, 4-hourly, or hourly (UTC timezone). It captures the total count of long and short liquidation levels at each anchor point, along with the delta (difference between long and short counts). This provides insights into where liquidation pressure is concentrated and whether it skews toward longs or shorts.",
     response_description="Request was successful",
@@ -37,7 +37,7 @@ anchored_liq_levels_size_delta_router = APIRouter()
 @anchored_liq_levels_size_delta_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=LiquidationLevelsSizeResponse,
+    response_model=AnchoredLiqLevelsSizeResponse,
     summary="Anchored Liquidation Levels Size",
     description="Measures the aggregated size of predicted liquidation levels, anchored daily, 4-hourly, or hourly (UTC timezone). It calculates the total notional size of long and short liquidation levels at each anchor point, along with the delta (difference between long and short sizes). This highlights not only the magnitude of potential liquidation events but also the directional imbalance between long and short positioning.",
     response_description="Request was successful",

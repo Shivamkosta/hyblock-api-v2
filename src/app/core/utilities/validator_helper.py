@@ -4,7 +4,7 @@ from typing import Any, TypeVar
 from fastapi import Depends, Request
 from pydantic import BaseModel
 
-from src.app.core.constants import DATA_LIMIT, DATA_LIMIT_DAYS, MARKET_TYPE, MARKET_TYPE_PERP_STABLE, exchange_mapping
+from src.app.core.constants import DATA_LIMIT, DATA_LIMIT_DAYS, MARKET_TYPE, exchange_mapping
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import (
@@ -20,10 +20,8 @@ def validate_exchange_and_coin(
     exchange_coin_info: dict[str, Any],
     is_multi_exchange: bool,
 ) -> dict[str, Any]:
-    combined_market_types = {**MARKET_TYPE, **MARKET_TYPE_PERP_STABLE}
-
+    combined_market_types = {**MARKET_TYPE}
     exchange_list = params.exchange.split(",") if params.exchange else []
-
     if not exchange_list:
         if hasattr(params, "marketTypes"):
             market_type = combined_market_types.get(params.marketTypes.value, {})
@@ -36,6 +34,7 @@ def validate_exchange_and_coin(
                 )
         else:
             exchange_list = list(exchange_coin_info.keys())
+
     if not is_multi_exchange and (len(exchange_list) > 1 or len(params.coin.split(",")) > 1):
         return raise_http_exception(
             status_code=422,
@@ -111,12 +110,12 @@ def validate_date_range(params: BaseModel, interval_name: str) -> None:
 def validate_market_types(params: BaseModel, exchange_list: list[str]) -> None:
     if hasattr(params, "marketTypes"):
         for exchange in exchange_list:
-            if exchange not in MARKET_TYPE.get(params.marketTypes.value, set()) and exchange not in MARKET_TYPE_PERP_STABLE.get(params.marketTypes.value, set()):
+            if exchange not in MARKET_TYPE.get(params.marketTypes.value, set()):
                 exchange = exchange_mapping.get(exchange, exchange)
-                raise_http_exception(
+                raise raise_http_exception(
                     status_code=422,
                     error_code="INVALID_INPUT",
-                    message=(f"{exchange} is not a valid exchange in the {params.marketTypes.value} marketTypes."),
+                    message=f"{exchange} is not a valid exchange in the {params.marketTypes.value} marketTypes.",
                 )
         params.marketTypes = params.marketTypes.value
 

@@ -221,6 +221,14 @@ MARKET_TYPE = {
         "arkham",
         "phemex",
     },
+    "perp_stable": {"arkham", "binance", "bitfinex", "deribit", "phemex"},
+    "perp_coin": {
+        "binancecoinmargin",
+        "bitmex",
+        "bybit",
+        "huobi",
+        "okx",
+    },
     "all": {
         "arkham",
         "arkhamspot",
@@ -237,29 +245,6 @@ MARKET_TYPE = {
         "okx",
         "okxqtrly",
         "phemex",
-    },
-}
-
-MARKET_TYPE_PERP_STABLE = {
-    "perp_stable": {"arkham", "binance", "bitfinex", "deribit", "phemex"},
-    "perp_coin": {
-        "binancecoinmargin",
-        "bitmex",
-        "bybit",
-        "huobi",
-        "okx",
-    },
-    "all": {
-        "arkham",
-        "binance",
-        "bitfinex",
-        "deribit",
-        "phemex",
-        "binancecoinmargin",
-        "bitmex",
-        "bybit",
-        "huobi",
-        "okx",
     },
 }
 

@@ -106,5 +106,5 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]
         return {"data": result, "metadata": {"exchanges": transformed_exchanges}}
 
-    except HTTPException:
-        raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+    except HTTPException as e:
+        raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message=f"{e}")
