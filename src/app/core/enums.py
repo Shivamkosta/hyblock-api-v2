@@ -278,3 +278,11 @@ class OHLCGraph(CaseInsensitiveStrEnum):
     BINANCE = "binance_perp_stable"
     BYBIT = "bybit_perp_coin"
     BITMEX = "bitmex_perp_coin"
+
+
+class AdvanceFilter(CaseInsensitiveStrEnum):
+    # EMPTY = ""
+    NORMALIZE = "normalize"
+    ANCHOR_1H = "anchor-1h"
+    ANCHOR_4H = "anchor-4h"
+    ANCHOR_1D = "anchor-1d"
