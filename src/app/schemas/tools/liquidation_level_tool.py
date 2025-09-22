@@ -94,6 +94,74 @@ class LiquidationLevelRequest(CoinExchangeModel):
     pass
 
 
+class CumulativeLiqLevelRequest(CoinExchangeModel):
+    exchange: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid exchange, you can enter single exchange, All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
+        )
+    )
+    coin: str = Field(
+        Query(
+            ...,
+            description="Please enter the valid coin. All the supported coins with their respective exchanges can be fetched via `/catalog` endpoint.",
+        )
+    )
+    leverage: Leverage = Field(
+        Query(
+            default=Leverage.All.value,
+            description="The leverage level(s) for the liquidation levels.",
+        )
+    )
+    timestamp: Optional[int] = Field(Query(None, description="Please enter a valid timestamp, default will be the current time. (e.g. 1751328000)"))
+    position: str = Field(Query(default="all", include_in_schema=False))
+
+    @field_validator("position")
+    def check_position(cls, value: str):
+        if value == "all":
+            return POSITION
+        position_list = [p.lower().strip() for p in value.split(",")]
+        for idx, pos in enumerate(position_list):
+            if pos not in POSITION:
+                raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{pos} is not a valid position. It should be one of {POSITION}.")
+            else:
+                position_list[idx] = pos
+        return position_list
+
+    @field_validator("leverage")
+    def check_leverage(cls, value: str):
+        if value == "all":
+            return LIQ_LEVERAGE
+        leverage_list = [l.lower().strip() for l in value.split(",")]
+        for idx, lev in enumerate(leverage_list):
+            if lev not in LIQ_LEVERAGE:
+                raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{lev} is not a valid leverage. It should be one of {LIQ_LEVERAGE}.")
+            else:
+                leverage_list[idx] = lev
+        return leverage_list
+
+    @field_validator("timestamp")
+    def check_timestamp(cls, value: int | None, values: ValidationInfo):
+        # Convert empty value to the current timestamp
+        if value in (None, ""):
+            value = int(date_floor(datetime.now(timezone.utc).timestamp(), 2).timestamp()) - 60
+
+        current_time = int(datetime.now(timezone.utc).timestamp())
+
+        if validate_timestamp(value):
+            value = int(date_floor(int(value), 1).timestamp())
+
+        # Ensure timestamp is within valid range
+        if value > current_time:
+            raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Timestamp {value} is out of range. It should be within the last from the current time.")
+
+        return value
+
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
+
+    pass
+
+
 class LiquidationLevel(BaseModel):
     timestamp: int
     creationDate: int

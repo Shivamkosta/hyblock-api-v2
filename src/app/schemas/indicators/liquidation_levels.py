@@ -54,7 +54,7 @@ class LiquidationLevelsCount(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1698326940, "longLiqLevelCount": 44, "shortLiqLevelCount": 40, "liqLevelCountDelta": 4}})
 
 
-class LiquidationLevelsCountResponse(BaseModel):
+class AnchoredLiqLevelsCountResponse(BaseModel):
     data: list[LiquidationLevelsCount]
     metadata: MetaDataExchanges
 
@@ -74,14 +74,14 @@ class LiquidationLevelsSize(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1698326940, "longLiqLevelSize": 2500000, "shortLiqLevelSize": 1000000, "liqLevelSizeDelta": 1000000}})
 
 
-class LiquidationLevelsSizeResponse(BaseModel):
+class AnchoredLiqLevelsSizeResponse(BaseModel):
     data: list[LiquidationLevelsSize]
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "data": [{"openDate": 1698326940, "longLiqLevelSize": 2500000, "shortLiqLevelSize": 1000000, "liqLevelSizeDelta": 1000000}],
+                "data": [{"openDate": 1757937600, "longLiqLevelSize": 2260055193.931666, "shortLiqLevelSize": 1444238247.181188, "liqLevelSizeDelta": 815816946.7504778}],
                 "metadata": {"exchanges": [exchange_mapping["binance"]]},
             }
         }

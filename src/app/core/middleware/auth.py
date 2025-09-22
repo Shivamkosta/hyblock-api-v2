@@ -9,7 +9,7 @@ from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.app.core.config import settings
-from src.app.core.redis1 import get_auth_redis_client
+from src.app.core.redis1 import get_redis_client
 from src.app.core.utilities.auth_helper import get_api_key_info
 from src.app.core.utilities.exception_helper import (
     raise_http_exception,
@@ -128,7 +128,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
         try:
             # Store user info in request state for route access
-            redis = get_auth_redis_client()
+            redis = get_redis_client()
             request.state.user = await validate_api_key(api_key, redis)
 
             # validate OAuth token

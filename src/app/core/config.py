@@ -6,9 +6,6 @@ class Settings(BaseSettings):
     redis_host: str
     redis_port: int
     redis_pass: str
-    tools_redis_host: str
-    tools_redis_port: int
-    tools_redis_pass: str
     enc_key: str
     region: str
     user_pool_id: str

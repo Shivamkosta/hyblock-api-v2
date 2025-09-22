@@ -42,7 +42,18 @@ class TopTrader(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}})
 
 
-class TopTraderResponse(BaseModel):
+class TopTraderAccountsResponse(BaseModel):
+    data: list[TopTrader]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {"data": [{"openDate": 1665047820, "longPct": 56.599999999999994, "shortPct": 43.4, "lsRatio": 1.304147465437788}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}
+        }
+    )
+
+
+class TopTraderPositionsResponse(BaseModel):
     data: list[TopTrader]
     metadata: MetaDataExchanges
 
@@ -61,7 +72,21 @@ class AnchoredTopTraderAccountsPositions(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1755069000, "cumulativeLongPct": 2.8700000000000045, "cumulativeShortPct": -2.86999999999999030}})
 
 
-class AnchoredTopTraderAccountsPositionsResponse(BaseModel):
+class AnchoredTopTraderAccountsResponse(BaseModel):
+    data: list[AnchoredTopTraderAccountsPositions]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "data": [{"openDate": 1755069000, "cumulativeLongPct": 2.8700000000000045, "cumulativeShortPct": -2.86999999999999030}],
+                "metadata": {"exchanges": [exchange_mapping["binance"]]},
+            }
+        }
+    )
+
+
+class AnchoredTopTraderPositionsResponse(BaseModel):
     data: list[AnchoredTopTraderAccountsPositions]
     metadata: MetaDataExchanges
 
