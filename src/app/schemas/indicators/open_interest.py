@@ -1,14 +1,37 @@
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic.json_schema import SkipJsonSchema
 
 from src.app.core.constants import exchange_mapping
-from src.app.core.enums import Anchor, MaketTypePerpStable
+from src.app.core.enums import AdvanceFilter, Anchor, MaketTypePerpStable
 from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
 class OpenInterestRequest(NormalizeModel, BaseRequestModel):
     marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
+
+    pass
+
+
+class OpenInterestDeltaRequest(BaseRequestModel):
+    marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
+    advanceFilter: AdvanceFilter | SkipJsonSchema[None] = Field(
+        Query(
+            default=None,
+            description=(
+                "Select an advanced filter option. <br> "
+                "empty means the operation will perform on the market value. <br>"
+                "`normalize` applies normalization to the data. <br> "
+                "`anchor-1h`, `anchor-4h`, or `anchor-1d` calculate anchored indicators "
+                "based on 1-hour, 4-hour, or 1-day periods. <br> "
+                "If not provided (default), no advanced filter is applied and operations are "
+                "performed directly on raw market values."
+            ),
+        )
+    )
+
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
     pass

@@ -248,7 +248,14 @@ MARKET_TYPE = {
     },
 }
 
-ANCHOR_SECONDS = {"1h": 3600, "4h": 14400, "1d": 86400}
+ANCHOR_SECONDS = {
+    "anchor-1h": 3600,
+    "1h": 3600,
+    "anchor-4h": 4 * 3600,
+    "4h": 4 * 3600,
+    "anchor-1d": 86400,
+    "1d": 86400,
+}
 
 BUCKET_MAPPING = {
     "1m": "bucket_size_1",

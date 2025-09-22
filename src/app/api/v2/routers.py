@@ -17,7 +17,7 @@ from src.app.api.v2.endpoints.indicators.liquidation_levels import (
 )
 from src.app.api.v2.endpoints.indicators.liquidation_levels_trading_view import liquidation_levels_tv
 from src.app.api.v2.endpoints.indicators.margin_lending_ratio import margin_lending_ratio_router
-from src.app.api.v2.endpoints.indicators.open_interest import anchored_oi_delta_router, open_interest_delta_router, open_interest_router
+from src.app.api.v2.endpoints.indicators.open_interest import open_interest_delta_router, open_interest_router
 from src.app.api.v2.endpoints.indicators.orderbook import (
     asks_increase_decrease_router,
     bid_ask_delta_router,
@@ -88,7 +88,7 @@ router.include_router(previous_month_level_router, prefix="/pmLevels", tags=["Or
 
 router.include_router(open_interest_router, prefix="/openInterest", tags=["Open Interest"])
 router.include_router(open_interest_delta_router, prefix="/openInterestDelta", tags=["Open Interest"])
-router.include_router(anchored_oi_delta_router, prefix="/anchoredOIDelta", tags=["Open Interest"])
+# router.include_router(anchored_oi_delta_router, prefix="/anchoredOIDelta", tags=["Open Interest"])
 
 
 router.include_router(bvol_router, prefix="/bvol", tags=["Options"])
