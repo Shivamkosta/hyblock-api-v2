@@ -89,10 +89,6 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
     collection_interval_in_second, collection_name = get_one_hour_collection_name(COLLECTION[indicator]) if timeframe in temp_timeframe else (60, COLLECTION[indicator])
     normalize = getattr(params, "normalize", "false")
     advance_filter = getattr(params, "advanceFilter", None)
-    # if normalize == "true" or (advance_filter is not None and advance_filter.value == "normalize"):
-    #     start_time = params.startTime - normalize_lookback * INTERVALS[timeframe]
-    # else:
-    #     start_time = params.startTime
     start_time = params.startTime - normalize_lookback * INTERVALS[timeframe] if normalize == "true" or (advance_filter is not None and advance_filter.value == "normalize") else params.startTime
     return {
         "exchanges": params.exchange,
