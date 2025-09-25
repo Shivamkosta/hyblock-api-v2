@@ -85,7 +85,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             merged_data = accumulate_whale_retail_delta(merged_data, params.anchor)
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
 
-        background_tasks.add_task(logger, request, params, 200)
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return sanitize_json_response(merged_data, args)
     except HTTPException:
         return raise_http_exception(

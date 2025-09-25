@@ -130,7 +130,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         for data in agg_data:
             data["avgSpread"] = data["total"] / data["count"] if data["count"] > 0 else 0
             del data["total"], data["count"]
-    background_tasks.add_task(logger, request, params, 200)
+    background_tasks.add_task(logger, request, params, 200, "Request successful")
     return sanitize_json_response(agg_data, args, False)
 
 

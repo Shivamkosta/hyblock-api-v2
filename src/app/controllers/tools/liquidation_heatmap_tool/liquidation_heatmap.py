@@ -167,7 +167,6 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
-        background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
         resp = await get_coefficient()
         LIQ_CONFIG = resp[0]["backend_config"]["liq_config"]
@@ -197,6 +196,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         exchange = args.get("exchange", "")
         exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
         transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return {"data": result, "metadata": {"exchanges": transformed_exchanges}}
 
     except HTTPException:

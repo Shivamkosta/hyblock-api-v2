@@ -45,7 +45,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["symbol"] = get_symbol(args["exchange"], params.get("coin") if isinstance(params, dict) else getattr(params, "coin", None))
 
         # Add logging to background tasks with appropriate arguments
-        background_tasks.add_task(logger, request, params, 200)
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         data = await trade_data(args, background_tasks, resources)
         return sanitize_json_response(data, args)
 

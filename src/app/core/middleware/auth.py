@@ -15,6 +15,7 @@ from src.app.core.utilities.exception_helper import (
     raise_http_exception,
     return_json_response,
 )
+from src.app.core.utilities.logger import logger as sqs_logger
 from src.app.core.utilities.time_helper import get_utc_timestamp, str_to_datetime
 
 # Caching JWKS keys for performance
@@ -111,6 +112,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
         api_key: str = request.headers.get("x-api-key") or request.headers.get("X-API-KEY")
 
         if not api_key:
+            await sqs_logger(request, dict(request.query_params), 401, "Unauthorized: Missing api key")
             return return_json_response(
                 status_code=401,
                 error_code="MISSING_API_KEY",
@@ -118,12 +120,12 @@ class AuthMiddleware(BaseHTTPMiddleware):
             )
 
         if not token or not token.startswith("Bearer "):
+            await sqs_logger(request, dict(request.query_params), 400, "Unauthorized: Missing or invalid token format")
             return return_json_response(
                 status_code=400,
                 error_code="INVALID_TOKEN",
                 message="Unauthorized: Missing or invalid token format",
             )
-
         token = token.replace("Bearer ", "").strip()
 
         try:
@@ -135,18 +137,21 @@ class AuthMiddleware(BaseHTTPMiddleware):
             await validate_token(token)
 
         except ExpiredSignatureError:
+            await sqs_logger(request, dict(request.query_params), 401, "Unauthorized: Token expired")
             return return_json_response(
                 status_code=401,
                 error_code="TOKEN_EXPIRED",
                 message="Unauthorized: Token expired",
             )
         except InvalidTokenError:
+            await sqs_logger(request, dict(request.query_params), 401, "Unauthorized: Invalid token")
             return return_json_response(
                 status_code=401,
                 error_code="INVALID_TOKEN",
                 message="Unauthorized: Invalid token",
             )
         except HTTPException as e:
+            await sqs_logger(request, dict(request.query_params), e.status_code, e.detail.get("message", "An error occurred."))
             return return_json_response(
                 status_code=e.status_code,
                 error_code=e.detail.get("error_code", "UNKNOWN_ERROR"),

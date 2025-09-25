@@ -1,6 +1,6 @@
 from typing import TypeVar
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 
 from src.app.controllers.tools.position_heatmap.position_heatmap import get_data
@@ -25,10 +25,11 @@ def create_position_heatmap_handler(router: APIRouter, request_model: type[T], s
     )
     async def position_heatmap_handler(
         request: Request,
+        background_tasks: BackgroundTasks,
         params: T = Depends(get_validator(request_model, is_multi_exchange=False)),
     ):
         try:
-            return await get_data(request, params)
+            return await get_data(request, background_tasks, params)
         except HTTPException as e:
             raise raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message=f"{e}")
 

@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 
@@ -20,7 +19,7 @@ from src.app.core.middleware.rate_limiter import RateLimitMiddleware
 from src.app.core.redis1 import shutdown_redis_client, startup_redis_client
 from src.app.core.security import custom_openapi, get_custom_redoc_ui_html
 from src.app.core.utilities.catalog_loader import CatalogLoader
-from src.app.core.utilities.exception_helper import ErrorCode, raise_http_exception
+from src.app.core.utilities.exception_helper import init_exception_handlers
 
 
 @asynccontextmanager
@@ -76,28 +75,7 @@ async def custom_swagger_ui_html():
     )
 
 
-@app.middleware("http")
-async def attach_timestamp(request: Request, call_next):
-    request.state.timestamp = int(time.time() * 1000)  # Attach timestamp to request object
-    return await call_next(request)
-
-
-@app.exception_handler(RequestValidationError)
-async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    detail = ""
-    status_code = 422
-    ERROR_CODE: ErrorCode = "INVALID_INPUT"
-    for err in exc.errors():
-        if err["type"] == "missing":
-            ERROR_CODE = "BAD_REQUEST"
-            status_code = 400
-            detail += f"{err['loc'][1]} is missing, "
-        elif err["type"] == "enum":
-            detail += f"{err['loc'][1]} must be in {err['ctx']['expected']}"
-        else:
-            detail += f"Invalid {err['loc'][1]}, "
-    raise_http_exception(status_code=status_code, error_code=ERROR_CODE, message=detail.strip(", "))
-
+init_exception_handlers(app)
 
 # Apply Authentication & Rate Limiter Middleware (excluding docs)
 EXCLUDED_PATHS = {"/v2/doc", "/v2/api-explorer", "/v2/openapi.json", "/v2/ping"}
@@ -114,6 +92,13 @@ app.add_middleware(
     excluded_paths=EXCLUDED_PATHS,
 )
 app.add_middleware(AuthMiddleware, excluded_paths=EXCLUDED_PATHS)
+
+
+@app.middleware("http")
+async def attach_timestamp(request: Request, call_next):
+    request.state.timestamp = int(time.time() * 1000)
+    return await call_next(request)
+
 
 # Enable CORS
 app.add_middleware(
