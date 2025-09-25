@@ -72,7 +72,6 @@ async def fetch_data(args, background_tasks, request, resources: Resources):
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
-        background_tasks.add_task(logger, request, params, 200)
         params = params.model_dump()
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3), "buyVolume": ("$sum", 5), "sellVolume": ("$sum", 6)}
         exchange = ",".join(params["exchange"]).lower()
@@ -104,7 +103,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         exchange = args.get("exchange", "")
         exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
         transformed_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]
+        background_tasks.add_task(logger, request, params, 200, "Request successfull")
         return {"data": result, "metadata": {"exchanges": transformed_exchanges}}
 
     except HTTPException as e:
-        raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message=f"{e}")
+        raise raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message=f"{e}")

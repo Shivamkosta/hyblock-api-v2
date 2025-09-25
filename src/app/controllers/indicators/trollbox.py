@@ -31,7 +31,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 data["long"] = data["totalSize"]
                 data["short"] = float(0)
                 data["user"] = data["user"]
-        background_tasks.add_task(logger, request, params, 200)
+        background_tasks.add_task(logger, request, params, 200, "Request successfull")
         sorted_data = sorted(result, key=lambda x: x["openDate"])
         return sanitize_json_response(sorted_data, args)
 

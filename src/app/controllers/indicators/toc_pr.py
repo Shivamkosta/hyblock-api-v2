@@ -57,7 +57,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 else:
                     agg_data[idx]["participationRatio"] = 0
 
-        background_tasks.add_task(logger, request, params, 200)
+        background_tasks.add_task(logger, request, params, 200, "Request successfull")
         return sanitize_json_response(agg_data, args)
 
     except HTTPException:

@@ -74,5 +74,5 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_net_position, output_keys=["cumulativeNetLongs", "cumulativeNetShorts"])
         del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
 
-    background_tasks.add_task(logger, request, params, 200)
+    background_tasks.add_task(logger, request, params, 200, "Request successfull")
     return sanitize_json_response(agg_data, args)

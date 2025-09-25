@@ -9,6 +9,7 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import fetch_leaderboard_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
@@ -30,6 +31,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 result[idx]["total"] = item["b"][0][0]
                 result[idx]["openDate"] = int(item["ts"].timestamp())
 
+        background_tasks.add_task(logger, request, params, 200, "Request successfull")
         return sanitize_json_response(result, args)
 
     except HTTPException:

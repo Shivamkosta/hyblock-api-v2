@@ -52,7 +52,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             for data in merged_data:
                 data["avgLevDelta"] = data["longLeverage"] - data["shortLeverage"]
 
-        background_tasks.add_task(logger, request, params, 200)
+        background_tasks.add_task(logger, request, params, 200, "Request successfull")
         return sanitize_json_response(merged_data, args)
 
     except HTTPException:

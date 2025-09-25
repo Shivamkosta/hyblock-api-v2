@@ -55,5 +55,5 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             data["fundingRate"] = data["fundingRate"] / len(params.exchange)
             data["indicativeFundingRate"] = data["indicativeFundingRate"] / len(params.exchange)
 
-    background_tasks.add_task(logger, request, params, 200)
+    background_tasks.add_task(logger, request, params, 200, "Request successfull")
     return sanitize_json_response(agg_data, args)

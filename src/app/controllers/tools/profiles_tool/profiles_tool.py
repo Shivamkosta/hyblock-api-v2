@@ -1,15 +1,16 @@
 import aiohttp
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.core.config import settings
 from src.app.core.constants import exchange_mapping
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 from src.app.core.utilities.time_helper import convert_to_unix_seconds
 
 OK = 200
 
 
-async def get_data(params):
+async def get_data(request: Request, background_tasks: BackgroundTasks, params):
     try:
         indicator_map = {
             "buySell": "buySell",
@@ -61,6 +62,7 @@ async def get_data(params):
         else:
             price_size_list = [{"price": x, "size": y} for x, y in zip(x_list, y_list)]
 
+        background_tasks.add_task(logger, request, params, 200, "Request successfull")
         return {
             "data": {
                 "currentPrice": price,

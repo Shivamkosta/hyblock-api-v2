@@ -8,6 +8,7 @@ from starlette.responses import JSONResponse
 from src.app.core.logger import log_error
 from src.app.core.redis1 import get_redis_client
 from src.app.core.utilities.exception_helper import return_json_response
+from src.app.core.utilities.logger import logger as sqs_logger
 
 
 async def get_ttl_and_value(key: str, redis_client):
@@ -52,6 +53,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             else:
                 count = int(count)
                 if count >= self.limit:
+                    await sqs_logger(request, dict(request.query_params), 429, "Too many requests")
                     return JSONResponse(
                         status_code=429,
                         content={
