@@ -63,5 +63,5 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     if request.scope["path"] == "/anchoredCVD":
         agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_volume_delta, output_keys=["cumulativeDelta"], remove_keys=["buyVolume", "sellVolume"])
         del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
-    background_tasks.add_task(logger, request, params, 200, "Request successfull")
+    background_tasks.add_task(logger, request, params, 200, "Request successful")
     return {"data": agg_data}

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
 from src.app.controllers.indicators.catalog import get_data
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -17,9 +17,9 @@ catalog_router = APIRouter()
     description="List of supported symbols, endpoinNames, and exchanges.",
     response_description="Request was successful.",
 )
-async def handler(request: Request, params: CatalogRequest = Depends(CatalogRequest)):
+async def handler(request: Request, background_tasks: BackgroundTasks, params: CatalogRequest = Depends(CatalogRequest)):
     try:
-        return await get_data(request, params)
+        return await get_data(request, background_tasks, params)
     except HTTPException as e:
         if e.status_code == HTTP_STATUS_UNPROCESSABLE_ENTITY:
             raise raise_http_exception(status_code=HTTP_STATUS_UNPROCESSABLE_ENTITY, error_code="INVALID_INPUT", message=e.detail.get("message"))

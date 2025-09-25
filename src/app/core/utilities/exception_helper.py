@@ -1,12 +1,11 @@
-from typing import Any, Union, cast
+from typing import Union
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.responses import JSONResponse
 from typing_extensions import Literal
 
 from src.app.core.config import settings
-from src.app.core.utilities.logger import logger
 from src.app.core.utilities.logger import logger as sqs_logger
 
 # Define the allowed error codes
@@ -83,7 +82,6 @@ async def unified_exception_handler(request: Request, exc: Union[RequestValidati
     ERROR_CODE: ErrorCode = "INVALID_INPUT"
     detail = ""
     if isinstance(exc, RequestValidationError):
-        # Handle validation errors
         for err in exc.errors():
             if err["type"] == "missing":
                 ERROR_CODE = "BAD_REQUEST"
@@ -131,44 +129,3 @@ def init_exception_handlers(app: FastAPI) -> None:
     """Initialize all exception handlers for the FastAPI app"""
     app.add_exception_handler(RequestValidationError, unified_exception_handler)
     app.add_exception_handler(HTTPException, unified_exception_handler)
-
-
-async def handle_exception(
-    request: Request,
-    response: Response,
-    background_tasks: BackgroundTasks,
-    params: Any,
-    exc: Exception,
-):
-    """
-    Unified error handler for FastAPI routes.
-    Logs the error and raises a standardized HTTPException.
-    """
-    if isinstance(exc, HTTPException):
-        response.status_code = exc.status_code or 500
-        error_message = getattr(exc, "detail", None) or str(exc) or "Unexpected error"
-
-        error_code: ErrorCode = cast(
-            ErrorCode,
-            status_code_map.get(response.status_code, "INTERNAL_SERVER_ERROR"),
-        )
-    else:
-        response.status_code = 500
-        error_message = str(exc) or "Internal Server Error"
-        error_code: ErrorCode = "INTERNAL_SERVER_ERROR"
-
-    # Log error in background
-    background_tasks.add_task(
-        logger,
-        request,
-        params,
-        response.status_code,
-        error_message,
-    )
-
-    # Raise standardized HTTPException
-    raise raise_http_exception(
-        status_code=response.status_code,
-        error_code=error_code,
-        message=error_message,
-    )

@@ -62,7 +62,7 @@ async def get_data(request: Request, background_tasks: BackgroundTasks, params):
         else:
             price_size_list = [{"price": x, "size": y} for x, y in zip(x_list, y_list)]
 
-        background_tasks.add_task(logger, request, params, 200, "Request successfull")
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return {
             "data": {
                 "currentPrice": price,

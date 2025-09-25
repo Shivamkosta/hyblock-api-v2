@@ -1,9 +1,9 @@
-from fastapi import Request
+from fastapi import BackgroundTasks, Request
 
 from src.app.core.constants import exchange_mapping
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.core.utilities.logger import logger as sqs_logger
+from src.app.core.utilities.logger import logger
 
 endpoints = {
     "userBotRatio",
@@ -38,7 +38,7 @@ invalid_endpoint_name = {
 allowed = {"btc", "eth"}
 
 
-async def get_data(request: Request, params):
+async def get_data(request: Request, background_tasks: BackgroundTasks, params):
     modified_exchanges = {}
     request_type_value = "allExchanges" if params.endpointName == "all" else params.endpointName
     exchange_wise_coin = CatalogLoader.get_catalog(request_type=request_type_value)
@@ -88,5 +88,5 @@ async def get_data(request: Request, params):
         filtered_result[exchange_mapping["binance"]] = [coin for coin in filtered_result[exchange_mapping["binance"]] if coin in allowed]
     if params.endpointName == "dvol":
         filtered_result[exchange_mapping["deribit"]] = [coin for coin in filtered_result[exchange_mapping["deribit"]] if coin in allowed]
-    await sqs_logger(request, params, 200, "Request successfull")
+    background_tasks.add_task(logger, request, params, 200, "Request successful")
     return {"data": filtered_result}

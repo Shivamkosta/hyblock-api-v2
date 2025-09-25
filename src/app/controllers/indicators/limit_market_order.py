@@ -99,7 +99,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                     item["total"] = (item["buySizeUSD"] + item["sellSizeUSD"]) / totalLimitCount
                 item["delta"] = item["buy"] - item["sell"]
 
-        background_tasks.add_task(logger, request, params, 200, "Request successfull")
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return sanitize_json_response(agg_data, args)
 
     except HTTPException:

@@ -31,7 +31,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 result[idx]["total"] = item["b"][0][0]
                 result[idx]["openDate"] = int(item["ts"].timestamp())
 
-        background_tasks.add_task(logger, request, params, 200, "Request successfull")
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return sanitize_json_response(result, args)
 
     except HTTPException:

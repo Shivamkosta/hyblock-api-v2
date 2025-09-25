@@ -126,5 +126,5 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
         aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
 
     # --- Logging and Response ---
-    background_tasks.add_task(logger, request, params, 200, "Request successfull")
+    background_tasks.add_task(logger, request, params, 200, "Request successful")
     return sanitize_json_response(aggregated_data, common_args)

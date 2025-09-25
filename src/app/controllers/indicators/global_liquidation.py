@@ -48,5 +48,5 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     agg_data = aggregate_exchange_nested_data(merged_data, outer_keys, args)
     if len(agg_data) > args["limit"]:
         agg_data.pop()
-    background_tasks.add_task(logger, request, params, 200, "Request successfull")
+    background_tasks.add_task(logger, request, params, 200, "Request successful")
     return sanitize_json_response(agg_data, args)

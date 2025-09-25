@@ -12,7 +12,7 @@ from src.app.core.resource import Resources
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.core.utilities.logger import logger as sqs_logger
+from src.app.core.utilities.logger import logger
 
 
 async def get_api_data_availability(request, db: AsyncIOMotorClient, endpoint_name, exchanges, symbols, collection=None):
@@ -120,5 +120,5 @@ async def get_data(request: Request, background_tasks: BackgroundTasks, params, 
     for item in data:
         if item["exchange"] in exchange_mapping:
             item["exchange"] = exchange_mapping[item["exchange"]]
-    await sqs_logger(request, params, 200, "Request successfull")
+    background_tasks.add_task(logger, request, params, 200, "Request successful")
     return {"data": data}
