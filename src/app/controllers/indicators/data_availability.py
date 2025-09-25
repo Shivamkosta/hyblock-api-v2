@@ -103,7 +103,7 @@ async def validate_exchange_and_coin(request, params, exchange_coin_info) -> Any
 async def get_data(request: Request, background_tasks: BackgroundTasks, params, resources: Resources):
     res = CatalogLoader.get_catalog(request_type=params.endpointName)
     if "not_found" in res:
-        raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid endpoint Name")
+        raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid endpoint name")
     collection = API_COLLECTION[params.endpointName] if params.endpointName not in {"whalePositionDominance", "traderSentimentGap"} else None
     exchange_list = list(res.keys())
     await validate_exchange_and_coin(request, params, res)
