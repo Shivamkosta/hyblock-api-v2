@@ -22,6 +22,7 @@ def validate_exchange_and_coin(
 ) -> dict[str, Any]:
     combined_market_types = {**MARKET_TYPE}
     exchange_list = params.exchange.split(",") if params.exchange else []
+
     if not exchange_list:
         if hasattr(params, "marketTypes"):
             market_type = combined_market_types.get(params.marketTypes.value, {})
@@ -42,22 +43,27 @@ def validate_exchange_and_coin(
             message="Multiple exchanges or coins are not allowed. Please provide only one exchange and one coin.",
         )
 
-    for idx, exchange in enumerate(exchange_list):
+    valid_exchanges = []
+    for exchange in exchange_list:
         exchange = exchange.strip()
         normalized_exchange = exchange.replace("_", "").lower() if exchange == "okx_qtrly" else exchange
+
         if normalized_exchange not in exchange_coin_info:
-            exchange = exchange_mapping.get(exchange, exchange)
-            return raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"Invalid exchange: '{exchange}' for this API.")
+            continue
 
         if params.coin not in exchange_coin_info[normalized_exchange]:
-            exchange = exchange_mapping.get(exchange, exchange)
-            return raise_http_exception(
-                status_code=422,
-                error_code="INVALID_INPUT",
-                message=f"Invalid coin: '{params.coin}' for exchange '{exchange}'.",
-            )
-        exchange_list[idx] = normalized_exchange
-    return {"exchange": exchange_list, "coin": params.coin}
+            continue
+
+        valid_exchanges.append(normalized_exchange)
+
+    if not valid_exchanges:
+        raise raise_http_exception(
+            status_code=422,
+            error_code="INVALID_INPUT",
+            message=f"Invalid coin: '{params.coin}' for exchange '{params.exchange}'",
+        )
+
+    return {"exchange": valid_exchanges, "coin": params.coin}
 
 
 def validate_wbtc_req(member: str):
