@@ -1,5 +1,5 @@
 import aiohttp
-from fastapi import HTTPException, Request
+from fastapi import BackgroundTasks, HTTPException, Request
 
 from src.app.controllers.tools.position_heatmap.constants import indicator_map, lookback_map
 from src.app.core.config import settings
@@ -7,11 +7,12 @@ from src.app.core.constants import exchange_mapping
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 
 OK = 200
 
 
-async def get_data(request: Request, params):
+async def get_data(request: Request, background_tasks: BackgroundTasks, params):
     try:
         exchange = params.exchange[0]
         graph_type = indicator_map[params.graphType.value]
@@ -43,6 +44,7 @@ async def get_data(request: Request, params):
                     step_value["size"] += data["z"][z_index][2]
                     z_index += 1
                 result.append(step_value)
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return {"data": result, "metadata": {"exchanges": [exchange_mapping[params.exchange[0]]]}}
 
     except HTTPException as e:

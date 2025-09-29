@@ -7,6 +7,7 @@ from starlette.responses import JSONResponse
 from src.app.core.logger import log_error
 from src.app.core.redis1 import get_redis_client
 from src.app.core.utilities.exception_helper import return_json_response
+from src.app.core.utilities.logger import logger as sqs_logger
 
 
 class BurstLimitMiddleware(BaseHTTPMiddleware):
@@ -72,6 +73,7 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
                 current_count, success = result[0], result[1]
 
                 if not success:
+                    await sqs_logger(request, dict(request.query_params), 429, f"Too many concurrent requests (limit: {self.burst_limit})")
                     return JSONResponse(
                         status_code=429,
                         content={
@@ -89,6 +91,7 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
 
             except Exception as e:
                 log_error(f"Failed to increment burst counter: {e}")
+                await sqs_logger(request, dict(request.query_params), 429, "Too many concurrent requests")
                 return JSONResponse(
                     status_code=429,
                     content={

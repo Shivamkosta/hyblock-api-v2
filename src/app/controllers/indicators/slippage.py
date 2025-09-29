@@ -112,7 +112,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         for item in agg_data:
             item["averageMax"] = item["high"] / len(params.exchange)
 
-        background_tasks.add_task(logger, request, params, 200)
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return sanitize_json_response(agg_data, args)
 
     except HTTPException:

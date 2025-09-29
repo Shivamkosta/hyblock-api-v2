@@ -69,7 +69,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         if request.scope["path"] == "/v2/anchoredOIDelta":
             agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_oi_delta, output_keys=["cumulativeOIDelta"], remove_keys=["close", "open"])
             del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
-        background_tasks.add_task(logger, request, params, 200)
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return sanitize_json_response(agg_data, args)
 
     except HTTPException:

@@ -3,6 +3,7 @@ import logging
 import traceback
 from typing import Any
 
+from fastapi import BackgroundTasks, Request
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.app.core.constants import API_COLLECTION, exchange_mapping
@@ -11,9 +12,10 @@ from src.app.core.resource import Resources
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 
 
-async def get_api_data_availability(db: AsyncIOMotorClient, endpoint_name, exchanges, symbols, collection=None):
+async def get_api_data_availability(request, db: AsyncIOMotorClient, endpoint_name, exchanges, symbols, collection=None):
     try:
         availability_tasks = []
 
@@ -82,7 +84,7 @@ def get_coin_list(exchanges, coin):
     return [get_symbol(exchange=exch, coin=coin) for exch in exchanges]
 
 
-def validate_exchange_and_coin(params, exchange_coin_info) -> Any | None:
+async def validate_exchange_and_coin(request, params, exchange_coin_info) -> Any | None:
     exchange_list = exchange_coin_info.keys()
     is_available = False
     for idx, exchange in enumerate(exchange_list):
@@ -98,15 +100,15 @@ def validate_exchange_and_coin(params, exchange_coin_info) -> Any | None:
     return None
 
 
-async def get_data(params, resources: Resources):
+async def get_data(request: Request, background_tasks: BackgroundTasks, params, resources: Resources):
     res = CatalogLoader.get_catalog(request_type=params.endpointName)
     if "not_found" in res:
-        raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid Endpoint Name")
+        raise raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid endpoint name")
     collection = API_COLLECTION[params.endpointName] if params.endpointName not in {"whalePositionDominance", "traderSentimentGap"} else None
     exchange_list = list(res.keys())
-    validate_exchange_and_coin(params, res)
+    await validate_exchange_and_coin(request, params, res)
     symbol = get_coin_list(res, params.coin)
-    data = await get_api_data_availability(resources.mongo, params.endpointName, exchange_list, symbol, collection)
+    data = await get_api_data_availability(request, resources.mongo, params.endpointName, exchange_list, symbol, collection)
     for idx, item in enumerate(data):
         meta = item.get("metaData", {})
         data[idx]["availabilityFrom"] = item.get("ts").strftime("%Y-%m-%d %H:%M:%S") if item.get("ts") else item.get("_id").strftime("%Y-%m-%d %H:%M:%S")
@@ -118,4 +120,5 @@ async def get_data(params, resources: Resources):
     for item in data:
         if item["exchange"] in exchange_mapping:
             item["exchange"] = exchange_mapping[item["exchange"]]
+    background_tasks.add_task(logger, request, params, 200, "Request successful")
     return {"data": data}

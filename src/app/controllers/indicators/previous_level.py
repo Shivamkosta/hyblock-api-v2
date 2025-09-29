@@ -82,7 +82,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                     item["closeDate"] = item.get("openDate", 0) + 604800
                 else:
                     item["closeDate"] = add_a_month(item.get("openDate"))
-        background_tasks.add_task(logger, request, params, 200)
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return sanitize_json_response(merged_data[0], args)
 
     except HTTPException:

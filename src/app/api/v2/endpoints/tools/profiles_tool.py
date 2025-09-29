@@ -1,6 +1,6 @@
 from typing import TypeVar
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 
 from src.app.controllers.tools.profiles_tool.profiles_tool import get_data
@@ -25,10 +25,12 @@ def create_profile_handler(router: APIRouter, request_model: type[T], summary: s
         response_description="Request was successful",
     )
     async def profile_handler(
+        request: Request,
+        background_tasks: BackgroundTasks,
         params: T = Depends(get_validator(request_model, is_multi_exchange=False)),
     ):
         try:
-            return await get_data(params)
+            return await get_data(request, background_tasks, params)
         except HTTPException as e:
             return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message=f"{e}")
 

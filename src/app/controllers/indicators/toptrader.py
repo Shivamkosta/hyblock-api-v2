@@ -105,7 +105,7 @@ async def get_data(request, params, background_tasks: BackgroundTasks, resources
         if request.scope["path"] in {"/v2/anchoredTopTraderAccounts", "/v2/anchoredTopTraderPositions"}:
             merged_data = accumulate_top_trader_account_position(merged_data, params.anchor)
             del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
-        background_tasks.add_task(logger, request, params, 200)
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return sanitize_json_response(merged_data, args)
 
     except HTTPException:

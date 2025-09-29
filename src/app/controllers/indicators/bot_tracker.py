@@ -52,5 +52,5 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
     for data in agg_data:
         data["total"] = data["totalBotTrade"]
-    background_tasks.add_task(logger, request, params, 200)
+    background_tasks.add_task(logger, request, params, 200, "Request successful")
     return sanitize_json_response(agg_data, args)
