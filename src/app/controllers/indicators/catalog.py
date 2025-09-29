@@ -57,6 +57,7 @@ async def get_data(request: Request, background_tasks: BackgroundTasks, params):
         mapped_key = exchange_mapping.get(key, key)
         modified_exchanges[mapped_key] = value
     if params.exchange == "all" and params.symbol == "all" and params.endpointName == "all":
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return {"data": modified_exchanges}
 
     exchange_list = set(params.exchange.split(",")) if params.exchange != "all" else set(modified_exchanges.keys())
