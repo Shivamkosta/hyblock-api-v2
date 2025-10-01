@@ -34,11 +34,17 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 i += 1
                 j += 1
 
-        background_tasks.add_task(logger, request, params, 200)
         if isinstance(result, list) and params.sort.value != "asc":
             result.reverse()
         exchanges = params.exchange
         updated_exchanges = [exchange_mapping.get(exch, exch) for exch in exchanges]
+        background_tasks.add_task(
+            logger,
+            request,
+            {**params.model_dump(), "exchange": exchange_mapping.get(params.exchange[0], [])},
+            200,
+            "Request successful",
+        )
         return {"data": result, "metadata": {"exchanges": updated_exchanges}}
     except HTTPException:
         return raise_http_exception(

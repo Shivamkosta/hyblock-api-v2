@@ -23,6 +23,7 @@ def validate_exchange_and_coin(
     combined_market_types = {**MARKET_TYPE}
     exchange_list = params.exchange.split(",") if params.exchange else []
 
+    # If no exchange provided, fallback to marketTypes or all exchanges
     if not exchange_list:
         if hasattr(params, "marketTypes"):
             market_type = combined_market_types.get(params.marketTypes.value, {})
@@ -36,19 +37,23 @@ def validate_exchange_and_coin(
         else:
             exchange_list = list(exchange_coin_info.keys())
 
+    # Disallow multiple exchanges/coins if flag is set
     if not is_multi_exchange and (len(exchange_list) > 1 or len(params.coin.split(",")) > 1):
-        return raise_http_exception(
+        raise raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
             message="Multiple exchanges or coins are not allowed. Please provide only one exchange and one coin.",
         )
 
     valid_exchanges = []
+    invalid_exchanges = []
+
     for exchange in exchange_list:
         exchange = exchange.strip()
         normalized_exchange = exchange.replace("_", "").lower() if exchange == "okx_qtrly" else exchange
 
         if normalized_exchange not in exchange_coin_info:
+            invalid_exchanges.append(exchange)
             continue
 
         if params.coin not in exchange_coin_info[normalized_exchange]:
@@ -56,11 +61,20 @@ def validate_exchange_and_coin(
 
         valid_exchanges.append(normalized_exchange)
 
+    # Handle invalid exchanges explicitly
+    if invalid_exchanges:
+        raise raise_http_exception(
+            status_code=422,
+            error_code="INVALID_INPUT",
+            message=f"Invalid exchange: {', '.join(invalid_exchanges)}",
+        )
+
+    # Handle invalid coin after exchanges are validated
     if not valid_exchanges:
         raise raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
-            message=f"Invalid coin: '{params.coin}' for exchange '{params.exchange}'",
+            message=f"Invalid coin: '{params.coin}' for exchange: {', '.join(exchange_list)}",
         )
 
     return {"exchange": valid_exchanges, "coin": params.coin}
