@@ -98,7 +98,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             "end_time": params["end_time"],
             "position": position,
         }
-        background_tasks.add_task(logger, request, params, 200)
         result = await fetch_data(args, background_tasks, request, resources)
         exchange = args.get("exchange", "")
         exchange_list = [e.strip() for e in exchange.split(",") if e.strip()]
@@ -107,13 +106,12 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             logger,
             request,
             {
-                **params,  # keep everything else the same
+                **params,
                 "exchange": [exchange_mapping.get(e, e) for e in params.get("exchange", [])],
             },
             200,
             "Request successful",
         )
-        # background_tasks.add_task(logger, request, params, 200, "Request successful")
         return {"data": result, "metadata": {"exchanges": transformed_exchanges}}
 
     except HTTPException as e:
