@@ -71,7 +71,6 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
                 )
 
                 current_count, success = result[0], result[1]
-
                 if not success:
                     await sqs_logger(request, dict(request.query_params), 429, f"Too many concurrent requests (limit: {self.burst_limit})")
                     return JSONResponse(

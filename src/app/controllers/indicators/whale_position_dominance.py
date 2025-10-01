@@ -6,9 +6,10 @@ from src.app.controllers.indicators.toptrader import get_data
 from src.app.core.constants import exchange_mapping
 from src.app.core.resource import Resources
 from src.app.core.utilities.exception_helper import raise_http_exception
+from src.app.core.utilities.logger import logger
 
 
-async def get_result(params, background_tasks: BackgroundTasks, resources: Resources):
+async def get_result(params, request: Request, background_tasks: BackgroundTasks, resources: Resources):
     try:
         request_1 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderPositions", "headers": []})
         request_2 = Request({"type": "http", "method": "GET", "path": "/v2/topTraderAccounts", "headers": []})
@@ -37,6 +38,7 @@ async def get_result(params, background_tasks: BackgroundTasks, resources: Resou
             result.reverse()
         exchanges = params.exchange
         updated_exchanges = [exchange_mapping.get(exch, exch) for exch in exchanges]
+        background_tasks.add_task(logger, request, params, 200, "Request successful")
         return {"data": result, "metadata": {"exchanges": updated_exchanges}}
     except HTTPException:
         return raise_http_exception(

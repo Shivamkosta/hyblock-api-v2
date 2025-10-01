@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 
 from src.app.controllers.indicators.whale_position_dominance import get_result
 from src.app.core.resource import Resources, get_resources
@@ -22,9 +22,10 @@ whale_position_dominance_router = APIRouter()
 async def whale_position_dominance_handler(
     resources: Annotated[Resources, Depends(get_resources)],
     background_tasks: BackgroundTasks,
+    request: Request,
     params: WhalePositionDominanceRequest = Depends(get_validator(WhalePositionDominanceRequest, is_multi_exchange=False)),
 ):
     try:
-        return await get_result(params, background_tasks, resources)
+        return await get_result(params, request, background_tasks, resources)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
