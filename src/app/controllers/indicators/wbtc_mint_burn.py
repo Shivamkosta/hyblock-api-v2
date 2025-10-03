@@ -38,7 +38,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             aggregated_data[open_date]["burn"] += entry["burn"]
 
         final_result = [{"openDate": key, **values} for key, values in aggregated_data.items()]
-        background_tasks.add_task(logger, request, params, 200, "Request successful")
+        background_tasks.add_task(
+            logger,
+            request,
+            {**params.dict(), "exchange": [exchange_mapping.get(e, e) for e in params.exchange]},
+            200,
+            "Request successful",
+        )
         return {"data": final_result, "metadata": {"exchanges": [exchange_mapping[args["exchange"]]]}}
 
     except HTTPException:

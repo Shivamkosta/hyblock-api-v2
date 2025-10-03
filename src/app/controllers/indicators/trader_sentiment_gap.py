@@ -41,7 +41,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         background_tasks.add_task(
             logger,
             request,
-            {**params.model_dump(), "exchange": exchange_mapping.get(params.exchange[0], [])},
+            {**params.model_dump(), "exchange": [exchange_mapping.get(e, e) for e in params.exchange]},
             200,
             "Request successful",
         )

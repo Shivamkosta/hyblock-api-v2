@@ -4,7 +4,7 @@ import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
-from src.app.core.constants import ANCHOR_SECONDS
+from src.app.core.constants import ANCHOR_SECONDS, exchange_mapping
 from src.app.core.enums import Indicators
 from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
@@ -75,7 +75,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         if request.scope["path"] == "/v2/anchoredOIDelta":
             agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_oi_delta, output_keys=["cumulativeOIDelta"], remove_keys=["close", "open"])
             del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
-        background_tasks.add_task(logger, request, params, 200, "Request successful")
+        background_tasks.add_task(
+            logger,
+            request,
+            {**params.dict(), "exchange": [exchange_mapping.get(e, e) for e in params.exchange]},
+            200,
+            "Request successful",
+        )
         return sanitize_json_response(agg_data, args)
 
     except HTTPException:

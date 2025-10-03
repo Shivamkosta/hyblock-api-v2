@@ -67,8 +67,14 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                                 }
                             )
                 response_idx += 1
-        background_tasks.add_task(logger, request, params, 200, "Request successful")
         transformed_exchange = [exchange_mapping.get(ex, ex) for ex in params.exchange]
+        background_tasks.add_task(
+            logger,
+            request,
+            {**params.dict(), "exchange": transformed_exchange},
+            200,
+            "Request successful",
+        )
         return {"data": results, "metadata": {"exchanges": transformed_exchange}}
 
     except HTTPException:
