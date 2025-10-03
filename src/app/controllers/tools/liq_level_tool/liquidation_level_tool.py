@@ -106,8 +106,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             logger,
             request,
             {
-                **params,  # ✅ already a dict
-                "exchange": exchange_mapping.get(params["exchange"][0], ""),
+                **params,
+                "exchange": [exchange_mapping.get(e, e) for e in params["exchange"]],
             },
             200,
             "Request successful",

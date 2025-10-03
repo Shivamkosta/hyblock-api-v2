@@ -2,6 +2,7 @@ import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Indicators
 from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
@@ -45,8 +46,14 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["symbol"] = get_symbol(args["exchange"], params.get("coin") if isinstance(params, dict) else getattr(params, "coin", None))
 
         # Add logging to background tasks with appropriate arguments
-        background_tasks.add_task(logger, request, params, 200, "Request successful")
         data = await trade_data(args, background_tasks, resources)
+        background_tasks.add_task(
+            logger,
+            request,
+            {**params.dict(), "exchange": [exchange_mapping.get(e, e) for e in params.exchange]},
+            200,
+            "Request successful",
+        )
         return sanitize_json_response(data, args)
 
     except HTTPException:

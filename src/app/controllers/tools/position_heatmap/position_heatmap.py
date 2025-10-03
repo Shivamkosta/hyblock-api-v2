@@ -44,7 +44,13 @@ async def get_data(request: Request, background_tasks: BackgroundTasks, params):
                     step_value["size"] += data["z"][z_index][2]
                     z_index += 1
                 result.append(step_value)
-        background_tasks.add_task(logger, request, params, 200, "Request successful")
+        background_tasks.add_task(
+            logger,
+            request,
+            {**params, "exchange": [exchange_mapping.get(e, e) for e in params["exchange"]]},
+            200,
+            "Request successful",
+        )
         return {"data": result, "metadata": {"exchanges": [exchange_mapping[params.exchange[0]]]}}
 
     except HTTPException as e:

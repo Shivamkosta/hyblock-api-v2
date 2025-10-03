@@ -2,6 +2,7 @@ import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
+from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Indicators
 from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
@@ -44,7 +45,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         else:
             merged_data = normalize_response(redis_data)
 
-        background_tasks.add_task(logger, request, params, 200, "Request successful")
+        background_tasks.add_task(
+            logger,
+            request,
+            {**params.dict(), "exchange": [exchange_mapping.get(e, e) for e in params.exchange]},
+            200,
+            "Request successful",
+        )
         return sanitize_json_response(merged_data, args, False)
     except HTTPException:
         return raise_http_exception(
