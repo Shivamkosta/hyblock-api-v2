@@ -6,7 +6,7 @@ from src.app.controllers.indicators.open_interest import get_data
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.indicators.open_interest import AnchoredOIDeltaRequest, AnchoredOIDeltaResponse, OpenInterestDeltaResponse, OpenInterestRequest, OpenInterestResponse
+from src.app.schemas.indicators.open_interest import AnchoredOIDeltaRequest, AnchoredOIDeltaResponse, OpenInterestDeltaRequest, OpenInterestDeltaResponse, OpenInterestRequest, OpenInterestResponse
 
 open_interest_router = APIRouter()
 
@@ -46,7 +46,7 @@ async def open_interest_delta_handler(
     resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
-    params: OpenInterestRequest = Depends(get_validator(OpenInterestRequest, is_multi_exchange=True)),
+    params: OpenInterestDeltaRequest = Depends(get_validator(OpenInterestDeltaRequest, is_multi_exchange=True)),
 ):
     try:
         return await get_data(request, params, background_tasks, resources)

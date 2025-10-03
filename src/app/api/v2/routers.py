@@ -6,7 +6,7 @@ from src.app.api.v2.endpoints.indicators.catalog import catalog_router
 from src.app.api.v2.endpoints.indicators.data_availability import data_availability
 from src.app.api.v2.endpoints.indicators.fear_and_greed import fear_and_greed_router
 from src.app.api.v2.endpoints.indicators.global_accounts import anchored_global_accounts_router, global_accounts_router
-from src.app.api.v2.endpoints.indicators.global_cvd import anchored_cvd_router, buy_volume_router, sell_volume_router, volume_delta_router
+from src.app.api.v2.endpoints.indicators.global_cvd import buy_volume_router, sell_volume_router, volume_delta_router
 from src.app.api.v2.endpoints.indicators.global_liquidation import global_liquidation_router
 from src.app.api.v2.endpoints.indicators.global_net_long_short import anchored_cls_router, anchored_clsd_router, global_net_long_short_delta_router, global_net_long_short_router
 from src.app.api.v2.endpoints.indicators.leaderboard import leaderboard_notional_router, leaderboard_roe_router
@@ -17,7 +17,7 @@ from src.app.api.v2.endpoints.indicators.liquidation_levels import (
 )
 from src.app.api.v2.endpoints.indicators.liquidation_levels_trading_view import liquidation_levels_tv
 from src.app.api.v2.endpoints.indicators.margin_lending_ratio import margin_lending_ratio_router
-from src.app.api.v2.endpoints.indicators.open_interest import anchored_oi_delta_router, open_interest_delta_router, open_interest_router
+from src.app.api.v2.endpoints.indicators.open_interest import open_interest_delta_router, open_interest_router
 from src.app.api.v2.endpoints.indicators.orderbook import (
     asks_increase_decrease_router,
     bid_ask_delta_router,
@@ -53,7 +53,7 @@ router.include_router(klines.router, prefix="/klines", tags=["Orderflow"])
 router.include_router(buy_volume_router, prefix="/buyVolume", tags=["Orderflow"])
 router.include_router(sell_volume_router, prefix="/sellVolume", tags=["Orderflow"])
 router.include_router(volume_delta_router, prefix="/volumeDelta", tags=["Orderflow"])
-router.include_router(anchored_cvd_router, prefix="/anchoredCVD", tags=["Orderflow"])
+# router.include_router(anchored_cvd_router, prefix="/anchoredCVD", tags=["Orderflow"])
 
 router.include_router(funding_rate.router, prefix="/fundingRate", tags=["Funding Rate"])
 
@@ -88,7 +88,7 @@ router.include_router(previous_month_level_router, prefix="/pmLevels", tags=["Or
 
 router.include_router(open_interest_router, prefix="/openInterest", tags=["Open Interest"])
 router.include_router(open_interest_delta_router, prefix="/openInterestDelta", tags=["Open Interest"])
-router.include_router(anchored_oi_delta_router, prefix="/anchoredOIDelta", tags=["Open Interest"])
+# router.include_router(anchored_oi_delta_router, prefix="/anchoredOIDelta", tags=["Open Interest"])
 
 
 router.include_router(bvol_router, prefix="/bvol", tags=["Options"])

@@ -34,6 +34,38 @@ class VolumeRequest(NormalizeModel, BaseRequestModel):
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
+class VolumeDeltaRequest(NormalizeModel, BaseRequestModel):
+    marketTypes: MarketType = Field(Query("all", description="Please select the valid marketTypes (e.g. All, Spot, Perpetuals)."))
+    bucket: str = Field(
+        Query(
+            BucketSize.ALL.value,
+            description="You can enter one or multiple bucket numbers `(1-7)` separated by commas to aggregate specific size ranges. Bucket mapping: `1='0To100'`, `2='100To1k'`, `3='1kTo10k'`, `4='10kTo100k'`, `5='100kTo1M'`, `6='1MTo10M'`, `7='10MPlus'`. Examples: `'1'` for `0-100` range only, `'1,2,3'` to sum the first three buckets `(0-100 + 100-1k + 1k-10k)`, `'2,5'` to aggregate `100-1k` and `100k-1M` ranges. Use `'all'` for complete aggregation of all buckets (equivalent to `'1,2,3,4,5,6,7'`).",
+        )
+    )
+    anchor: Anchor = Field(
+        Query(
+            default=Anchor.NONE.value,
+            description='Please enter the anchor period (e.g. `"1d", "1h", "4h"`). <br> If you do not provide a value, the default will be "None", and anchored will not be calculated. <br> If you select any value other than "None", the API will calculate anchored indicators based on the specified period.',
+        )
+    )
+
+    @field_validator("bucket")
+    def check_bucket(cls, value):
+        bucket_list = [b.strip() for b in value.split(",")]
+        for idx, buc in enumerate(bucket_list):
+            if buc not in BUCKET:
+                raise raise_http_exception(
+                    status_code=422,
+                    error_code="INVALID_INPUT",
+                    message=f"{buc} is not a valid bucket. It should be one of {list(BUCKET.keys())}",
+                )
+            else:
+                bucket_list[idx] = BUCKET[buc]
+        return bucket_list
+
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
+
+
 class AnchoredCvdRequest(BaseRequestModel):
     bucket: str = Field(
         Query(
