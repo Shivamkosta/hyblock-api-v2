@@ -71,10 +71,11 @@ def validate_exchange_and_coin(
 
     # Handle invalid coin after exchanges are validated
     if not valid_exchanges:
+        mapped_exchanges = [exchange_mapping.get(ex, ex) for ex in exchange_list]
         raise raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
-            message=f"Invalid coin: '{params.coin}' for exchange: {', '.join(exchange_list)}",
+            message=f"Invalid coin: '{params.coin}' for exchange: {', '.join(mapped_exchanges)}",
         )
 
     return {"exchange": valid_exchanges, "coin": params.coin}
