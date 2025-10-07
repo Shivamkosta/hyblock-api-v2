@@ -1,7 +1,7 @@
 import aiohttp
 from fastapi import BackgroundTasks, HTTPException, Request
 
-from src.app.controllers.tools.position_heatmap.constants import indicator_map, lookback_map
+from src.app.controllers.tools.position_heatmap.constants import lookback_map
 from src.app.core.config import settings
 from src.app.core.constants import exchange_mapping
 from src.app.core.utilities.catalog_loader import CatalogLoader
@@ -15,7 +15,7 @@ OK = 200
 async def get_data(request: Request, background_tasks: BackgroundTasks, params):
     try:
         exchange = params.exchange[0]
-        graph_type = params.graphType.value if settings.stage == "development" else indicator_map[params.graphType.value]
+        graph_type = params.graphType.value
         lookback = lookback_map[params.lookback.value]
         coin = get_symbol(params.exchange[0], params.coin)
         query_params = {"ticker": coin, "exchange": exchange, "graph_type": graph_type, "lookback": lookback}
