@@ -11,3 +11,10 @@ lookback_map = {
 }
 
 exchange_map = {"bitmex": "bitmex_perp_coin", "bybit": "bybit_perp_coin", "binance": "binance_perp_stable"}
+
+indicator_map = {
+    "netLongs": "net_longs",
+    "netShorts": "net_shorts",
+    "netLongShortDelta": "long_short_delta",
+    "openInterest": "open_interest",
+}

@@ -86,6 +86,10 @@
               {
                 "name": "BURST_LIMIT",
                 "value": "$BURST_LIMIT"
+              },
+              {
+                "name": "STAGE",
+                "value": "$STAGE"
               }
             ],
             "environmentFiles": [],

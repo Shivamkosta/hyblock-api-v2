@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     rate_limit: str = "600"
     rate_limit_window: str = "60"
     burst_limit: str = "10"
+    stage: str
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", case_sensitive=False)
 
     def __init__(self, **kwargs):
