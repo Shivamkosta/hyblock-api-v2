@@ -9,7 +9,15 @@ from src.app.api.v2.endpoints.indicators.global_accounts import anchored_global_
 from src.app.api.v2.endpoints.indicators.global_cvd import buy_volume_router, sell_volume_router, volume_delta_router
 from src.app.api.v2.endpoints.indicators.global_liquidation import global_liquidation_router
 from src.app.api.v2.endpoints.indicators.global_net_long_short import anchored_cls_router, anchored_clsd_router, global_net_long_short_delta_router, global_net_long_short_router
-from src.app.api.v2.endpoints.indicators.global_orderbook import global_bid_ask_ratio_router, global_bid_ask_router
+from src.app.api.v2.endpoints.indicators.global_orderbook import (
+    global_asks_increase_decrease_router,
+    global_bid_ask_delta_router,
+    global_bid_ask_ratio_diff_router,
+    global_bid_ask_ratio_router,
+    global_bid_ask_router,
+    global_bids_increase_decrease_router,
+    global_combined_book_router,
+)
 from src.app.api.v2.endpoints.indicators.leaderboard import leaderboard_notional_router, leaderboard_roe_router
 from src.app.api.v2.endpoints.indicators.limit_market_order import limit_market_routers
 from src.app.api.v2.endpoints.indicators.liquidation_levels import (
@@ -75,6 +83,12 @@ router.include_router(asks_increase_decrease_router, prefix="/asksIncreaseDecrea
 
 router.include_router(global_bid_ask_router, prefix="/globalBidAsk", tags=["Hyblock"])
 router.include_router(global_bid_ask_ratio_router, prefix="/globalBidAskRatio", tags=["Hyblock"])
+router.include_router(global_combined_book_router, prefix="/globalCombinedBook", tags=["Hyblock"])
+router.include_router(global_bid_ask_delta_router, prefix="/globalBidAskDelta", tags=["Hyblock"])
+router.include_router(global_bid_ask_ratio_diff_router, prefix="/globalBidAskRatioIncreaseDecrease", tags=["Hyblock"])
+router.include_router(global_bids_increase_decrease_router, prefix="/globalBidsIncreaseDecrease", tags=["Hyblock"])
+router.include_router(global_asks_increase_decrease_router, prefix="/globalAsksIncreaseDecrease", tags=["Hyblock"])
+
 
 router.include_router(bot_tracker.router, prefix="/botTracker", tags=["Orderflow"])
 router.include_router(slippage_router, prefix="/slippage", tags=["Orderflow"])

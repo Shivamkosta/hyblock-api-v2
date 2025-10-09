@@ -21,15 +21,7 @@ exceptions = {"/v2/globalBidAskRatioDiff", "/v2/globalAsksIncreaseDecrease", "/v
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, aggregation_fields, resources: Resources):
-    quote_field_mapper = {
-        "bid": ("$last", 0),
-        "ask": ("$last", 1),
-        # "bestBidPrice": ("$last", 2),
-        # "bestAskPrice": ("$last", 3),
-        # "max": ("$max", 4),
-        # "count": ("$sum", 5),
-        # "totalSpread": ("$sum", 6),
-    }
+    quote_field_mapper = {"bid": ("$last", 0), "ask": ("$last", 1)}
     depth_inner_field_mapper = ["bid", "ask"]
     outer_keys = params.depth
 
@@ -86,13 +78,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             agg_data[idx]["globalBidAskDelta"] = data["bid"] - data["ask"]
             del data["bid"], data["ask"]
 
-    if request.scope["path"] == "/v2/globalBidAskRatioDiff":
+    if request.scope["path"] == "/v2/globalBidAskRatioIncreaseDecrease":
         prev_ratio = 0
         for idx, data in enumerate(agg_data):
             bid, ask = data["bid"], data["ask"]
             total = bid + ask
             ratio = (bid - ask) / total if total else 0
-            agg_data[idx]["globalBidAskRatioDiff"] = ratio - prev_ratio if ratio else prev_ratio
+            agg_data[idx]["globalBidAskRatioIncreaseDecrease"] = ratio - prev_ratio if ratio else prev_ratio
             prev_ratio = ratio if ratio else prev_ratio
             del data["bid"], data["ask"]
         agg_data.pop(0)
