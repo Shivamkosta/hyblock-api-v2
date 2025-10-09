@@ -11,7 +11,7 @@ min_depth = 2
 
 
 class GlobalOrderbookRequest(NormalizeModel, BaseRequestModel):
-    coin: str = Field(Query("all_coins", include_in_schema=False))
+    coin: str = Field(Query("btc", include_in_schema=False))
     depth: str = Field(
         Query(
             "0,5",
@@ -56,10 +56,10 @@ class GlobalOrderbookRequest(NormalizeModel, BaseRequestModel):
 
 class GlobalBidAsk(BaseModel):
     openDate: int
-    bid: float
-    ask: float
+    globalBid: float
+    globalAsk: float
 
-    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}})
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1759916940, "globalAsk": 621280799.1301004, "globalBid": 749219121.9116011}})
 
 
 class GlobalBidAskResponse(BaseModel):
@@ -67,5 +67,95 @@ class GlobalBidAskResponse(BaseModel):
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"data": [{"openDate": 1724223600, "ask": 347768395.98476046, "bid": 481190189.74814093}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+        json_schema_extra={"example": {"data": [{"openDate": 1759916940, "globalAsk": 621280799.1301004, "globalBid": 749219121.9116011}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )
+
+
+class GlobalBidAskRatio(BaseModel):
+    openDate: int
+    globalBidAskRatio: float
+
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "globalBidAskRatio": 0.14752672038637354}})
+
+
+class GlobalBidAskRatioResponse(BaseModel):
+    data: list[GlobalBidAskRatio]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1665047820, "globalBidAskRatio": 0.14752672038637354}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
+
+
+class GlobalBidAskDelta(BaseModel):
+    openDate: int
+    globalBidAskDelta: float
+
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695711720, "globalBidAskDelta": -35945460.68240702}})
+
+
+class GlobalBidAskDeltaResponse(BaseModel):
+    data: list[GlobalBidAskDelta]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1695711720, "globalBidAskDelta": -35945460.68240702}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
+
+
+class GlobalBidAskRatioDiff(BaseModel):
+    openDate: int
+    globalBidAskRatioDiff: float
+
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "globalBidAskRatioDiff": -163215377.8376366}})
+
+
+class GlobalBidAskRatioDiffResponse(BaseModel):
+    data: list[GlobalBidAskRatioDiff]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1665047820, "globalBidAskRatioDiff": -163215377.8376366}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )
+
+
+class GlobalCombinedBook(BaseModel):
+    openDate: int
+    globalCombinedBook: float
+
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "globalCombinedBook": 589398610.0514098}})
+
+
+class GlobalCombinedBookResponse(BaseModel):
+    data: list[GlobalCombinedBook]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1695717720, "globalCombinedBook": 589398610.0514098}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
+
+
+class GlobalAsksIncreaseDecrease(BaseModel):
+    openDate: int
+    globalAsksIncreaseDecrease: float
+
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "globalAsksIncreaseDecrease": 5048640.743506074}})
+
+
+class GlobalAsksIncreaseDecreaseResponse(BaseModel):
+    data: list[GlobalAsksIncreaseDecrease]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1695717720, "globalAsksIncreaseDecrease": 5048640.743506074}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
+    )
+
+
+class GlobalBidsIncreaseDecrease(BaseModel):
+    openDate: int
+    globalBidsIncreaseDecrease: float
+
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1695717720, "globalBidsIncreaseDecrease": 5048640.743506074}})
+
+
+class GlobalBidsIncreaseDecreaseResponse(BaseModel):
+    data: list[GlobalBidsIncreaseDecrease]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"data": [{"openDate": 1695717720, "globalBidsIncreaseDecrease": 5048640.743506074}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
     )

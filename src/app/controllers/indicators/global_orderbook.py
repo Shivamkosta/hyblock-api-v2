@@ -24,22 +24,18 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     quote_field_mapper = {
         "bid": ("$last", 0),
         "ask": ("$last", 1),
-        "bestBidPrice": ("$last", 2),
-        "bestAskPrice": ("$last", 3),
-        "max": ("$max", 4),
-        "count": ("$sum", 5),
-        "totalSpread": ("$sum", 6),
+        # "bestBidPrice": ("$last", 2),
+        # "bestAskPrice": ("$last", 3),
+        # "max": ("$max", 4),
+        # "count": ("$sum", 5),
+        # "totalSpread": ("$sum", 6),
     }
     depth_inner_field_mapper = ["bid", "ask"]
-    if request.scope["path"] == "/v2/globalBidsAskSpread":
-        depth_inner_field_mapper = ["max", "total", "count"]
-        outer_keys = None
-    else:
-        outer_keys = params.depth
+    outer_keys = params.depth
 
     depth_outer_fields_mapper = {depth: ("$last", idx) for idx, depth in enumerate(["depth1", "depth2", "depth5", "depth10", "depth20", "fullbook"])}
 
-    args = construct_args(params, {}, Indicators.BID_ASK.value, outer_keys) | {
+    args = construct_args(params, {}, Indicators.HBC_GLB_BIDASK.value, outer_keys) | {
         "aggregation_fields": aggregation_fields,
         "quote_inner_field_mapper": quote_field_mapper,
         "depth_outer_fields_mapper": depth_outer_fields_mapper,
@@ -57,6 +53,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     for index, redis_data in enumerate(redis_datas):
         args["exchange"] = params.exchange[index]
         args["symbol"] = get_symbol(params.exchange[index], params.coin)
+        args["symbol"] = "all_coins"
         db_start_date = find_first_missing_date(redis_data, args)
         db_data_promise.append(get_db_data({**args}, db_start_date, resources))
     db_datas = await asyncio.gather(*db_data_promise)
@@ -71,17 +68,22 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     if not agg_data:
         return sanitize_json_response([], args, False)
 
+    if request.scope["path"] == "/v2/globalBidAsk":
+        for idx, data in enumerate(agg_data):
+            agg_data[idx]["globalBid"] = data["bid"]
+            agg_data[idx]["globalAsk"] = data["ask"]
+
     if request.scope["path"] == "/v2/globalBidAskRatio":
         for idx, data in enumerate(agg_data):
             if data["bid"] + data["ask"] != 0:
-                agg_data[idx]["bidAskRatio"] = (data["bid"] - data["ask"]) / (data["bid"] + data["ask"])
+                agg_data[idx]["globalBidAskRatio"] = (data["bid"] - data["ask"]) / (data["bid"] + data["ask"])
             else:
-                agg_data[idx]["bidAskRatio"] = 0
+                agg_data[idx]["globalBidAskRatio"] = 0
             del data["bid"], data["ask"]
 
     if request.scope["path"] == "/v2/globalBidAskDelta":
         for idx, data in enumerate(agg_data):
-            agg_data[idx]["bidAskDelta"] = data["bid"] - data["ask"]
+            agg_data[idx]["globalBidAskDelta"] = data["bid"] - data["ask"]
             del data["bid"], data["ask"]
 
     if request.scope["path"] == "/v2/globalBidAskRatioDiff":
@@ -90,14 +92,14 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             bid, ask = data["bid"], data["ask"]
             total = bid + ask
             ratio = (bid - ask) / total if total else 0
-            agg_data[idx]["bidAskRatioDiff"] = ratio - prev_ratio if ratio else prev_ratio
+            agg_data[idx]["globalBidAskRatioDiff"] = ratio - prev_ratio if ratio else prev_ratio
             prev_ratio = ratio if ratio else prev_ratio
             del data["bid"], data["ask"]
         agg_data.pop(0)
 
     if request.scope["path"] == "/v2/globalCombinedBook":
         for idx, data in enumerate(agg_data):
-            agg_data[idx]["combinedBook"] = data["bid"] + data["ask"]
+            agg_data[idx]["globalCombinedBook"] = data["bid"] + data["ask"]
             del data["bid"], data["ask"]
 
     if request.scope["path"] == "/v2/globalAsksIncreaseDecrease":
@@ -105,9 +107,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         for data in agg_data:
             current_ask = data["ask"]
             if current_ask == 0:
-                data["asksIncreaseDecrease"] = prev_ask
+                data["globalAsksIncreaseDecrease"] = prev_ask
             else:
-                data["asksIncreaseDecrease"] = current_ask - prev_ask
+                data["globalAsksIncreaseDecrease"] = current_ask - prev_ask
             prev_ask = current_ask
         for data in agg_data:
             del data["ask"], data["bid"]
@@ -118,18 +120,14 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         for data in agg_data:
             current_ask = data["bid"]
             if current_ask == 0:
-                data["bidsIncreaseDecrease"] = prev_ask
+                data["globalBidsIncreaseDecrease"] = prev_ask
             else:
-                data["bidsIncreaseDecrease"] = current_ask - prev_ask
+                data["globalBidsIncreaseDecrease"] = current_ask - prev_ask
             prev_ask = current_ask
         for data in agg_data:
             del data["ask"], data["bid"]
         agg_data.pop(0)
 
-    if request.scope["path"] == "/v2/globalBidsAskSpread":
-        for data in agg_data:
-            data["avgSpread"] = data["total"] / data["count"] if data["count"] > 0 else 0
-            del data["total"], data["count"]
     background_tasks.add_task(logger, request, params, 200, "Request successful")
     return sanitize_json_response(agg_data, args, False)
 
@@ -137,7 +135,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
 def aggregate_orderbook(request, exchanges_data, outer_keys, args):
     start_time, end_time, interval = args["startTime"], args["endTime"], args["interval"]
     depth_keys = args["depth_inner_field_mapper"]
-    is_spread_mode = request.scope["path"] == "/v2/bidsAskSpread"
+    is_spread_mode = request.scope["path"] == "/v2/globalBidsAskSpread"
 
     result = []
     pointers = [0] * len(exchanges_data)

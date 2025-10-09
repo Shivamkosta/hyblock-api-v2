@@ -144,7 +144,11 @@ async def get_db_data(args, db_start_date: int | None, resources: Resources):
         if db_start_date is None:
             return []
         db_collection = resources.mongo[Database.ANALYTICS_DATA.value][args["collection_name"]]
-        pipeline = get_orderbook_pipeline(args, db_start_date) if args["indicator"] == Indicators.BID_ASK.value else get_pipeline(args, db_start_date)
+        pipeline = (
+            get_orderbook_pipeline(args, db_start_date)
+            if (args["indicator"] == Indicators.BID_ASK.value or args["indicator"] == Indicators.HBC_GLB_BIDASK.value)
+            else get_pipeline(args, db_start_date)
+        )
         response = await db_collection.aggregate(pipeline).to_list(None)
         sorted_data = sorted(response[0]["data"], key=lambda x: x["_id"])
         if not sorted_data:
