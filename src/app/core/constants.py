@@ -73,6 +73,7 @@ COLLECTION = {
     "LIQ_LLSA": "liquidation_levels_short",
     "OKX_TTALD": "top_traders_avg_leverage_used",
     "OKX_TTALU": "top_traders_avg_leverage_used",
+    "HBC_GLB_BIDASK": "hbc_global_orderbook",
 }
 
 valid_collections = {

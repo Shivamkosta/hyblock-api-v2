@@ -64,6 +64,7 @@ class Indicators(str, Enum):
     UBR = "UBR"
     LDR_NOTIONAL = "LDR_NOTIONAL"
     LDR_ROE = "LDR_ROE"
+    HBC_GLB_BIDASK = "HBC_GLB_BIDASK"
 
 
 class Interval(CaseInsensitiveStrEnum):
