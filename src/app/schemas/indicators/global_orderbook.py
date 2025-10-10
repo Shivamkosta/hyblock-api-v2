@@ -99,15 +99,15 @@ class GlobalBidAskDeltaResponse(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1695711720, "globalBidAskDelta": -35945460.68240702}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})
 
 
-class GlobalBidAskRatioIncDec(BaseModel):
+class GlobalBidAskRatioIncreaseDecrease(BaseModel):
     openDate: int
     globalBidAskRatioIncreaseDecrease: float
 
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1665047820, "globalBidAskRatioIncreaseDecrease": -163215377.8376366}})
 
 
-class GlobalBidAskRatioIncDecResponse(BaseModel):
-    data: list[GlobalBidAskRatioIncDec]
+class GlobalBidAskRatioIncreaseDecreaseResponse(BaseModel):
+    data: list[GlobalBidAskRatioIncreaseDecrease]
     metadata: MetaDataExchanges
 
     model_config = ConfigDict(

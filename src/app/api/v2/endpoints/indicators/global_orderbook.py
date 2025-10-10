@@ -9,7 +9,7 @@ from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.indicators.global_orderbook import (
     GlobalAsksIncreaseDecreaseResponse,
     GlobalBidAskDeltaResponse,
-    GlobalBidAskRatioIncDecResponse,
+    GlobalBidAskRatioIncreaseDecreaseResponse,
     GlobalBidAskRatioResponse,
     GlobalBidAskResponse,
     GlobalBidsIncreaseDecreaseResponse,
@@ -92,7 +92,7 @@ global_bid_ask_ratio_diff_router = APIRouter()
 @global_bid_ask_ratio_diff_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=GlobalBidAskRatioIncDecResponse,
+    response_model=GlobalBidAskRatioIncreaseDecreaseResponse,
     summary="Global Bid Ask Ratio Increase Decrease",
     description="Returns the change in bid-ask ratio for each candle (data point) compared to its previous candle, based on the selected timeframe. This helps track momentum shifts and market sentiment changes over time across all or selected exchanges. (e.g., increasing bid-ask ratio may indicate growing buying pressure).",
     response_description="Request was successful",
