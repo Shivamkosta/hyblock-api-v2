@@ -19,14 +19,15 @@ class OpenInterestDeltaRequest(BaseRequestModel):
     marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
     advanceFilter: AdvanceFilter | SkipJsonSchema[None] = Field(
         Query(
-            default=None,
+            default=AdvanceFilter.NONE.value,
             description=(
                 "Select an advanced filter option. <br> "
                 "empty means the operation will perform on the market value. <br>"
-                "`normalize` applies normalization to the data. <br> "
-                "`anchor-1h`, `anchor-4h`, or `anchor-1d` calculate anchored indicators "
-                "based on 1-hour, 4-hour, or 1-day periods. <br> "
-                "If not provided (default), no advanced filter is applied and operations are "
+                "`normalize` Scales the series to a 0–1 range per selection.. <br> "
+                "`anchor_1h` Computes anchored indicators with a 1-hour anchor window. <br> "
+                "`anchor_4h` Computes anchored indicators with a 4-hour anchor window. <br>"
+                "`anchor_1d` Computes anchored indicators with a 1-day anchor window. <br>"
+                "If default is `none`, no advanced filter is applied and operations are "
                 "performed directly on raw market values."
             ),
         )

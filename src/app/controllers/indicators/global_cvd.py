@@ -99,7 +99,7 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
     common_args["aggregation_fields"] = aggregation_fields
     open_time = common_args.get("startTime", 0)
     request_path = request.scope["path"]
-    if request_path == "/v2/anchoredCVD" or (request_path == "/v2/volumeDelta" and params.anchor.value != "None"):
+    if request_path == "/v2/anchoredCVD" or (request_path == "/v2/volumeDelta" and (params.advanceFilter.value != "none" and params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"})):
         period_seconds = ANCHOR_SECONDS.get(params.anchor, 3600)  # Default to 1 hour
         last_anchor_time = open_time - (open_time % period_seconds)
         common_args["startTime"] = last_anchor_time
@@ -119,13 +119,15 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
 
     # --- Path-specific Calculations ---
     if request_path == "/v2/volumeDelta":
-        if params.anchor.value == "None":
+        if params.advanceFilter.value != "none" and (params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+            aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
+        else:
             for data_point in aggregated_data:
                 data_point["volumeDelta"] = data_point.pop("buyVolume", 0) - data_point.pop("sellVolume", 0)
-        else:
-            aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
-    elif request_path == "/v2/anchoredCVD":
-        aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
+        # else:
+        #     aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
+    # elif request_path == "/v2/anchoredCVD":
+    #     aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
 
     background_tasks.add_task(
         logger,

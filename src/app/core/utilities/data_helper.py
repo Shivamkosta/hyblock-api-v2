@@ -249,11 +249,11 @@ def get_default_exchanges(path):
 
 def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_values=None, remove_keys=None, align_to_period=True):
     anchor_seconds = {
-        "anchor-1h": 3600,
+        "anchor_1h": 3600,
         "1h": 3600,
-        "anchor-4h": 4 * 3600,
+        "anchor_4h": 4 * 3600,
         "4h": 4 * 3600,
-        "anchor-1d": 86400,
+        "anchor_1d": 86400,
         "1d": 86400,
     }
     period_seconds = anchor_seconds[anchor_period]

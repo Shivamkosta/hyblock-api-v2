@@ -250,11 +250,11 @@ MARKET_TYPE = {
 }
 
 ANCHOR_SECONDS = {
-    "anchor-1h": 3600,
+    "anchor_1h": 3600,
     "1h": 3600,
-    "anchor-4h": 4 * 3600,
+    "anchor_4h": 4 * 3600,
     "4h": 4 * 3600,
-    "anchor-1d": 86400,
+    "anchor_1d": 86400,
     "1d": 86400,
 }
 
