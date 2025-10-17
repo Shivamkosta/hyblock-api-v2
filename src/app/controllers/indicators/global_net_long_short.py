@@ -23,12 +23,12 @@ from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
 def compute_net_position(entry, current):
-    return {"cumulativeNetLongs": entry["netLongs"], "cumulativeNetShorts": entry["netShorts"]}
+    return {"netLongs": entry["netLongs"], "netShorts": entry["netShorts"]}
 
 
 def compute_long_short_delta(entry, current):
     delta = entry["netLongs"] - entry["netShorts"]
-    return {"cumulativeLongShortDelta": delta}
+    return {"netLongShortDelta": delta}
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
@@ -36,8 +36,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     field_mapper = {"netLongs": ("$sum", 0), "netShorts": ("$sum", 1)}
     args = construct_args(params, field_mapper, Indicators.GLB_NLS.value)
     open_time = args["startTime"]
-    if request.scope["path"] in {"/v2/anchoredCLSD", "/v2/anchoredCLS"}:
-        period_seconds = ANCHOR_SECONDS[params.anchor]
+
+    if request.scope["path"] in {"/v2/netLongShort", "/v2/netLongShortDelta"} and (params.advanceFilter.value != "none" and params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+        period_seconds = ANCHOR_SECONDS[params.advanceFilter.value]
         last_anchor_time = open_time - (open_time % period_seconds)
         args["startTime"] = last_anchor_time
 
@@ -64,15 +65,21 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
 
     if request.scope["path"] == "/v2/netLongShortDelta":
-        for data in agg_data:
-            data["netLongShortDelta"] = data["netLongs"] - data["netShorts"]
+        if params.advanceFilter.value != "none" and (params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+            agg_data = accumulate_anchor(
+                agg_data, anchor_period=params.advanceFilter.value, compute_delta_fn=compute_long_short_delta, output_keys=["netLongShortDelta"], remove_keys=["netLongs", "netShorts"]
+            )
+            del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
+        else:
+            for data in agg_data:
+                data["netLongShortDelta"] = data["netLongs"] - data["netShorts"]
 
-    if request.scope["path"] == "/v2/anchoredCLSD":
-        agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_long_short_delta, output_keys=["cumulativeLongShortDelta"], remove_keys=["netLongs", "netShorts"])
-        del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
-    if request.scope["path"] == "/v2/anchoredCLS":
-        agg_data = accumulate_anchor(agg_data, anchor_period=params.anchor, compute_delta_fn=compute_net_position, output_keys=["cumulativeNetLongs", "cumulativeNetShorts"])
-        del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
+    if request.scope["path"] == "/v2/netLongShort":
+        if params.advanceFilter.value != "none" and (params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+            agg_data = accumulate_anchor(agg_data, anchor_period=params.advanceFilter.value, compute_delta_fn=compute_net_position, output_keys=["netLongs", "netShorts"])
+            del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
+        else:
+            agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
 
     background_tasks.add_task(
         logger,

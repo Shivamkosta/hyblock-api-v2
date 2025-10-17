@@ -41,7 +41,7 @@ def custom_openapi(app):
     global_responses = {
         "400": {
             "description": "Bad Request – invalid or missing input",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}, "example": {"detail": {"error_code": "BAD_REQUEST", "message": "endpoint_name is missing"}}}},
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}, "example": {"detail": {"error_code": "BAD_REQUEST", "message": "endpointName is missing"}}}},
         },
         "401": {
             "description": "Authentication failed. Possible reasons:\n"
@@ -135,6 +135,13 @@ def custom_openapi(app):
                         if param.get("required") != True and "anyOf" in schema:
                             filtered_con = [item for item in schema["anyOf"] if item.get("type") != "null"]
                             schema["anyOf"] = filtered_con
+
+    # ✅ Sort query parameters alphabetically in Swagger UI
+    # for path, methods in openapi_schema["paths"].items():
+    #     for method, method_data in methods.items():
+    #         if "parameters" in method_data:
+    #             method_data["parameters"].sort(key=lambda p: p.get("name", ""))
+
     """
       Moves all schemas from components.schemas to internal_schemas,
       updates all $ref paths from "#/components/schemas" to "#/internal_schemas",

@@ -4,13 +4,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from src.app.core.constants import DEPTH, exchange_mapping
 from src.app.core.enums import MarketType
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
+from src.app.schemas.common.base_request import AdvanceFilterWithoutAnchorModel, BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 min_depth = 2
 
 
-class OBRequest(NormalizeModel, BaseRequestModel):
+class OBRequest(AdvanceFilterWithoutAnchorModel, BaseRequestModel):
     depth: str = Field(
         Query(
             "0,5",
@@ -53,7 +53,7 @@ class OBRequest(NormalizeModel, BaseRequestModel):
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
-class BidAskSpreadRequest(NormalizeModel, BaseRequestModel):
+class BidAskSpreadRequest(AdvanceFilterWithoutAnchorModel, BaseRequestModel):
     marketTypes: MarketType = Field(
         Query(
             MarketType.ALL.value,

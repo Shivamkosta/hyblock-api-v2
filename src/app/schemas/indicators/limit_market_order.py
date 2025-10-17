@@ -4,13 +4,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from src.app.core.constants import BUCKET, exchange_mapping
 from src.app.core.enums import BucketSize, MarketType
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
+from src.app.schemas.common.base_request import AdvanceFilterWithoutAnchorModel, BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 min_depth = 1
 
 
-class LimitMarketOrderRequest(NormalizeModel, BaseRequestModel):
+class LimitMarketOrderRequest(AdvanceFilterWithoutAnchorModel, BaseRequestModel):
     marketTypes: MarketType = Field(Query(MarketType.ALL.value, description='Please select the valid marketTypes (e.g. "all", "spot", "perpetuals").'))
     bucket: str = Field(
         Query(

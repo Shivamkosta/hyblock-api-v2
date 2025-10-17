@@ -2,11 +2,11 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
-from src.app.schemas.common.base_request import CommonRequestModel, NormalizeModel
+from src.app.schemas.common.base_request import AdvanceFilterWithoutAnchorModel, CommonRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class UserBotRatioRequest(NormalizeModel, CommonRequestModel):
+class UserBotRatioRequest(AdvanceFilterWithoutAnchorModel, CommonRequestModel):
     exchange: str = Field(Query(default="bitmex", include_in_schema=False))
     coin: str = Field(Query(default="btc", include_in_schema=False))
 

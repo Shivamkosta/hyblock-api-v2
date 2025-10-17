@@ -49,7 +49,7 @@ desc = f"""
 """
 app = FastAPI(
     lifespan=lifespan,
-    title="Professional API",
+    title="Hyblock API",
     description=desc,
     version="v2",
     openapi_url="/v2/openapi.json",

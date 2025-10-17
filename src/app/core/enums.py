@@ -288,3 +288,15 @@ class AdvanceFilter(CaseInsensitiveStrEnum):
     ANCHOR_1H = "anchor_1h"
     ANCHOR_4H = "anchor_4h"
     ANCHOR_1D = "anchor_1d"
+
+
+class AdvanceFilterWithoutAnchor(CaseInsensitiveStrEnum):
+    NONE = "none"
+    NORMALIZE = "normalize"
+
+
+class AdvanceFilterWithoutNormalize(CaseInsensitiveStrEnum):
+    NONE = "none"
+    ANCHOR_1H = "anchor_1h"
+    ANCHOR_4H = "anchor_4h"
+    ANCHOR_1D = "anchor_1d"

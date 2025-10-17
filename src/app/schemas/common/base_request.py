@@ -3,9 +3,10 @@ from typing import Optional
 
 from fastapi import Query
 from pydantic import BaseModel, Field, model_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from src.app.core.constants import INTERVALS, exchange_mapping
-from src.app.core.enums import Interval, Limit, Normalize, SortType
+from src.app.core.enums import AdvanceFilter, AdvanceFilterWithoutAnchor, AdvanceFilterWithoutNormalize, Interval, Limit, Normalize, SortType
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import round_down_timestamp
 
@@ -68,6 +69,97 @@ class NormalizeModel(BaseModel):
                 message="`normalize` must be either 'true' or 'false'",
             )
         values.normalize = norm
+        return values
+
+
+class AdvanceFilterWithoutAnchorModel(BaseModel):
+    advanceFilter: AdvanceFilterWithoutAnchor | SkipJsonSchema[None] = Field(
+        Query(
+            default=AdvanceFilterWithoutAnchor.NONE.value,
+            description=(
+                "Select an advanced filter option. <br> "
+                "empty means the operation will perform on the market value. <br>"
+                "`normalize` Scales the series to a 0–1 range per selection.. <br> "
+                "If default is `none`, no advanced filter is applied and operations are "
+                "performed directly on raw market values."
+            ),
+        )
+    )
+
+    @model_validator(mode="after")
+    def advance_filter(cls, values):
+        norm = values.advanceFilter.value.strip().lower()
+        if norm not in {AdvanceFilterWithoutAnchor.NONE.value, AdvanceFilterWithoutAnchor.NORMALIZE.value}:
+            raise raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message="`advanceFilter` must be either 'none' or 'normalize' ",
+            )
+        values.advanceFilter = norm
+        return values
+
+
+class AdvanceFilterWithoutNormalizeModel(BaseModel):
+    advanceFilter: AdvanceFilterWithoutNormalize | SkipJsonSchema[None] = Field(
+        Query(
+            default=AdvanceFilterWithoutNormalize.NONE.value,
+            description=(
+                "Select an advanced filter option. <br> "
+                "empty means the operation will perform on the market value. <br>"
+                "`anchor_1h` Computes anchored indicators with a 1-hour anchor window. <br> "
+                "`anchor_4h` Computes anchored indicators with a 4-hour anchor window. <br>"
+                "`anchor_1d` Computes anchored indicators with a 1-day anchor window. <br>"
+                "If default is `none`, no advanced filter is applied and operations are "
+                "performed directly on raw market values."
+            ),
+        )
+    )
+
+    @model_validator(mode="after")
+    def advance_filter(cls, values):
+        norm = values.advanceFilter.value.strip().lower()
+        if norm not in {
+            AdvanceFilterWithoutNormalize.NONE.value,
+            AdvanceFilterWithoutNormalize.ANCHOR_1H.value,
+            AdvanceFilterWithoutNormalize.ANCHOR_4H.value,
+            AdvanceFilterWithoutNormalize.ANCHOR_1D.value,
+        }:
+            raise raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message=f"`advanceFilter` must be either {AdvanceFilterWithoutNormalize.NONE.value}, {AdvanceFilterWithoutNormalize.ANCHOR_1H.value}, {AdvanceFilterWithoutNormalize.ANCHOR_4H.value}  or {AdvanceFilterWithoutNormalize.ANCHOR_1D.value} ",
+            )
+        values.advanceFilter = norm
+        return values
+
+
+class AdvanceFilterModel(BaseModel):
+    advanceFilter: AdvanceFilter | SkipJsonSchema[None] = Field(
+        Query(
+            default=AdvanceFilter.NONE.value,
+            description=(
+                "Select an advanced filter option. <br> "
+                "empty means the operation will perform on the market value. <br>"
+                "`normalize` Scales the series to a 0–1 range per selection.. <br> "
+                "`anchor_1h` Computes anchored indicators with a 1-hour anchor window. <br> "
+                "`anchor_4h` Computes anchored indicators with a 4-hour anchor window. <br>"
+                "`anchor_1d` Computes anchored indicators with a 1-day anchor window. <br>"
+                "If default is `none`, no advanced filter is applied and operations are "
+                "performed directly on raw market values."
+            ),
+        )
+    )
+
+    @model_validator(mode="after")
+    def advance_filter(cls, values):
+        norm = values.advanceFilter.value.strip().lower()
+        if norm not in {AdvanceFilter.NONE.value, AdvanceFilter.NORMALIZE.value, AdvanceFilter.ANCHOR_1H.value, AdvanceFilter.ANCHOR_4H.value, AdvanceFilter.ANCHOR_1D.value}:
+            raise raise_http_exception(
+                status_code=422,
+                error_code="INVALID_INPUT",
+                message=f"`advanceFilter` must be either {AdvanceFilter.NONE.value}, {AdvanceFilter.NORMALIZE.value}, {AdvanceFilter.ANCHOR_1H.value}, {AdvanceFilter.ANCHOR_4H.value}  or {AdvanceFilter.ANCHOR_1D.value} ",
+            )
+        values.advanceFilter = norm
         return values
 
 
