@@ -46,7 +46,7 @@ class OBRequest(NormalizeModel, BaseRequestModel):
             depth_list[idx] = DEPTH[dep]
 
         # ✅ Check if the list is sorted
-        if depth_list != sorted(depth_list):
+        if depth_list != sorted(depth_list, reverse=True):
             raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid depth sequence. Depth values must be in sorted order.")
         return depth_list
 

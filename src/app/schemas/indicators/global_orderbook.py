@@ -44,8 +44,7 @@ class GlobalOrderbookRequest(NormalizeModel, BaseRequestModel):
                 raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{dep} is not a valid depth. It should be one of {list(GLOBAL_ORDERBOOK_DEPTH.keys())}.")
             depth_list[idx] = GLOBAL_ORDERBOOK_DEPTH[dep]
 
-        # ✅ Check if the list is sorted
-        if depth_list != sorted(depth_list):
+        if depth_list != sorted(depth_list, reverse=True):
             raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid depth sequence. Depth values must be in sorted order.")
         return depth_list
 
