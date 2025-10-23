@@ -23,7 +23,7 @@ class GlobalOrderbookRequest(NormalizeModel, BaseRequestModel):
             "`5`: `depth5` <br>"
             "`10`: `depth10` <br>"
             "`20`: `depth20` <br>"
-            "Available values: quote, 1, 2, 5, 10, 20",
+            "Available values: 1, 2, 5, 10, 20",
         )
     )
     marketTypes: MarketType = Field(
