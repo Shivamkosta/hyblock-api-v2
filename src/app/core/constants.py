@@ -14,6 +14,13 @@ DEPTH = {
     "20": "depth20",
     "full": "fullbook",
 }
+GLOBAL_ORDERBOOK_DEPTH = {
+    "1": "depth1",
+    "2": "depth2",
+    "5": "depth5",
+    "10": "depth10",
+    "20": "depth20",
+}
 REVERSE_DEPTH = {"quoteLevel": "quote", "depth1": "1", "depth2": "2", "depth5": "5", "depth10": "10", "depth20": "20", "fullbook": "full"}
 
 INTERVALS = {
