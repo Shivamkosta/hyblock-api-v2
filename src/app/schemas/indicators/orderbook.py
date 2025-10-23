@@ -45,8 +45,14 @@ class OBRequest(NormalizeModel, BaseRequestModel):
                 raise_http_exception(status_code=422, error_code="INVALID_INPUT", message=f"{dep} is not a valid depth. It should be one of {list(DEPTH.keys())}.")
             depth_list[idx] = DEPTH[dep]
 
-        # ✅ Check if the list is sorted
-        if depth_list != sorted(depth_list, reverse=True):
+        def extract_depth_value(d):
+            if d in ("quoteLevel", "fullbook"):
+                return -1 if d == "quote" else 0
+            digits = "".join(filter(str.isdigit, str(d)))
+            return int(digits) if digits else float("inf")
+
+        # Validate ascending order
+        if depth_list != sorted(depth_list, key=extract_depth_value):
             raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid depth sequence. Depth values must be in sorted order.")
         return depth_list
 
