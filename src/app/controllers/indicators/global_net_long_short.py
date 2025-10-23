@@ -37,8 +37,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     args = construct_args(params, field_mapper, Indicators.GLB_NLS.value)
     open_time = args["startTime"]
 
-    if request.scope["path"] in {"/v2/netLongShort", "/v2/netLongShortDelta"} and (params.advanceFilter.value != "none" and params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
-        period_seconds = ANCHOR_SECONDS[params.advanceFilter.value]
+    if request.scope["path"] in {"/v2/netLongShort", "/v2/netLongShortDelta"} and (params.advanceFilter != "none" and params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+        period_seconds = ANCHOR_SECONDS[params.advanceFilter]
         last_anchor_time = open_time - (open_time % period_seconds)
         args["startTime"] = last_anchor_time
 
@@ -65,9 +65,9 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)
 
     if request.scope["path"] == "/v2/netLongShortDelta":
-        if params.advanceFilter.value != "none" and (params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+        if params.advanceFilter != "none" and (params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
             agg_data = accumulate_anchor(
-                agg_data, anchor_period=params.advanceFilter.value, compute_delta_fn=compute_long_short_delta, output_keys=["netLongShortDelta"], remove_keys=["netLongs", "netShorts"]
+                agg_data, anchor_period=params.advanceFilter, compute_delta_fn=compute_long_short_delta, output_keys=["netLongShortDelta"], remove_keys=["netLongs", "netShorts"]
             )
             del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
         else:
@@ -75,8 +75,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 data["netLongShortDelta"] = data["netLongs"] - data["netShorts"]
 
     if request.scope["path"] == "/v2/netLongShort":
-        if params.advanceFilter.value != "none" and (params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
-            agg_data = accumulate_anchor(agg_data, anchor_period=params.advanceFilter.value, compute_delta_fn=compute_net_position, output_keys=["netLongs", "netShorts"])
+        if params.advanceFilter != "none" and (params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+            agg_data = accumulate_anchor(agg_data, anchor_period=params.advanceFilter, compute_delta_fn=compute_net_position, output_keys=["netLongs", "netShorts"])
             del agg_data[: bisect.bisect_left(agg_data, open_time, key=lambda entry: entry["openDate"])]
         else:
             agg_data = aggregate_non_nested_data(merged_data, outer_keys, args)

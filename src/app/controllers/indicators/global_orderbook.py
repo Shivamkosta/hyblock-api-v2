@@ -24,7 +24,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     quote_field_mapper = {"bid": ("$last", 0), "ask": ("$last", 1)}
     depth_inner_field_mapper = ["bid", "ask"]
     outer_keys = params.depth
-
     depth_outer_fields_mapper = {depth: ("$last", idx) for idx, depth in enumerate(["depth1", "depth2", "depth5", "depth10", "depth20", "fullbook"])}
 
     args = construct_args(params, {}, Indicators.HBC_GLB_BIDASK.value, outer_keys) | {

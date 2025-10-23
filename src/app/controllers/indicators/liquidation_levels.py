@@ -144,8 +144,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         # period_seconds = ANCHOR_SECONDS[params.anchor]
         # last_anchor_time = open_time - (open_time % period_seconds)
         # args["startTime"] = last_anchor_time
-        if request.scope["path"] in {"/v2/liqLevelsCount", "/v2/liqLevelsSize"} and (params.advanceFilter.value != "none" and params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
-            period_seconds = ANCHOR_SECONDS[params.advanceFilter.value]
+        if request.scope["path"] in {"/v2/liqLevelsCount", "/v2/liqLevelsSize"} and (params.advanceFilter != "none" and params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+            period_seconds = ANCHOR_SECONDS[params.advanceFilter]
             last_anchor_time = open_time - (open_time % period_seconds)
             args["startTime"] = last_anchor_time
 
@@ -213,8 +213,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             # final_result = accumulate_liquidation_levels(formated_data, params.anchor, aggregation_fields)
             # final_result = final_result[bisect.bisect_left(final_result, open_time, key=lambda e: e["openDate"]):]
             if request.scope["path"] in {"/v2/liqLevelsCount", "/v2/liqLevelsSize"}:
-                if params.advanceFilter.value != "none" and (params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
-                    final_result = accumulate_liquidation_levels(final_result, params.advanceFilter.value, aggregation_fields)
+                if params.advanceFilter != "none" and (params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+                    final_result = accumulate_liquidation_levels(final_result, params.advanceFilter, aggregation_fields)
                     final_result = final_result[bisect.bisect_left(final_result, open_time, key=lambda e: e["openDate"]) :]
                 else:
                     final_result = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)

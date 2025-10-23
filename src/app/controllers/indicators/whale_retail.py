@@ -54,8 +54,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["path"] = request.scope["path"]
         args["collection_interval_in_second"] = 300
         open_time = args["startTime"]
-        if request.scope["path"] == "/v2/whaleRetailDelta" and (params.advanceFilter.value != "none" and params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
-            period_seconds = ANCHOR_SECONDS[params.advanceFilter.value]
+        if request.scope["path"] == "/v2/whaleRetailDelta" and (params.advanceFilter != "none" and params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+            period_seconds = ANCHOR_SECONDS[params.advanceFilter]
             last_anchor_time = open_time - (open_time % period_seconds)
             args["startTime"] = last_anchor_time
 
@@ -76,8 +76,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             merged_data = normalize_response(redis_data)
 
         if request.scope["path"] == "/v2/whaleRetailDelta":
-            if params.advanceFilter.value != "none" and (params.advanceFilter.value in {"anchor_1h", "anchor_4h", "anchor_1d"}):
-                merged_data = accumulate_whale_retail_delta(merged_data, params.advanceFilter.value)
+            if params.advanceFilter != "none" and (params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+                merged_data = accumulate_whale_retail_delta(merged_data, params.advanceFilter)
                 del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
             else:
                 for data in merged_data:
