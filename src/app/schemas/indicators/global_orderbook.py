@@ -45,7 +45,7 @@ class GlobalOrderbookRequest(NormalizeModel, BaseRequestModel):
             depth_list[idx] = GLOBAL_ORDERBOOK_DEPTH[dep]
 
         if depth_list != sorted(depth_list, reverse=True):
-            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid depth sequence. Depth values must be in descending order.")
+            raise_http_exception(status_code=422, error_code="INVALID_INPUT", message="Invalid depth sequence. Depth values must be in sorted order.")
         return depth_list
 
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
