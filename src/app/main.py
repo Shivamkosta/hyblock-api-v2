@@ -45,7 +45,8 @@ desc = f"""
 [Base URL: {settings.base_url}]
 
 *Query params are case insensitive in all the APIs Endpoints.*\n
-*Rate limit is 600 requests per minute and Burst limit is 10 requests.*
+*Rate limit is 600 requests per minute and Burst limit is 10 requests.*\n
+*Burst limit: Maximum of 10 concurrent requests (i.e., no more than 10 requests can be sent at the exact same time).*
 """
 app = FastAPI(
     lifespan=lifespan,
