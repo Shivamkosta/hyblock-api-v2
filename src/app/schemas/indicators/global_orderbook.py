@@ -4,13 +4,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from src.app.core.constants import GLOBAL_ORDERBOOK_DEPTH, exchange_mapping
 from src.app.core.enums import MarketType
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
+from src.app.schemas.common.base_request import AdvanceFilterWithoutAnchorModel, BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 min_depth = 2
 
 
-class GlobalOrderbookRequest(NormalizeModel, BaseRequestModel):
+class GlobalOrderbookRequest(AdvanceFilterWithoutAnchorModel, BaseRequestModel):
     coin: str = Field(Query("btc", include_in_schema=False))
     depth: str = Field(
         Query(

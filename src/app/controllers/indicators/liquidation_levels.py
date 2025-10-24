@@ -33,8 +33,8 @@ def accumulate_liquidation_levels(data, anchor_period="1h", keys=None):
     :return: Modified list with accumulated values for specified keys.
     """
 
-    anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
-    period_seconds = anchor_seconds.get(anchor_period, 3600)  # Default to 1 hour if invalid
+    # anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
+    period_seconds = ANCHOR_SECONDS.get(anchor_period, 3600)  # Default to 1 hour if invalid
 
     cumulative_values = {key: 0 for key in keys}
     last_anchor_time = None
@@ -98,7 +98,7 @@ def calculate_delta(long, short):
 
 
 def format_liquidation_data(path, long, short, delta):
-    key_map = {"/v2/anchoredLiqLevelsCount": "totalCount", "/v2/anchoredLiqLevelsSize": "totalSize"}
+    key_map = {"/v2/liqLevelsCount": "totalCount", "/v2/liqLevelsSize": "totalSize"}
 
     if path not in key_map:
         raise ValueError("Invalid path")
@@ -127,7 +127,7 @@ def format_liquidation_data(path, long, short, delta):
     return result
 
 
-PATHS = {"/v2/anchoredLiqLevelsCount", "/v2/anchoredLiqLevelsSize"}
+PATHS = {"/v2/liqLevelsCount", "/v2/liqLevelsSize"}
 META_TYPES = ["high", "medium", "low"]
 INDICATORS = [Indicators.LIQ_LLLA.value, Indicators.LIQ_LLSA.value]
 COLLECTION_NAME = {Indicators.LIQ_LLLA.value: "long", Indicators.LIQ_LLSA.value: "short"}
@@ -141,9 +141,13 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args = construct_args(params, field_mapper, Indicators.LIQ_LLLA.value) | {"aggregation_fields": aggregation_fields}
 
         open_time = args["startTime"]
-        period_seconds = ANCHOR_SECONDS[params.anchor]
-        last_anchor_time = open_time - (open_time % period_seconds)
-        args["startTime"] = last_anchor_time
+        # period_seconds = ANCHOR_SECONDS[params.anchor]
+        # last_anchor_time = open_time - (open_time % period_seconds)
+        # args["startTime"] = last_anchor_time
+        if request.scope["path"] in {"/v2/liqLevelsCount", "/v2/liqLevelsSize"} and (params.advanceFilter != "none" and params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+            period_seconds = ANCHOR_SECONDS[params.advanceFilter]
+            last_anchor_time = open_time - (open_time % period_seconds)
+            args["startTime"] = last_anchor_time
 
         final_result = []
 
@@ -204,14 +208,19 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             long_diff = calculate_differences(long)
             short_diff = calculate_differences(short)
             delta = calculate_delta(long_diff, short_diff)
+            final_result = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)
 
-            formatted_data = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)
-            final_result = accumulate_liquidation_levels(formatted_data, params.anchor, aggregation_fields)
+            # final_result = accumulate_liquidation_levels(formated_data, params.anchor, aggregation_fields)
+            # final_result = final_result[bisect.bisect_left(final_result, open_time, key=lambda e: e["openDate"]):]
+            if request.scope["path"] in {"/v2/liqLevelsCount", "/v2/liqLevelsSize"}:
+                if params.advanceFilter != "none" and (params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+                    final_result = accumulate_liquidation_levels(final_result, params.advanceFilter, aggregation_fields)
+                    final_result = final_result[bisect.bisect_left(final_result, open_time, key=lambda e: e["openDate"]) :]
+                else:
+                    final_result = format_liquidation_data(request.scope["path"], long_diff, short_diff, delta)
 
-            # Trim initial entries before open_time
-            final_result = final_result[bisect.bisect_left(final_result, open_time, key=lambda e: e["openDate"]) :]
             if final_result:
-                final_result.pop(0)  # Remove first (duplicate) entry if needed
+                final_result.pop(0)
 
         background_tasks.add_task(
             logger,

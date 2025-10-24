@@ -2,11 +2,11 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
-from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
+from src.app.schemas.common.base_request import AdvanceFilterWithoutAnchorModel, BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class MarginLendingRatioRequest(NormalizeModel, BaseRequestModel):
+class MarginLendingRatioRequest(AdvanceFilterWithoutAnchorModel, BaseRequestModel):
     exchange: str = Field(
         Query(
             default=...,

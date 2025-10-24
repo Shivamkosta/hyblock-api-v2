@@ -3,11 +3,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
 from src.app.core.enums import AggregationType, MaketTypePerpStable
-from src.app.schemas.common.base_request import BaseRequestModel, NormalizeModel
+from src.app.schemas.common.base_request import AdvanceFilterWithoutAnchorModel, BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
-class FundingRateRequest(NormalizeModel, BaseRequestModel):
+class FundingRateRequest(AdvanceFilterWithoutAnchorModel, BaseRequestModel):
     marketTypes: MaketTypePerpStable = Field(Query(MaketTypePerpStable.ALL.value, description='Please select the valid marketTypes (e.g. "all", "perp_stable", "perp_coin").'))
     aggregationType: AggregationType = Field(
         Query(

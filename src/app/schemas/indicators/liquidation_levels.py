@@ -3,7 +3,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.app.core.constants import exchange_mapping
 from src.app.core.enums import Anchor
-from src.app.schemas.common.base_request import BaseRequestModel
+from src.app.schemas.common.base_request import AdvanceFilterWithoutNormalizeModel, BaseRequestModel
 from src.app.schemas.common.metadata import MetaDataExchanges
 
 
@@ -26,17 +26,11 @@ class LiquidationLevelsRequest(BaseRequestModel):
     pass
 
 
-class LiquidationLevelsDeltaCountAndSizeRequest(BaseRequestModel):
+class LiquidationLevelsDeltaCountAndSizeRequest(AdvanceFilterWithoutNormalizeModel, BaseRequestModel):
     exchange: str = Field(
         Query(
             default=...,
             description="Please enter the valid exchange, you can enter single. All the supported exchanges with their respective coins can be fetched via `/catalog` endpoint.",
-        )
-    )
-    anchor: Anchor = Field(
-        Query(
-            default=Anchor.ONE_DAY.value,
-            description='Please select the valid anchor period, If you do not select any value the default will be `"1d"`. <br> `1h`: `1 hour` <br> `4h`: `4 hours` <br> `1d`: `1 day`',
         )
     )
 

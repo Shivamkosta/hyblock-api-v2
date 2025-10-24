@@ -3,7 +3,7 @@ import copy
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
-from src.app.core.constants import ANCHOR_SECONDS, exchange_mapping
+from src.app.core.constants import ANCHOR_SECONDS
 from src.app.core.enums import Indicators
 from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import (
@@ -16,13 +16,11 @@ from src.app.core.utilities.data_helper import (
 )
 from src.app.core.utilities.db_helper import get_db_data
 from src.app.core.utilities.exception_helper import raise_http_exception
-from src.app.core.utilities.logger import logger
 from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
 def accumulate_whale_retail_delta(data, anchor_period):
-    anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
-    period_seconds = anchor_seconds[anchor_period]
+    period_seconds = ANCHOR_SECONDS[anchor_period]
     hold_delta_val = 0
     last_anchor_time = None
 
@@ -43,7 +41,7 @@ def accumulate_whale_retail_delta(data, anchor_period):
         else:
             cumulate_rwDelta = delta_val - hold_delta_val
 
-        data[idx]["cumulativeWhaleRetailDelta"] = cumulate_rwDelta
+        data[idx]["whaleRetailDelta"] = cumulate_rwDelta
 
     return data
 
@@ -56,8 +54,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["path"] = request.scope["path"]
         args["collection_interval_in_second"] = 300
         open_time = args["startTime"]
-        if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
-            period_seconds = ANCHOR_SECONDS[params.anchor]
+        if request.scope["path"] == "/v2/whaleRetailDelta" and (params.advanceFilter != "none" and params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+            period_seconds = ANCHOR_SECONDS[params.advanceFilter]
             last_anchor_time = open_time - (open_time % period_seconds)
             args["startTime"] = last_anchor_time
 
@@ -78,20 +76,24 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             merged_data = normalize_response(redis_data)
 
         if request.scope["path"] == "/v2/whaleRetailDelta":
-            for data in merged_data:
-                data["whaleRetailDelta"] = data["rwValue"]
+            if params.advanceFilter != "none" and (params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+                merged_data = accumulate_whale_retail_delta(merged_data, params.advanceFilter)
+                del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
+            else:
+                for data in merged_data:
+                    data["whaleRetailDelta"] = data["rwValue"]
 
-        if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
-            merged_data = accumulate_whale_retail_delta(merged_data, params.anchor)
-            del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
+        # if request.scope["path"] == "/v2/anchoredWhaleRetailDelta":
+        #     merged_data = accumulate_whale_retail_delta(merged_data, params.anchor)
+        #     del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
 
-        background_tasks.add_task(
-            logger,
-            request,
-            {**params.dict(), "exchange": [exchange_mapping.get(e, e) for e in params.exchange]},
-            200,
-            "Request successful",
-        )
+        # background_tasks.add_task(
+        #     logger,
+        #     request,
+        #     {**params.dict(), "exchange": [exchange_mapping.get(e, e) for e in params.exchange]},
+        #     200,
+        #     "Request successful",
+        # )
         return sanitize_json_response(merged_data, args)
     except HTTPException:
         return raise_http_exception(

@@ -89,7 +89,7 @@ def construct_args(params, field_mapper, indicator, outer_keys=None):
     collection_interval_in_second, collection_name = get_one_hour_collection_name(COLLECTION[indicator]) if timeframe in temp_timeframe else (60, COLLECTION[indicator])
     normalize = getattr(params, "normalize", "false")
     advance_filter = getattr(params, "advanceFilter", None)
-    start_time = params.startTime - normalize_lookback * INTERVALS[timeframe] if normalize == "true" or (advance_filter is not None and advance_filter.value == "normalize") else params.startTime
+    start_time = params.startTime - normalize_lookback * INTERVALS[timeframe] if normalize == "true" or (advance_filter is not None and advance_filter == "normalize") else params.startTime
     return {
         "exchanges": params.exchange,
         "exchange": params.exchange[0],
@@ -249,11 +249,11 @@ def get_default_exchanges(path):
 
 def accumulate_anchor(data, anchor_period, compute_delta_fn, output_keys, init_values=None, remove_keys=None, align_to_period=True):
     anchor_seconds = {
-        "anchor-1h": 3600,
+        "anchor_1h": 3600,
         "1h": 3600,
-        "anchor-4h": 4 * 3600,
+        "anchor_4h": 4 * 3600,
         "4h": 4 * 3600,
-        "anchor-1d": 86400,
+        "anchor_1d": 86400,
         "1d": 86400,
     }
     period_seconds = anchor_seconds[anchor_period]
@@ -341,7 +341,7 @@ def normalize_data(data, args):
 
 
 def sanitize_json_response(data, args, pop_last=True):
-    if args["normalize"] == "true" or (args["advanceFilter"] is not None and args["advanceFilter"].value == "normalize"):
+    if args["normalize"] == "true" or (args["advanceFilter"] is not None and args["advanceFilter"] == "normalize"):
         data = normalize_data(data, args)
     exchanges = [exchange_mapping.get(e, e) for e in args.get("exchanges", [])]
     if isinstance(data, list) and args.get("sort") != "asc":

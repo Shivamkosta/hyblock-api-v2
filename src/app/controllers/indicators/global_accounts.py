@@ -21,8 +21,7 @@ from src.app.core.utilities.redis_helper import get_redis_data, populate_redis
 
 
 def accumulate_global_account(data, anchor_period):
-    anchor_seconds = {"1h": 3600, "4h": 4 * 3600, "1d": 24 * 3600}
-    period_seconds = anchor_seconds[anchor_period]
+    period_seconds = ANCHOR_SECONDS[anchor_period]
     hold_long_val = 0
     hold_short_val = 0
     last_anchor_time = None
@@ -50,8 +49,9 @@ def accumulate_global_account(data, anchor_period):
             cumulate_long_pct = long_val - hold_long_val
             cumulate_short_pct = short_val - hold_short_val
 
-        data[idx]["cumulativeLongPct"] = cumulate_long_pct
-        data[idx]["cumulativeShortPct"] = cumulate_short_pct
+        data[idx]["longPct"] = cumulate_long_pct
+        data[idx]["shortPct"] = cumulate_short_pct
+        data[idx]["lsRatio"] = None
 
     return data
 
@@ -64,8 +64,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         args["path"] = request.scope["path"]
         args["collection_interval_in_second"] = 300
         open_time = args["startTime"]
-        if request.scope["path"] == "/v2/anchoredGlobalAccounts":
-            period_seconds = ANCHOR_SECONDS[params.anchor]
+        if request.scope["path"] == "/v2/globalAccounts" and (params.advanceFilter != "none" and params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+            period_seconds = ANCHOR_SECONDS[params.advanceFilter]
             last_anchor_time = open_time - (open_time % period_seconds)
             args["startTime"] = last_anchor_time
 
@@ -86,14 +86,15 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             merged_data = normalize_response(redis_data)
 
         if request.scope["path"] == "/v2/globalAccounts":
-            for data in merged_data:
-                data["longPct"] = data["longAccountPct"]
-                data["shortPct"] = data["shortAccountPct"]
-                data["lsRatio"] = data["longShortRatio"]
+            if params.advanceFilter != "none" and (params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
+                merged_data = accumulate_global_account(merged_data, params.advanceFilter)
+                del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
+            else:
+                for data in merged_data:
+                    data["longPct"] = data["longAccountPct"]
+                    data["shortPct"] = data["shortAccountPct"]
+                    data["lsRatio"] = data["longShortRatio"]
 
-        if request.scope["path"] == "/v2/anchoredGlobalAccounts":
-            merged_data = accumulate_global_account(merged_data, params.anchor)
-            del merged_data[: bisect.bisect_left(merged_data, open_time, key=lambda entry: entry["openDate"])]
         background_tasks.add_task(
             logger,
             request,
