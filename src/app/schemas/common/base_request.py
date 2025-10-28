@@ -75,18 +75,18 @@ class NormalizeModel(BaseModel):
 class AdvanceFilterWithoutAnchorModel(BaseModel):
     advanceFilter: AdvanceFilterWithoutAnchor | SkipJsonSchema[None] = Field(
         Query(
-            default=AdvanceFilterWithoutAnchor.NONE.value,
+            default=...,
             description=(
                 "Select an advanced filter option. <br> "
                 "empty means the operation will perform on the market value. <br>"
-                "`normalize` Scales the series to a 0–1 range per selection.. <br> "
+                "`normalize` Scales the series to a 0–100 range per selection.. <br> "
                 "If default is `none`, no advanced filter is applied and operations are "
                 "performed directly on raw market values."
             ),
         )
     )
 
-    @model_validator(mode="after")
+    @model_validator(mode="before")
     def advance_filter(cls, values):
         norm = values.advanceFilter.value.strip().lower()
         if norm not in {AdvanceFilterWithoutAnchor.NONE.value, AdvanceFilterWithoutAnchor.NORMALIZE.value}:
@@ -102,7 +102,7 @@ class AdvanceFilterWithoutAnchorModel(BaseModel):
 class AdvanceFilterWithoutNormalizeModel(BaseModel):
     advanceFilter: AdvanceFilterWithoutNormalize | SkipJsonSchema[None] = Field(
         Query(
-            default=AdvanceFilterWithoutNormalize.NONE.value,
+            default=...,
             description=(
                 "Select an advanced filter option. <br> "
                 "empty means the operation will perform on the market value. <br>"
@@ -115,7 +115,7 @@ class AdvanceFilterWithoutNormalizeModel(BaseModel):
         )
     )
 
-    @model_validator(mode="after")
+    @model_validator(mode="before")
     def advance_filter(cls, values):
         norm = values.advanceFilter.value.strip().lower()
         if norm not in {
@@ -136,11 +136,11 @@ class AdvanceFilterWithoutNormalizeModel(BaseModel):
 class AdvanceFilterModel(BaseModel):
     advanceFilter: AdvanceFilter | SkipJsonSchema[None] = Field(
         Query(
-            default=AdvanceFilter.NONE.value,
+            default=...,
             description=(
                 "Select an advanced filter option. <br> "
                 "empty means the operation will perform on the market value. <br>"
-                "`normalize` Scales the series to a 0–1 range per selection.. <br> "
+                "`normalize` Scales the series to a 0–100 range per selection.. <br> "
                 "`anchor_1h` Computes anchored indicators with a 1-hour anchor window. <br> "
                 "`anchor_4h` Computes anchored indicators with a 4-hour anchor window. <br>"
                 "`anchor_1d` Computes anchored indicators with a 1-day anchor window. <br>"
@@ -150,7 +150,7 @@ class AdvanceFilterModel(BaseModel):
         )
     )
 
-    @model_validator(mode="after")
+    @model_validator(mode="before")
     def advance_filter(cls, values):
         norm = values.advanceFilter.value.strip().lower()
         if norm not in {AdvanceFilter.NONE.value, AdvanceFilter.NORMALIZE.value, AdvanceFilter.ANCHOR_1H.value, AdvanceFilter.ANCHOR_4H.value, AdvanceFilter.ANCHOR_1D.value}:
