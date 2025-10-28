@@ -4,12 +4,11 @@ from typing import Any, TypeVar
 from fastapi import Depends, Request
 from pydantic import BaseModel
 
-from src.app.core.constants import DATA_LIMIT, DATA_LIMIT_DAYS, MARKET_TYPE, exchange_mapping
+from src.app.core.constants import DATA_LIMIT_DAYS, MARKET_TYPE, exchange_mapping
 from src.app.core.utilities.catalog_loader import CatalogLoader
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.time_helper import (
     get_utc_date,
-    round_down_timestamp,
 )
 
 T = TypeVar("T", bound=BaseModel)
@@ -115,17 +114,26 @@ def validate_endpoint_req(endpointName: str):
 
 
 def validate_date_range(params: BaseModel, interval_name: str) -> None:
-    allowed_days = DATA_LIMIT_DAYS[interval_name][params.timeframe]
+    if hasattr(params, "lookback") and params.lookback:
+        allowed_days = DATA_LIMIT_DAYS[interval_name][params.lookback.value]
+        field_name = "timestamp"
+        input_time = params.timestamp
+    elif hasattr(params, "timeframe") and params.timeframe:
+        allowed_days = DATA_LIMIT_DAYS[interval_name][params.timeframe]
+        field_name = "startTime"
+        input_time = params.startTime
+    else:
+        allowed_days = 1095 if interval_name == "yearly" else 90
+        field_name = "timestamp"
+        input_time = params.timestamp
     allowed_date_upto = get_utc_date() - timedelta(days=allowed_days)
 
-    if params.startTime < allowed_date_upto.timestamp():
-        params.startTime = round_down_timestamp(allowed_date_upto.timestamp(), params.timeframe)
-        if params.startTime > params.endTime:
-            raise_http_exception(
-                status_code=422,
-                error_code="INVALID_INPUT",
-                message=f"'startTime' should be later than {allowed_date_upto.strftime('%Y-%m-%d %H:%M UTC')} (approximately {DATA_LIMIT[interval_name]}).",
-            )
+    if input_time < allowed_date_upto.timestamp():
+        raise raise_http_exception(
+            status_code=422,
+            error_code="INVALID_INPUT",
+            message=(f"'{field_name}' should be later than {allowed_date_upto.strftime('%Y-%m-%d %H:%M UTC')} (approximately {allowed_days} days)."),
+        )
 
 
 def validate_market_types(params: BaseModel, exchange_list: list[str]) -> None:
@@ -156,6 +164,10 @@ def validate_request(request: Request, params: T, is_multi_exchange: bool) -> T:
     validate_extra_fields(dict(request.query_params), params.model_dump())
     interval_name = request.state.user["plan_details"]["interval"]
     if hasattr(params, "timeframe"):
+        validate_date_range(params, interval_name)
+    if hasattr(params, "startTime"):
+        validate_date_range(params, interval_name)
+    if hasattr(params, "timestamp"):
         validate_date_range(params, interval_name)
     if hasattr(params, "member"):
         validate_wbtc_req(params.member)
