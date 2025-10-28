@@ -21,8 +21,8 @@ from src.app.api.v2.endpoints.indicators.global_orderbook import (
 from src.app.api.v2.endpoints.indicators.leaderboard import leaderboard_notional_router, leaderboard_roe_router
 from src.app.api.v2.endpoints.indicators.limit_market_order import limit_market_routers
 from src.app.api.v2.endpoints.indicators.liquidation_levels import (
-    anchored_liq_levels_count_delta_router,
-    anchored_liq_levels_size_delta_router,
+    liq_levels_count_router,
+    liq_levels_size_router,
 )
 from src.app.api.v2.endpoints.indicators.liquidation_levels_trading_view import liquidation_levels_tv
 from src.app.api.v2.endpoints.indicators.margin_lending_ratio import margin_lending_ratio_router
@@ -136,8 +136,8 @@ router.include_router(trader_sentiment_gap_router, prefix="/traderSentimentGap",
 
 
 router.include_router(global_liquidation_router, prefix="/liquidation", tags=["Liquidity"])
-router.include_router(anchored_liq_levels_count_delta_router, prefix="/liqLevelsCount", tags=["Liquidity"])
-router.include_router(anchored_liq_levels_size_delta_router, prefix="/liqLevelsSize", tags=["Liquidity"])
+router.include_router(liq_levels_count_router, prefix="/liqLevelsCount", tags=["Liquidity"])
+router.include_router(liq_levels_size_router, prefix="/liqLevelsSize", tags=["Liquidity"])
 router.include_router(liquidation_levels_tv, prefix="/liquidationLevelsTV", tags=["Liquidity"])
 router.include_router(average_leverage_used_router, prefix="/averageLeverageUsed", tags=["Liquidity"])
 router.include_router(average_leverage_delta_router, prefix="/averageLeverageDelta", tags=["Liquidity"])

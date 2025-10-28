@@ -26,7 +26,7 @@ class LiquidationLevelsRequest(BaseRequestModel):
     pass
 
 
-class LiquidationLevelsDeltaCountAndSizeRequest(AdvanceFilterWithoutNormalizeModel, BaseRequestModel):
+class LiquidationLevelsCountAndSizeRequest(AdvanceFilterWithoutNormalizeModel, BaseRequestModel):
     exchange: str = Field(
         Query(
             default=...,
@@ -48,7 +48,7 @@ class LiquidationLevelsCount(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1698326940, "longLiqLevelCount": 44, "shortLiqLevelCount": 40, "liqLevelCountDelta": 4}})
 
 
-class AnchoredLiqLevelsCountResponse(BaseModel):
+class LiqLevelsCountResponse(BaseModel):
     data: list[LiquidationLevelsCount]
     metadata: MetaDataExchanges
 
@@ -68,7 +68,7 @@ class LiquidationLevelsSize(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1698326940, "longLiqLevelSize": 2500000, "shortLiqLevelSize": 1000000, "liqLevelSizeDelta": 1000000}})
 
 
-class AnchoredLiqLevelsSizeResponse(BaseModel):
+class LiqLevelsSizeResponse(BaseModel):
     data: list[LiquidationLevelsSize]
     metadata: MetaDataExchanges
 
