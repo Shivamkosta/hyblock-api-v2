@@ -6,24 +6,36 @@ from src.app.controllers.indicators.liquidation_levels import get_data
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.indicators.liquidation_levels import AnchoredLiqLevelsCountResponse, AnchoredLiqLevelsSizeResponse, LiquidationLevelsDeltaCountAndSizeRequest
+from src.app.schemas.indicators.liquidation_levels import LiqLevelsCountResponse, LiqLevelsSizeResponse, LiquidationLevelsCountAndSizeRequest
 
-anchored_liq_levels_count_delta_router = APIRouter()
+liq_levels_count_router = APIRouter()
 
 
-@anchored_liq_levels_count_delta_router.get(
+@liq_levels_count_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=AnchoredLiqLevelsCountResponse,
-    summary="Anchored Liquidation Levels Count",
-    description="Measures the number of predicted liquidation levels, anchored daily, 4-hourly, or hourly (UTC timezone). It captures the total count of long and short liquidation levels at each anchor point, along with the delta (difference between long and short counts). This provides insights into where liquidation pressure is concentrated and whether it skews toward longs or shorts.",
+    response_model=LiqLevelsCountResponse,
+    summary="Liquidation Levels Count",
+    description="Tracks the number of predicted liquidation levels in two modes:<br>"
+    "<ul>"
+    "<li><b>Anchored:</b> Aggregated at fixed time intervals "
+    "(daily, 4-hourly, or hourly, UTC).</li>"
+    "<li><b>Non-Anchored:</b> Based on the most recent snapshot "
+    "without anchoring.</li>"
+    "</ul><br>"
+    "For each mode, it reports:<br>"
+    "<ul> "
+    "<li><b>Total counts</b> of long and short liquidation levels</li>"
+    "<li><b>Delta:</b> Difference between long and short counts</li>"
+    "</ul>"
+    "This indicator helps pinpoint areas of liquidation pressure and reveals whether positioning skews toward longs or shorts. Users can choose between anchored or non-anchored views to fit their analysis. ",
     response_description="Request was successful",
 )
-async def anchored_liq_levels_count_delta_handler(
+async def liq_levels_count_handler(
     resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
-    params: LiquidationLevelsDeltaCountAndSizeRequest = Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False)),
+    params: LiquidationLevelsCountAndSizeRequest = Depends(get_validator(LiquidationLevelsCountAndSizeRequest, is_multi_exchange=False)),
 ):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields=["longLiqLevelCount", "shortLiqLevelCount", "liqLevelCountDelta"], resources=resources)
@@ -31,25 +43,35 @@ async def anchored_liq_levels_count_delta_handler(
         raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
 
 
-anchored_liq_levels_size_delta_router = APIRouter()
+liq_levels_size_router = APIRouter()
 
 
-@anchored_liq_levels_size_delta_router.get(
+@liq_levels_size_router.get(
     "",
     status_code=status.HTTP_200_OK,
-    response_model=AnchoredLiqLevelsSizeResponse,
-    summary="Anchored Liquidation Levels Size",
-    description="Measures the aggregated size of predicted liquidation levels, anchored daily, 4-hourly, or hourly (UTC timezone). It calculates the total notional size of long and short liquidation levels at each anchor point, along with the delta (difference between long and short sizes). This highlights not only the magnitude of potential liquidation events but also the directional imbalance between long and short positioning.",
+    response_model=LiqLevelsSizeResponse,
+    summary="Liquidation Levels Size",
+    description="<b>Measures the relative strength</b> of predicted liquidation levels to compare zones of potential liquidation pressure. Available in two modes:<br>"
+    "<ul>"
+    "<li><b>Anchored:</b> Aggregated at fixed intervals (daily, 4-hourly, or hourly, UTC).</li>"
+    "<li><b>Non-Anchored:</b> Based on the latest snapshot.</li>"
+    "</ul><br>"
+    "For each mode, it highlights:<br>"
+    "<ul> "
+    "<li><b>Relative long vs. short strength</b></li>"
+    "<li><b>Delta:</b> Imbalance between long and short liquidation levels</li>"
+    "</ul>"
+    "This helps spot where liquidation clusters may be more influential and whether positioning skews to one side.",
     response_description="Request was successful",
 )
-async def anchored_liq_levels_size_delta_handler(
+async def liq_levels_size_handler(
     resources: Annotated[Resources, Depends(get_resources)],
     request: Request,
     background_tasks: BackgroundTasks,
-    params: LiquidationLevelsDeltaCountAndSizeRequest = Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False)),
+    params: LiquidationLevelsCountAndSizeRequest = Depends(get_validator(LiquidationLevelsCountAndSizeRequest, is_multi_exchange=False)),
 ):
     try:
-        params = params or Depends(get_validator(LiquidationLevelsDeltaCountAndSizeRequest, is_multi_exchange=False))
+        params = params or Depends(get_validator(LiquidationLevelsCountAndSizeRequest, is_multi_exchange=False))
         return await get_data(request, params, background_tasks, aggregation_fields=["longLiqLevelSize", "shortLiqLevelSize", "liqLevelSizeDelta"], resources=resources)
     except HTTPException:
         raise raise_http_exception(status_code=400, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
