@@ -35,6 +35,7 @@ invalid_endpoint_name = {
     "volumeProfile",
     "openInterestProfile",
 }
+global_endpoint_name = {"globalBidAsk", "globalBidAskRatio", "globalBidAskDelta", "globalBidAskRatioIncreaseDecrease", "globalCombinedBook", "globalAsksIncreaseDecrease", "globalBidsIncreaseDecrease"}
 allowed = {"btc", "eth"}
 
 
@@ -48,6 +49,8 @@ async def get_data(request: Request, background_tasks: BackgroundTasks, params):
         return {"data": {"message": ["Invalid endpoint name."]}}
     if params.exchange in exchange_mapping:
         return {"data": {"message": [f"Invalid exchange {params.exchange}"]}}
+    if params.endpointName in global_endpoint_name:
+        return {"data": {"message": [f"supported exchange: {list(exchange_wise_coin.keys())} this is a global indicator, coin list not required."]}}
 
     # validate endpointName
     if "not_found" in exchange_wise_coin:
