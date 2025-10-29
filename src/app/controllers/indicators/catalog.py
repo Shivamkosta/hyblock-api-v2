@@ -43,6 +43,9 @@ async def get_data(request: Request, background_tasks: BackgroundTasks, params):
     modified_exchanges = {}
     request_type_value = "allExchanges" if params.endpointName == "all" else params.endpointName
     exchange_wise_coin = CatalogLoader.get_catalog(request_type=request_type_value)
+    exchange_list = list(exchange_wise_coin.keys())
+    list_of_exchange = [exchange_mapping.get(exch, exch) for exch in exchange_list]
+
     if params.endpointName in endpoints:
         return {"data": {"message": ["Exchange and Coin fields are not available."]}}
     if params.endpointName in invalid_endpoint_name:
@@ -50,7 +53,7 @@ async def get_data(request: Request, background_tasks: BackgroundTasks, params):
     if params.exchange in exchange_mapping:
         return {"data": {"message": [f"Invalid exchange {params.exchange}"]}}
     if params.endpointName in global_endpoint_name:
-        return {"data": {"message": [f"supported exchange: {list(exchange_wise_coin.keys())} this is a global indicator, coin list not required."]}}
+        return {"data": {"message": [f"supported exchange: {list_of_exchange} this is a global indicator, coin list not required."]}}
 
     # validate endpointName
     if "not_found" in exchange_wise_coin:
