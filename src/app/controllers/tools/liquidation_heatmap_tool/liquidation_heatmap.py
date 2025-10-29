@@ -166,7 +166,7 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
     return result
 
 
-temp_lookback = {"1y", "2y"}
+temp_lookback = {"1y", "2y", "3m", "6m"}
 
 
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
@@ -174,7 +174,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         params = params.model_dump()
         resp = await get_coefficient()
         LIQ_CONFIG = resp[0]["backend_config"]["liq_config"]
-        # bucket_config = resp[0]["backend_config"]["bucket_config"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3), "buyVolume": ("$sum", 5), "sellVolume": ("$sum", 6)}
         exchange = ",".join(params["exchange"])
         coin = params["coin"].lower()
