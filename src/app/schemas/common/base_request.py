@@ -78,7 +78,6 @@ class AdvanceFilterWithoutAnchorModel(BaseModel):
             default=...,
             description=(
                 "Select an advanced filter option. <br> "
-                "empty means the operation will perform on the market value. <br>"
                 "`normalize` Scales the series to a 0–100 range per selection.. <br> "
                 "If default is `none`, no advanced filter is applied and operations are "
                 "performed directly on raw market values."
@@ -87,15 +86,24 @@ class AdvanceFilterWithoutAnchorModel(BaseModel):
     )
 
     @model_validator(mode="before")
-    def advance_filter(cls, values):
-        norm = values.advanceFilter.value.strip().lower()
-        if norm not in {AdvanceFilterWithoutAnchor.NONE.value, AdvanceFilterWithoutAnchor.NORMALIZE.value}:
+    def advance_filter(cls, values: dict):
+        raw = values.get("advanceFilter").value
+        if raw is None:
+            return values
+        advance_filter_value = raw.value if hasattr(raw, "value") else str(raw)
+        norm = advance_filter_value.strip().lower()
+        allowed = {
+            AdvanceFilterWithoutAnchor.NONE.value,
+            AdvanceFilterWithoutAnchor.NORMALIZE.value,
+        }
+        if norm not in allowed:
             raise raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
-                message="`advanceFilter` must be either 'none' or 'normalize' ",
+                message=f"`advanceFilter` must be either {allowed} ",
             )
-        values.advanceFilter = norm
+
+        values["advanceFilter"] = norm
         return values
 
 
@@ -105,7 +113,6 @@ class AdvanceFilterWithoutNormalizeModel(BaseModel):
             default=...,
             description=(
                 "Select an advanced filter option. <br> "
-                "empty means the operation will perform on the market value. <br>"
                 "`anchor_1h` Computes anchored indicators with a 1-hour anchor window. <br> "
                 "`anchor_4h` Computes anchored indicators with a 4-hour anchor window. <br>"
                 "`anchor_1d` Computes anchored indicators with a 1-day anchor window. <br>"
@@ -116,20 +123,31 @@ class AdvanceFilterWithoutNormalizeModel(BaseModel):
     )
 
     @model_validator(mode="before")
-    def advance_filter(cls, values):
-        norm = values.advanceFilter.value.strip().lower()
-        if norm not in {
+    def advance_filter(cls, values: dict):
+        raw = values.get("advanceFilter")
+        if raw is None:
+            return values
+        advance_filter_value = raw.value if hasattr(raw, "value") else str(raw)
+        norm = str(advance_filter_value).strip().lower()
+        allowed = {
             AdvanceFilterWithoutNormalize.NONE.value,
             AdvanceFilterWithoutNormalize.ANCHOR_1H.value,
             AdvanceFilterWithoutNormalize.ANCHOR_4H.value,
             AdvanceFilterWithoutNormalize.ANCHOR_1D.value,
-        }:
+        }
+        if norm not in allowed:
             raise raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
-                message=f"`advanceFilter` must be either {AdvanceFilterWithoutNormalize.NONE.value}, {AdvanceFilterWithoutNormalize.ANCHOR_1H.value}, {AdvanceFilterWithoutNormalize.ANCHOR_4H.value}  or {AdvanceFilterWithoutNormalize.ANCHOR_1D.value} ",
+                message=(
+                    "`advanceFilter` must be either "
+                    f"{AdvanceFilterWithoutNormalize.NONE.value}, "
+                    f"{AdvanceFilterWithoutNormalize.ANCHOR_1H.value}, "
+                    f"{AdvanceFilterWithoutNormalize.ANCHOR_4H.value} or "
+                    f"{AdvanceFilterWithoutNormalize.ANCHOR_1D.value}"
+                ),
             )
-        values.advanceFilter = norm
+        values["advanceFilter"] = norm
         return values
 
 
@@ -139,7 +157,6 @@ class AdvanceFilterModel(BaseModel):
             default=...,
             description=(
                 "Select an advanced filter option. <br> "
-                "empty means the operation will perform on the market value. <br>"
                 "`normalize` Scales the series to a 0–100 range per selection.. <br> "
                 "`anchor_1h` Computes anchored indicators with a 1-hour anchor window. <br> "
                 "`anchor_4h` Computes anchored indicators with a 4-hour anchor window. <br>"
@@ -152,14 +169,27 @@ class AdvanceFilterModel(BaseModel):
 
     @model_validator(mode="before")
     def advance_filter(cls, values):
-        norm = values.advanceFilter.value.strip().lower()
-        if norm not in {AdvanceFilter.NONE.value, AdvanceFilter.NORMALIZE.value, AdvanceFilter.ANCHOR_1H.value, AdvanceFilter.ANCHOR_4H.value, AdvanceFilter.ANCHOR_1D.value}:
+        advance_filter = values.get("advanceFilter").value
+        if not advance_filter:
+            return values
+
+        norm = str(advance_filter).strip().lower()
+
+        allowed = {
+            AdvanceFilter.NONE.value,
+            AdvanceFilter.NORMALIZE.value,
+            AdvanceFilter.ANCHOR_1H.value,
+            AdvanceFilter.ANCHOR_4H.value,
+            AdvanceFilter.ANCHOR_1D.value,
+        }
+        if norm not in allowed:
             raise raise_http_exception(
                 status_code=422,
                 error_code="INVALID_INPUT",
-                message=f"`advanceFilter` must be either {AdvanceFilter.NONE.value}, {AdvanceFilter.NORMALIZE.value}, {AdvanceFilter.ANCHOR_1H.value}, {AdvanceFilter.ANCHOR_4H.value}  or {AdvanceFilter.ANCHOR_1D.value} ",
+                message=(f"`advanceFilter` must be one of: {', '.join(allowed)}"),
             )
-        values.advanceFilter = norm
+
+        values["advanceFilter"] = norm
         return values
 
 
