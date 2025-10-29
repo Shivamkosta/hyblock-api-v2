@@ -21,9 +21,10 @@ from src.app.controllers.tools.liquidation_heatmap_tool.utils.util import (
     mark_candle_with_respective_ohlc_candle,
     transform_trade_data,
 )
-from src.app.core.constants import INTERVALS, LOOKBACK_MAPPER, exchange_mapping
+from src.app.core.constants import COLLECTION, INTERVALS, LOOKBACK_MAPPER, exchange_mapping
+from src.app.core.enums import Indicators
 from src.app.core.resource import Resources
-from src.app.core.utilities.data_helper import get_exchange_alias, get_symbol
+from src.app.core.utilities.data_helper import get_exchange_alias, get_one_hour_collection_name, get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.logger import logger
 from src.app.core.utilities.time_helper import get_time_list
@@ -165,12 +166,14 @@ async def fetch_data(args, background_tasks, LIQ_CONFIG, resources: Resources):
     return result
 
 
+temp_lookback = {"1y", "2y", "3m", "6m"}
+
+
 async def get_data(request: Request, params, background_tasks: BackgroundTasks, resources: Resources):
     try:
         params = params.model_dump()
         resp = await get_coefficient()
         LIQ_CONFIG = resp[0]["backend_config"]["liq_config"]
-        # bucket_config = resp[0]["backend_config"]["bucket_config"]
         field_mapper = {"open": ("$first", 0), "high": ("$max", 1), "low": ("$min", 2), "close": ("$last", 3), "buyVolume": ("$sum", 5), "sellVolume": ("$sum", 6)}
         exchange = ",".join(params["exchange"])
         coin = params["coin"].lower()
@@ -179,7 +182,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         scaling = params["scaling"].value
         timestamp = params["timestamp"]
         ohlcgraph = params["ohlcgraph"]
-
+        indicator = Indicators.TRADE.value
+        collection_interval_in_second, collection_name = get_one_hour_collection_name(COLLECTION[indicator]) if lookback in temp_lookback else (60, COLLECTION[indicator])
         args = {
             "exchange": exchange,
             "coin": coin,
@@ -189,8 +193,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             "timestamp": timestamp,
             "ohlcgraph": ohlcgraph,
             "field_mapper": field_mapper,
-            "collection_name": "trade",
-            "indicator": "TRADE",
+            "collection_name": collection_name,
+            "indicator": indicator,
         }
         result = await fetch_data(args, background_tasks, LIQ_CONFIG, resources)
         exchange = args.get("exchange", "")

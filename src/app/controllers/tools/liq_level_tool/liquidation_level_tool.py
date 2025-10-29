@@ -15,7 +15,8 @@ from src.app.controllers.tools.liq_level_tool.utils.util import (
     mark_liquidation_candles,
     transform_trade_data,
 )
-from src.app.core.constants import INTERVALS, LEVERAGE_MAP, exchange_mapping
+from src.app.core.constants import COLLECTION, INTERVALS, LEVERAGE_MAP, exchange_mapping
+from src.app.core.enums import Indicators
 from src.app.core.resource import Resources
 from src.app.core.utilities.data_helper import get_symbol
 from src.app.core.utilities.exception_helper import raise_http_exception
@@ -80,7 +81,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
         leverage = [LEVERAGE_MAP.get(lv, lv) for lv in leverage] if isinstance(leverage, list) else [LEVERAGE_MAP.get(leverage, leverage)]
         timestamp = params["timestamp"]
         position = params["position"]
-
+        indicator = Indicators.TRADE.value
         if timestamp:
             timestamp = int(timestamp)
             params["end_time"] = get_utc_date(timestamp).replace(second=0, microsecond=0)
@@ -93,8 +94,8 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             "leverage": leverage,
             "timestamp": timestamp,
             "field_mapper": field_mapper,
-            "collection_name": "trade",
-            "indicator": "TRADE",
+            "collection_name": COLLECTION[indicator],
+            "indicator": indicator,
             "end_time": params["end_time"],
             "position": position,
         }
