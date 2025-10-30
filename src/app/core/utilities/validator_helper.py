@@ -128,7 +128,7 @@ def validate_date_range(params: BaseModel, interval_name: str) -> None:
         input_time = params.timestamp
     allowed_date_upto = get_utc_date() - timedelta(days=allowed_days)
 
-    if input_time < allowed_date_upto.timestamp():
+    if input_time is not None and input_time < allowed_date_upto.timestamp():
         raise raise_http_exception(
             status_code=422,
             error_code="INVALID_INPUT",
