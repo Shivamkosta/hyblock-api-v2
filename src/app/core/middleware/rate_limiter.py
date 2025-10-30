@@ -23,7 +23,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     def __init__(
         self,
         app,
-        limit: int = 600,
+        limit: int = 1800,
         window: int = 60,
         excluded_paths: set = None,
     ):
