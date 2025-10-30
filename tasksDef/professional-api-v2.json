@@ -17,7 +17,7 @@
             "environment": [
               {
                 "name": "MONGO_URI",
-                "value": "$MONGO_URI"
+                "value": "$MONGO_URI=HBC_API"
               },
               {
                 "name": "REDIS_HOST",
