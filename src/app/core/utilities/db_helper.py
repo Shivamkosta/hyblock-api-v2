@@ -160,7 +160,7 @@ async def get_db_data(args, db_start_date: int | None, resources: Resources):
                 if args["endTime"] % INTERVALS[args["timeframe"]] == 0
                 else args["endTime"] + INTERVALS[args["timeframe"]] - args.get("collection_interval_in_second", 60)
             )
-            if last_data_ts != required_end_time:
+            if last_data_ts <= required_end_time:
                 sorted_data.pop()
         return sorted_data
     except Exception as e:
