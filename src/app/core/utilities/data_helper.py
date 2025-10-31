@@ -351,12 +351,14 @@ def sanitize_json_response(data, args, pop_last=True):
     return {"data": data, "metadata": {"exchanges": exchanges}}
 
 
-def is_numeric(value):
+def is_numeric(value, field_name="value") -> float:
     try:
-        float(value)
-        return True
-    except (ValueError, TypeError):
-        return False
+        num = float(value)
+        return num
+    except ValueError:
+        raise ValueError(f"'{field_name}' must be a valid number, got invalid string: {value!r}")
+    except TypeError:
+        raise TypeError(f"'{field_name}' must be a number or numeric string, got type: {type(value).__name__}")
 
 
 def get_exchange_alias(exchange_value: str) -> str | None:
