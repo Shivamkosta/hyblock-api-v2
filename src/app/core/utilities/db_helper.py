@@ -1,5 +1,6 @@
 import logging
 import traceback
+from datetime import datetime
 
 from src.app.core.constants import BINSIZE, INTERVAL, INTERVALS
 from src.app.core.enums import Database, Indicators
@@ -118,7 +119,6 @@ def get_condition(args, db_start_date: int):
             "ts": {
                 "$gte": get_utc_date(db_start_date),
                 "$lte": get_utc_date(end_time),
-                # "$lte": get_utc_date(args["endTime"]),
             },
         }
     }
@@ -153,14 +153,18 @@ async def get_db_data(args, db_start_date: int | None, resources: Resources):
         sorted_data = sorted(response[0]["data"], key=lambda x: x["_id"])
         if not sorted_data:
             return []
-        if args.get("path") != "/liquidation" and args.get("collection_interval_in_second", 60) < INTERVALS[args["timeframe"]]:
+        if (
+            args.get("path") != "/liquidation"
+            and args.get("collection_interval_in_second", 60) < INTERVALS[args["timeframe"]]
+            and args["endTime"] > get_utc_timestamp(datetime.now()) - INTERVALS[args["timeframe"]]
+        ):
             last_data_ts = get_utc_timestamp(response[0]["last_item"][0]["ts"])
             required_end_time = (
                 args["endTime"] - args.get("collection_interval_in_second", 60)
                 if args["endTime"] % INTERVALS[args["timeframe"]] == 0
                 else args["endTime"] + INTERVALS[args["timeframe"]] - args.get("collection_interval_in_second", 60)
             )
-            if last_data_ts <= required_end_time:
+            if last_data_ts != required_end_time:
                 sorted_data.pop()
         return sorted_data
     except Exception as e:
