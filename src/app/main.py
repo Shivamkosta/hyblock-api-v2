@@ -80,16 +80,15 @@ init_exception_handlers(app)
 
 # Apply Authentication & Rate Limiter Middleware (excluding docs)
 EXCLUDED_PATHS = {"/v2/doc", "/v2/api-explorer", "/v2/openapi.json", "/v2/ping"}
-
 app.add_middleware(
     RateLimitMiddleware,
-    limit=int(settings.rate_limit or 1800),
+    limit=int(settings.rate_limit or 180000),
     window=int(settings.rate_limit_window or 60),
     excluded_paths=EXCLUDED_PATHS,
 )
 app.add_middleware(
     BurstLimitMiddleware,
-    burst_limit=int(settings.burst_limit or 30),
+    burst_limit=int(settings.burst_limit or 3000),
     excluded_paths=EXCLUDED_PATHS,
 )
 app.add_middleware(AuthMiddleware, excluded_paths=EXCLUDED_PATHS)

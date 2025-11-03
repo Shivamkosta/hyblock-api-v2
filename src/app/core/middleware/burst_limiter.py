@@ -14,7 +14,7 @@ class BurstLimitMiddleware(BaseHTTPMiddleware):
     def __init__(
         self,
         app,
-        burst_limit: int = 30,
+        burst_limit: int = 3000,
         excluded_paths: set = None,
     ):
         super().__init__(app)
