@@ -79,7 +79,7 @@ class LiquidationHeatmapRequest(CoinExchangeModel):
             mapped_lookback = LOOKBACK_MAPPER.get(lookback, lookback)
             lookback_seconds = INTERVALS.get(mapped_lookback)
             rounded_timestamp = int(current_date.timestamp() - (current_date.timestamp() % lookback_seconds))
-            timestamp = rounded_timestamp - 120
+            timestamp = rounded_timestamp
             return timestamp
 
         # Get lookback value and map it
