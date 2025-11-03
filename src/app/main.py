@@ -88,7 +88,7 @@ app.add_middleware(
 )
 app.add_middleware(
     BurstLimitMiddleware,
-    burst_limit=int(settings.burst_limit or 30000),
+    burst_limit=int(settings.burst_limit or 3000),
     excluded_paths=EXCLUDED_PATHS,
 )
 app.add_middleware(AuthMiddleware, excluded_paths=EXCLUDED_PATHS)
