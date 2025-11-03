@@ -15,7 +15,7 @@ db_manager = DBManager()
 async def startup_db_client():
     """Create the database client on startup."""
     if db_manager.client is None:
-        db_manager.client = AsyncIOMotorClient(settings.mongo_uri)
+        db_manager.client = AsyncIOMotorClient(settings.mongo_uri, maxPoolSize=500, connect=False)
 
 
 async def shutdown_db_client():

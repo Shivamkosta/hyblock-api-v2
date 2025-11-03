@@ -11,4 +11,4 @@ COPY . .
 EXPOSE 5000
 
 ENTRYPOINT ["uvicorn"]
-CMD ["src.app.main:app", "--host", "0.0.0.0", "--port", "5000"]
+CMD ["src.app.main:app", "--host", "0.0.0.0", "--port", "5000", "workers", '4']
