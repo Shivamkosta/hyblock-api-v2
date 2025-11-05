@@ -8,6 +8,8 @@ from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
 from src.app.schemas.indicators.orderbook import (
     AsksIncreaseDecreaseResponse,
+    BestBidAndAskRequest,
+    BestBidAskResponse,
     BidAskDeltaResponse,
     BidAskRatioDiffResponse,
     BidAskRatioResponse,
@@ -199,5 +201,28 @@ async def asks_increase_decrease_handler(
 ):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields=["ask", "bid"], resources=resources)
+    except HTTPException:
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+
+
+best_bid_ask_router = APIRouter()
+
+
+@best_bid_ask_router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=BestBidAskResponse,
+    summary="Best Bid Ask",
+    description="",
+    response_description="Request was successful",
+)
+async def best_bid_ask_handler(
+    resources: Annotated[Resources, Depends(get_resources)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: BestBidAndAskRequest = Depends(get_validator(BestBidAndAskRequest, is_multi_exchange=True)),
+):
+    try:
+        return await get_data(request, params, background_tasks, aggregation_fields=["bestBidPrice", "bestAskPrice"], resources=resources)
     except HTTPException:
         return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")

@@ -6,7 +6,17 @@ from src.app.controllers.indicators.global_cvd import get_data
 from src.app.core.resource import Resources, get_resources
 from src.app.core.utilities.exception_helper import raise_http_exception
 from src.app.core.utilities.validator_helper import get_validator
-from src.app.schemas.indicators.cvd import AnchoredCvdRequest, AnchoredCVDResponse, BuyVolumeResponse, SellVolumeResponse, VolumeDeltaRequest, VolumeDeltaResponse, VolumeRequest
+from src.app.schemas.indicators.cvd import (
+    AnchoredCvdRequest,
+    AnchoredCVDResponse,
+    BuyVolumeResponse,
+    SellVolumeResponse,
+    VolumeDeltaRequest,
+    VolumeDeltaResponse,
+    VolumeRatioRequest,
+    VolumeRatioResponse,
+    VolumeRequest,
+)
 
 buy_volume_router = APIRouter()
 
@@ -93,6 +103,29 @@ async def anchored_cvd_handler(
     request: Request,
     background_tasks: BackgroundTasks,
     params: AnchoredCvdRequest = Depends(get_validator(AnchoredCvdRequest, is_multi_exchange=True)),
+):
+    try:
+        return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"], resources=resources)
+    except HTTPException:
+        return raise_http_exception(status_code=500, error_code="INTERNAL_SERVER_ERROR", message="Interval Server Error")
+
+
+volume_ratio_router = APIRouter()
+
+
+@volume_ratio_router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=VolumeRatioResponse,
+    summary="Volume ratio",
+    description="",
+    response_description="Request was successful",
+)
+async def volume_ratio_handler(
+    resources: Annotated[Resources, Depends(get_resources)],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    params: VolumeRatioRequest = Depends(get_validator(VolumeRatioRequest, is_multi_exchange=True)),
 ):
     try:
         return await get_data(request, params, background_tasks, aggregation_fields=["buyVolume", "sellVolume"], resources=resources)

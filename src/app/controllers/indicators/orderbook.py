@@ -35,9 +35,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     if request.scope["path"] == "/v2/bidsAskSpread":
         depth_inner_field_mapper = ["max", "total", "count"]
         outer_keys = None
+    elif request.scope["path"] == "/v2/bestBidAsk":
+        depth_inner_field_mapper = ["bestBidPrice", "bestAskPrice"]
+        outer_keys = None
     else:
         outer_keys = params.depth
-
     depth_outer_fields_mapper = {depth: ("$last", idx) for idx, depth in enumerate(["depth1", "depth2", "depth5", "depth10", "depth20", "fullbook"])}
 
     args = construct_args(params, {}, Indicators.BID_ASK.value, outer_keys) | {
@@ -69,6 +71,7 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
     # Merge redis and db data
     merged_data = [normalize_response(merge_db_redis_data(rd, db)) for rd, db in zip(redis_datas, db_datas)]
     agg_data = aggregate_orderbook(request, merged_data, outer_keys, args)
+
     if not agg_data:
         return sanitize_json_response([], args, False)
 
@@ -78,12 +81,10 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
                 agg_data[idx]["bidAskRatio"] = (data["bid"] - data["ask"]) / (data["bid"] + data["ask"])
             else:
                 agg_data[idx]["bidAskRatio"] = 0
-            del data["bid"], data["ask"]
 
     if request.scope["path"] == "/v2/bidAskDelta":
         for idx, data in enumerate(agg_data):
             agg_data[idx]["bidAskDelta"] = data["bid"] - data["ask"]
-            del data["bid"], data["ask"]
 
     if request.scope["path"] == "/v2/bidAskRatioDiff":
         prev_ratio = 0
@@ -93,13 +94,11 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             ratio = (bid - ask) / total if total else 0
             agg_data[idx]["bidAskRatioDiff"] = ratio - prev_ratio if ratio else prev_ratio
             prev_ratio = ratio if ratio else prev_ratio
-            del data["bid"], data["ask"]
         agg_data.pop(0)
 
     if request.scope["path"] == "/v2/combinedBook":
         for idx, data in enumerate(agg_data):
             agg_data[idx]["combinedBook"] = data["bid"] + data["ask"]
-            del data["bid"], data["ask"]
 
     if request.scope["path"] == "/v2/asksIncreaseDecrease":
         prev_ask = 0
@@ -110,8 +109,6 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             else:
                 data["asksIncreaseDecrease"] = current_ask - prev_ask
             prev_ask = current_ask
-        for data in agg_data:
-            del data["ask"], data["bid"]
         agg_data.pop(0)
 
     if request.scope["path"] == "/v2/bidsIncreaseDecrease":
@@ -123,14 +120,16 @@ async def get_data(request: Request, params, background_tasks: BackgroundTasks, 
             else:
                 data["bidsIncreaseDecrease"] = current_ask - prev_ask
             prev_ask = current_ask
-        for data in agg_data:
-            del data["ask"], data["bid"]
         agg_data.pop(0)
 
     if request.scope["path"] == "/v2/bidsAskSpread":
         for data in agg_data:
             data["avgSpread"] = data["total"] / data["count"] if data["count"] > 0 else 0
-            del data["total"], data["count"]
+
+    if request.scope["path"] == "/v2/bestBidAsk":
+        for data in agg_data:
+            data["bestBid"] = data["bestBidPrice"]
+            data["bestAsk"] = data["bestAskPrice"]
     background_tasks.add_task(
         logger,
         request,
@@ -145,6 +144,7 @@ def aggregate_orderbook(request, exchanges_data, outer_keys, args):
     start_time, end_time, interval = args["startTime"], args["endTime"], args["interval"]
     depth_keys = args["depth_inner_field_mapper"]
     is_spread_mode = request.scope["path"] == "/v2/bidsAskSpread"
+    is_best_mode = request.scope["path"] == "/v2/bestBidAsk"
 
     result = []
     pointers = [0] * len(exchanges_data)
@@ -169,6 +169,11 @@ def aggregate_orderbook(request, exchanges_data, outer_keys, args):
                 result_data["max"] = max(current_max, quote_max)
                 result_data["count"] += quote.get("count", 0)
                 result_data["total"] += quote.get("totalSpread", 0)
+            elif is_best_mode:
+                if result_data is None:
+                    result_data = {"openDate": start_time, **{key: 0 for key in depth_keys}}
+                result_data["bestBidPrice"] += quote.get("bestBidPrice", 0)
+                result_data["bestAskPrice"] += quote.get("bestAskPrice", 0)
             else:
                 if result_data is None:
                     result_data = {"openDate": start_time, **{key: 0 for key in depth_keys}}

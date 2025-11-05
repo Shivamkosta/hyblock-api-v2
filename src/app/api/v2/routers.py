@@ -6,7 +6,7 @@ from src.app.api.v2.endpoints.indicators.catalog import catalog_router
 from src.app.api.v2.endpoints.indicators.data_availability import data_availability
 from src.app.api.v2.endpoints.indicators.fear_and_greed import fear_and_greed_router
 from src.app.api.v2.endpoints.indicators.global_accounts import global_accounts_router
-from src.app.api.v2.endpoints.indicators.global_cvd import buy_volume_router, sell_volume_router, volume_delta_router
+from src.app.api.v2.endpoints.indicators.global_cvd import buy_volume_router, sell_volume_router, volume_delta_router, volume_ratio_router
 from src.app.api.v2.endpoints.indicators.global_liquidation import global_liquidation_router
 from src.app.api.v2.endpoints.indicators.global_net_long_short import global_net_long_short_delta_router, global_net_long_short_router
 from src.app.api.v2.endpoints.indicators.global_orderbook import (
@@ -29,6 +29,7 @@ from src.app.api.v2.endpoints.indicators.margin_lending_ratio import margin_lend
 from src.app.api.v2.endpoints.indicators.open_interest import open_interest_delta_router, open_interest_router
 from src.app.api.v2.endpoints.indicators.orderbook import (
     asks_increase_decrease_router,
+    best_bid_ask_router,
     bid_ask_delta_router,
     bid_ask_ratio_diff_router,
     bid_ask_ratio_router,
@@ -62,6 +63,7 @@ router.include_router(klines.router, prefix="/klines", tags=["Orderflow"])
 router.include_router(buy_volume_router, prefix="/buyVolume", tags=["Orderflow"])
 router.include_router(sell_volume_router, prefix="/sellVolume", tags=["Orderflow"])
 router.include_router(volume_delta_router, prefix="/volumeDelta", tags=["Orderflow"])
+router.include_router(volume_ratio_router, prefix="/volumeRatio", tags=["Orderflow"])
 # router.include_router(anchored_cvd_router, prefix="/anchoredCVD", tags=["Orderflow"])
 
 router.include_router(funding_rate.router, prefix="/fundingRate", tags=["Funding Rate"])
@@ -80,6 +82,7 @@ router.include_router(bid_ask_spread_router, prefix="/bidsAskSpread", tags=["Ord
 router.include_router(combined_book_router, prefix="/combinedBook", tags=["Orderbook"])
 router.include_router(bids_increase_decrease_router, prefix="/bidsIncreaseDecrease", tags=["Orderbook"])
 router.include_router(asks_increase_decrease_router, prefix="/asksIncreaseDecrease", tags=["Orderbook"])
+router.include_router(best_bid_ask_router, prefix="/bestBidAsk", tags=["Orderbook"])
 
 router.include_router(global_bid_ask_router, prefix="/globalBidAsk", tags=["Hyblock"])
 router.include_router(global_bid_ask_ratio_router, prefix="/globalBidAskRatio", tags=["Hyblock"])

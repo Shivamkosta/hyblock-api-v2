@@ -36,6 +36,7 @@ class Indicators(str, Enum):
     GLB_TCPR = "GLB_TCPR"
     GLB_LOC = "GLB_LOC"
     GLB_MOC = "GLB_MOC"
+    LM_ORDER = "LM_ORDER"
     GLB_LOS = "GLB_LOS"
     GLB_MOS = "GLB_MOS"
     BSP = "BSP"

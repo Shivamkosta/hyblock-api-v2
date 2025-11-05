@@ -59,6 +59,17 @@ class OBRequest(AdvanceFilterWithoutAnchorModel, BaseRequestModel):
     model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
 
 
+class BestBidAndAskRequest(AdvanceFilterWithoutAnchorModel, BaseRequestModel):
+    depth: str = Field(Query("quote", include_in_schema=False))
+    marketTypes: MarketType = Field(
+        Query(
+            MarketType.ALL.value,
+            description='Please select the valid marketTypes (e.g. "all", "spot", "perpetuals").',
+        )
+    )
+    model_config = ConfigDict(json_schema_extra={"example": {"exchange": exchange_mapping["binance"], "coin": "BTC", "timeframe": "1m", "limit": 50}})
+
+
 class BidAskSpreadRequest(AdvanceFilterWithoutAnchorModel, BaseRequestModel):
     marketTypes: MarketType = Field(
         Query(
@@ -186,3 +197,18 @@ class BidsAskSpreadResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={"example": {"data": [{"openDate": 1698326940, "max": 0.27843641118409124, "avgSpread": 0.27843641118409124}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}}
     )
+
+
+class BestBidAsk(BaseModel):
+    openDate: int
+    bestBid: float
+    bestAsk: float
+
+    model_config = ConfigDict(json_schema_extra={"example": {"openDate": 1762246200, "bestBid": 103949.2, "bestAsk": 103949.3}})
+
+
+class BestBidAskResponse(BaseModel):
+    data: list[BestBidAsk]
+    metadata: MetaDataExchanges
+
+    model_config = ConfigDict(json_schema_extra={"example": {"data": [{"openDate": 1762246200, "bestBid": 103949.2, "bestAsk": 103949.3}], "metadata": {"exchanges": [exchange_mapping["binance"]]}}})

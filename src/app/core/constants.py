@@ -64,6 +64,7 @@ COLLECTION = {
     "GLB_TSTLMT": "global_limit_market_orders",
     "GLB_LOC": "global_limit_market_orders",
     "GLB_MOC": "global_limit_market_orders",
+    "LM_ORDER": "global_limit_market_orders",
     "PDL": "previous_levels",
     "PWL": "previous_levels",
     "PML": "previous_levels",

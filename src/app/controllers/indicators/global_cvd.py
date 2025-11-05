@@ -117,7 +117,16 @@ async def get_data(request: Request, params: Any, background_tasks: BackgroundTa
     merged_data = [normalize_response(merge_db_redis_data(r, d)) for r, d in zip(redis_data, db_data)]
     aggregated_data = aggregate_exchange_nested_data(merged_data, outer_keys, common_args)
 
-    # --- Path-specific Calculations ---
+    if request_path == "/v2/volumeRatio":
+        for data_point in aggregated_data:
+            buy = data_point.pop("buyVolume", 0.0)
+            sell = data_point.pop("sellVolume", 0.0)
+            total = buy + sell
+            if total == 0:
+                data_point["volumeRatio"] = 0
+            else:
+                data_point["volumeRatio"] = (buy - sell) / total
+
     if request_path == "/v2/volumeDelta":
         if params.advanceFilter != "none" and (params.advanceFilter in {"anchor_1h", "anchor_4h", "anchor_1d"}):
             aggregated_data = _handle_anchored_cvd_calculation(aggregated_data, params, open_time)
